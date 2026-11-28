@@ -1,0 +1,18 @@
+# Railway config for the one-shot migrations service.
+# Dashboard: Root Directory = /src/api
+# Config as Code path = /src/api/railway.migrations.toml
+# Trigger a redeploy after schema changes; the process exits when MigrateUp finishes.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.migrations"
+watchPatterns = [
+  "/src/api/src/PipQuiz.MigrationService/**",
+  "/src/api/src/PipQuiz.Migrations/**",
+  "/src/api/src/PipQuiz.ServiceDefaults/**",
+  "/src/api/Dockerfile.migrations",
+  "/src/api/railway.migrations.toml",
+]
+
+[deploy]
+restartPolicyType = "NEVER"

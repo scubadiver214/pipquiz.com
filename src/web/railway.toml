@@ -1,0 +1,20 @@
+# Railway config for the Next.js web service.
+# Dashboard: Root Directory = /src/web
+# Config as Code path = /src/web/railway.toml
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+watchPatterns = [
+  "/src/web/src/**",
+  "/src/web/public/**",
+  "/src/web/package.json",
+  "/src/web/pnpm-lock.yaml",
+  "/src/web/next.config.ts",
+  "/src/web/Dockerfile",
+  "/src/web/railway.toml",
+]
+
+[deploy]
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

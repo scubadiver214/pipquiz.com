@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1.7
+# Build context: this directory (src/api).
+# Railway: Root Directory /src/api, Config File /src/api/railway.migrations.toml.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY PipQuiz.sln ./
+COPY src/PipQuiz.ServiceDefaults/PipQuiz.ServiceDefaults.csproj src/PipQuiz.ServiceDefaults/
+COPY src/PipQuiz.Migrations/PipQuiz.Migrations.csproj src/PipQuiz.Migrations/
+COPY src/PipQuiz.MigrationService/PipQuiz.MigrationService.csproj src/PipQuiz.MigrationService/
+RUN dotnet restore src/PipQuiz.MigrationService/PipQuiz.MigrationService.csproj
+
+COPY src/PipQuiz.ServiceDefaults/ src/PipQuiz.ServiceDefaults/
+COPY src/PipQuiz.Migrations/ src/PipQuiz.Migrations/
+COPY src/PipQuiz.MigrationService/ src/PipQuiz.MigrationService/
+RUN dotnet publish src/PipQuiz.MigrationService/PipQuiz.MigrationService.csproj -c Release -o /app --no-restore
+
+# ServiceDefaults references the ASP.NET shared framework.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "PipQuiz.MigrationService.dll"]

@@ -1,0 +1,20 @@
+# Railway config for the API service.
+# Dashboard: Root Directory = /src/api
+# Config as Code path = /src/api/railway.toml
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+# Watch paths are always relative to the repository root, even with a Root Directory set.
+watchPatterns = [
+  "/src/api/src/PipQuiz.Api/**",
+  "/src/api/src/PipQuiz.ServiceDefaults/**",
+  "/src/api/Dockerfile",
+  "/src/api/railway.toml",
+]
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

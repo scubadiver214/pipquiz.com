@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+.git/
+.aspire/
+.vscode/
+.idea/
+tests/
+*.md
+docker-compose*.yml
+**/appsettings.Development.json
+**/*.user
+**/*.suo
