@@ -30,7 +30,7 @@ Write `pipquiz.com/src/RELEASE.md` with:
 
 - commands you ran and the results
 - known gaps from todos.md
-- the sentence: public launch still needs parent email verification that sends mail, password recovery that sends mail, a parent data export, and a legal review of children’s privacy, before any real child is invited
+- the sentence: public launch still needs a mail provider with SPF, DKIM, and DMARC records behind the verification email that slice 03b built, password recovery that sends mail, a parent data export, and a legal review of children’s privacy, before any real child is invited
 - confirmation there is no billing, no chat, and no public leaderboard
 
 ## Acceptance

@@ -1,11 +1,15 @@
-#:sdk Aspire.AppHost.Sdk@13.6.4
-#:package Aspire.Hosting.PostgreSQL@13.6.4
-#:package Aspire.Hosting.JavaScript@13.6.4
-#:project api/src/PipQuiz.Api
-#:project api/src/PipQuiz.MigrationService
-#:property AspireUseCliBundle=true
-
-#pragma warning disable ASPIREJAVASCRIPT001 // AddNextJsApp is experimental in Aspire 13.x.
+// Aspire 17. The host is a plain file-based app with package directives: there is no
+// Aspire.AppHost.Sdk line, which 17 marks obsolete. The dashboard and the orchestrator
+// come from the installed Aspire CLI, so the CLI has to be 17 as well. The same version
+// is in aspire.config.json and on Aspire.Npgsql in the API project. Change them together
+// with `aspire update`.
+#:package Aspire.Hosting.AppHost@17.0.0
+#:package Aspire.Hosting.Dotnet@17.0.0
+#:package Aspire.Hosting.PostgreSQL@17.0.0
+#:package Aspire.Hosting.JavaScript@17.0.0
+// A file-based C# app is set up for Native AOT publishing unless told otherwise, and that
+// brings in the AOT compiler package. This host only ever runs on a developer machine.
+#:property PublishAot=false
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -16,7 +20,9 @@ var postgres = builder.AddPostgres("postgres")
 
 var database = postgres.AddDatabase("pipquiz");
 
-var migrations = builder.AddProject<Projects.PipQuiz_MigrationService>("migrations")
+// .NET projects are added by path, relative to this file. Aspire builds them before it
+// starts them, so this file needs no project reference to either one.
+var migrations = builder.AddDotnetProject("migrations", "api/src/PipQuiz.MigrationService/PipQuiz.MigrationService.csproj")
     .WithReference(database)
     .WaitFor(database);
 
@@ -29,7 +35,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
 var mailpitSmtp = mailpit.GetEndpoint("smtp");
 
 // The API listens on http://localhost:5088, from its launch profile.
-var api = builder.AddProject<Projects.PipQuiz_Api>("api")
+var api = builder.AddDotnetProject("api", "api/src/PipQuiz.Api/PipQuiz.Api.csproj")
     .WithReference(database)
     .WaitForCompletion(migrations)
     .WaitFor(mailpit)

@@ -4,6 +4,103 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-11-28 — Aspire is 17.0.0
+
+The user asked for the app host to move to Aspire 17 and for the documents and configuration to say 17. Sentences in older entries that give 13.6.4 as the Aspire version are history. The version is 17.0.0.
+
+What changed, with `aspire update --channel stable`: `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.JavaScript` in `apphost.cs`, `Aspire.Npgsql` in the API project, and a new `sdk.version` in `aspire.config.json`. All four are 17.0.0. NuGet lists no advisory against any of them. That closes the advisory row in [bugs.md](bugs.md).
+
+The lead made the next three choices. Each follows Aspire’s own upgrade guide for 17, read with `aspire docs`.
+
+- `apphost.cs` has no `Aspire.AppHost.Sdk` line. Version 17 marks that SDK obsolete and warns on every build (ASPIRE012). The host is a plain file-based app with `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` as packages. Rejected: keeping the old SDK at 17.0.0, which works and would have left the project on a model 17 is retiring.
+- The API and the migration service are added by path with `AddDotnetProject`, not `AddProject<Projects.…>`, which 17 also marks obsolete. The two `#:project` lines are gone, because they existed only to generate those types. Resource names, references, waits, the health check, and the environment values are unchanged. The API still listens on 5088 from its launch profile. The guide notes that `aspire run --watch` does not yet cover projects added this way. This project does not use it.
+- `PublishAot` is off in `apphost.cs`. Without the old SDK, a file-based C# app is set up for Native AOT publishing, which adds the AOT compiler package to a host that only ever runs on a developer machine. That package comes from the installed .NET SDK, and the 10.0.12 one has an advisory of its own. Turning AOT off removes the package. It is not a suppressed warning.
+
+Two lines were removed because 17 no longer needs them: the `AspireUseCliBundle` property, which is now the default, and the `ASPIREJAVASCRIPT001` suppression, since `AddNextJsApp` no longer raises it.
+
+The app host now needs the Aspire CLI at 17. The dashboard and the orchestrator come from the CLI, not from a package.
+
+Not changed: `gretas-game-api` pins the same 13.6.4 packages. It is a separate product and was not touched.
+
+## 2026-11-28 — Email verification is built now, as slice 03b
+
+The user asked for an email verification step after slice 03 and answered two questions.
+
+When. Now, before slice 04, verification only. Password recovery stays on the pre-launch list. This reverses the 2026-11-11 sentence “Email delivery of a verification link is post-MVP.” The first run is now 01, 02, 03, 03b, 04, 05.
+
+What it blocks. A parent who has not confirmed the email can sign in, change the password, and delete the account, and cannot add a child profile. That is the point where a child’s data starts. Rejected by the user: blocking sign-in, and a reminder that blocks nothing. Slice 03b ships the 403 check. Slice 04 attaches it to `POST /api/children`.
+
+No Exchange server and no mailbox is needed. The API sends over SMTP. Locally the Aspire host runs a Mailpit container that catches every message. A public site points the same settings at a mail provider and adds SPF, DKIM, and DMARC records for the sending domain. The provider is not chosen. That is a pre-launch todo, and no code depends on which one it is.
+
+The lead made the rest, before the build:
+
+- The link opens a page with a button, and the button posts the token. A mail scanner that follows the link, or runs the page, does not confirm the address. Otherwise someone could register with another person’s work address and have that company’s scanner confirm it.
+- The link’s origin comes from configuration, `Email:PublicBaseUrl`, and never from the request. A link built from the request’s `Host` or `Origin` can be pointed at another site by the caller, and the token would be sent there.
+- The token is 32 random bytes. The database holds only its SHA-256. It works once and for 24 hours.
+- Confirming does not sign anyone in. The link is not a login. It works in a browser that has no session, so a parent can open it on a phone.
+- A new link can be asked for once a minute, and a household holds at most five live links. Someone who registers with another person’s address cannot use this to flood them.
+- Registration still succeeds when the mail cannot be sent. The parent is signed in, sees the notice, and can ask again.
+- Production refuses to start without the SMTP host, the from address, and the public URL. A site that silently sends nothing would look verified and not be.
+- Verification shows control of an inbox. It does not show that the person is a parent. The legal review of consent stays on the pre-launch list.
+- Model: Claude Opus 4.7, the same as the other auth slices. The lead reviews it.
+
+Made during the build and the review:
+
+- A resend whose mail cannot be sent answers 503, not 204. The first pass answered 204, and the page told the parent a mail was on the way.
+- A link whose mail failed is deleted. Nobody received it, and leaving it would make the parent wait a minute, or count toward the five, for a mail that never came.
+- The settings are checked for use, not only for presence. A from address that is not an address, a public URL that is not an http or https URL, or a port out of range stops the app at startup. Each would fail on every send, and a failed send is only a log line. A username with `UseTls` off also stops it, so a password never crosses an unencrypted connection.
+- Verify gives the same 400 sentence for an unknown, a used, and an expired token. A token longer than 128 characters is refused without being hashed.
+- Confirming twice keeps the first time in `email_verified_at`.
+- The mail is sent inside the register request, under a 10-second limit. A mail host that accepts the connection and then says nothing makes register take that long. Measured at 10.06 seconds with the Mailpit container stopped. Rejected for now: a background queue, which is more to build and to watch than this slice needs. It is a todo.
+- MailKit is 4.18.2. A 5.0.0 exists; a new major version was not taken for this.
+- Mailpit is a plain container in `apphost.cs`, image `axllent/mailpit` tag `v1.34`. Rejected: the community toolkit package for it, which is one more pin to keep in step with Aspire.
+- The API project has `InternalsVisibleTo` for the test project, so the 403 check is tested on the check itself and no route exists only for a test.
+
+## 2026-11-28 — Slice 03 parent auth choices
+
+Made while building and reviewing slice 03. Each one is in the code under `pipquiz.com/src`. The lead made them. The user has not confirmed them yet, and the first three are the ones worth a look.
+
+The session is a cookie with no table behind it. `pq_session` is ASP.NET Core cookie authentication: an encrypted ticket that holds the household id and a stamp, and nothing else. The stamp is the first 16 hex characters of the SHA-256 of the stored password hash. Every authenticated request reads the household row and refuses the cookie when the row is gone or the stamp differs. So deleting the account ends every session, and changing the password ends every session except the browser that made the change, which is signed in again. Rejected: a table of auth sessions. Plan section 4 is the schema contract, it has no such table, and its `sessions` table is the play session.
+
+What that choice leaves out: Log out clears the cookie in that browser and does not cancel it on the server. A copy of the cookie taken before the logout keeps working until 14 idle days pass or the password changes. The account page says that a password change logs other browsers out. Cancelling one session from the server needs a schema change and a new entry here.
+
+The caller IP is worked out in the API, and `route.ts` is unchanged. The open todo asked who sets it. Next’s server fills `x-forwarded-for` from the socket only when the request has none (`??=` in `next/dist/server/base-server.js`), so a route handler cannot tell an invented value from a real one, and editing the proxy would not help. The API trusts `X-Forwarded-For` only when its TCP peer is loopback, and takes the rightmost entry, the one the nearest proxy added. From any other peer it ignores the header. This holds once a proxy in front of the Next server appends the real address. With the Next server as the outermost listener, as it is locally, a caller who sends the header chooses the bucket. That was measured and is the open row in [bugs.md](bugs.md).
+
+The rate limit is one bucket of 10 a minute per caller IP, shared by register, login, password change, and account delete. Those are the routes that check or set a password. Logout is not limited, so a parent can always sign out. The limiter runs before the session check, so a limited call is 429 and costs no database read. The 429 body and status are set once for the whole app, so the sentence names no route. Slice 05 adds its own named policy with a second `AddRateLimiter` call and does not set a global limiter.
+
+`Program.cs` gained three lines, not one: `builder.AddPipQuizAuth()`, `app.UsePipQuizAuth()`, and `app.MapAuthEndpoints()`. Auth needs services and middleware as well as routes. The order inside `UsePipQuizAuth` is forwarded headers, rate limiter, authentication, authorization. Later slices still add only their `Map*()` line. They read the household with `HttpContext.HouseholdId()` from `Auth/SessionCookie.cs` and never take a household id from the request.
+
+Route details the contract left open:
+
+- Register answers 201 with no body and `Location: /api/auth/me`.
+- A wrong password on `DELETE /api/account` is 401, the same as on the password change, and nothing is deleted.
+- On the password change, a new password of the wrong length is 400 before the current one is checked.
+- Login gives the same 401 for an unknown email and a wrong password, and verifies against a dummy hash when the email is unknown so the two take about the same time.
+- When the hasher reports that a stored hash is in an old format, login stores a fresh hash.
+- An email has exactly one `@`, a dot in the domain, no space, and at most 254 characters. It is trimmed and lowercased first. The unique index is the guard against a duplicate: the API inserts and turns the unique violation into 409, with no look-up first.
+- A display name allows letters and digits from any script. `José` passes. A curly apostrophe is changed to `'` before the check, because phone keyboards type it.
+- `GET /api/auth/me` sends `Cache-Control: no-store`.
+- `PATCH /api/account` is not built. It is slice 15’s.
+
+`PasswordHasher<Household>` comes from the ASP.NET Core shared framework. The slice named the `Microsoft.Extensions.Identity.Core` package. The API builds and hashes with no reference to it, so none was added. The auth agent reported that an explicit reference fails the build with NU1510. The lead did not repeat that.
+
+Packages, test project only: `Testcontainers.PostgreSql` 4.17.0, `FluentMigrator.Runner.Postgres` 8.0.1, and `Npgsql` 10.0.3, the last two at the versions the migration service uses. The auth agent reported that 4.4.0 of the first brought an SSH.NET with two vulnerability warnings. The lead did not repeat that either. 4.17.0 restores with no warning. No npm package was added.
+
+Tests. The fixture starts one Postgres 17 container and runs the real FluentMigrator migrations against it, so a broken migration fails the tests. The test host keeps its cookie keys in memory, sets the caller address from a test-only header because the in-memory server has no socket, and can be given a clock the test moves by hand. The production limiter is not loosened for tests. Each test calls from its own address.
+
+Web:
+
+- The browser calls only relative `/api/...` paths on the web origin. `features/auth/session.ts` runs on the Next server, reads the cookie from the request, and asks the API directly. A layout does not run again on every client navigation, so `/account` makes the same check itself. React’s `cache` makes that one API call per request.
+- `components/QueryProvider.tsx` is new and shared. The account page seeds its query from the server and reads again through the proxy once, which is how a renewed cookie reaches the browser.
+- Login, logout, and delete end with a full page load, through `leaveTo()`. A client-side navigation would keep the layout and the cached data from before the change.
+- Forms have `method="post"` and no `action`. A submit before the page is interactive posts back to the page, so a password never goes into a URL.
+- A 4xx shows the sentence the API wrote. A 5xx or no answer shows a fixed sentence, because those bodies describe the server.
+- The error mark is a “!” in a circle. The two icon fonts have no warning glyph, and `Icon.tsx` is slice 02’s.
+
+The Aspire CLI on this machine is 17.0.0 and the app host pins 13.6.4. They ran together. The pins were not changed. (They were changed later the same day. The app host is 17.0.0. See the Aspire entry above.)
+
+Model: slice 03 ran on Claude Opus 4.7, as the 2026-11-15 table says. The lead reviewed it and fixed what the review found.
+
 ## 2026-11-27 — Activity cards stay white
 
 The activity cards used the template’s purple fill sweep on hover. The user rejected that rollover and pointed at the theme’s post cards: white surface, a rounded panel on top, a purple pill, a dark title, grey text, an orange dashed rule, and a short footer. The cards now follow that layout. The top panel is a tint and the activity icon. Demo photographs stay out. The footer says “Sign up to try”. Hover lifts the card. It does not change the card to purple. Titles stay Focus, Memory, Logic, Math, Manners, Story, Pencil control, Both hands, Shapes and color, Stop and go.
@@ -88,7 +185,7 @@ Installed versions:
 | ESLint | 9.39.5 | 10.15.0 exists. `eslint-plugin-react` 7.37.5 and `eslint-plugin-jsx-a11y` 6.10.2, which the Next lint config pulls in, stop at ESLint 9 |
 | Vitest | 5.1.2 | |
 | `@types/node` | 26.6.6 | See the release-age rule below |
-| Aspire AppHost SDK, `Aspire.Hosting.PostgreSQL`, `Aspire.Hosting.JavaScript`, `Aspire.Npgsql` | 13.6.4 | The target |
+| Aspire AppHost SDK, `Aspire.Hosting.PostgreSQL`, `Aspire.Hosting.JavaScript`, `Aspire.Npgsql` | 13.6.4 | The target on 2026-11-26. Now 17.0.0, and the AppHost SDK is replaced by two packages. See the 2026-11-28 Aspire entry |
 | FluentMigrator, `FluentMigrator.Runner.Postgres` | 8.0.1 | |
 | Npgsql, Dapper | 10.0.3, 2.1.100 | |
 | xUnit, `Microsoft.AspNetCore.Mvc.Testing` | 2.9.3, 10.0.12 | |
@@ -249,7 +346,7 @@ Aspire runs from `pipquiz.com/src` and points `AddNextJsApp` at `web/`. The web 
 
 PipQuiz’s own stack: Minimal API, Dapper, FluentMigrator, Aspire AppHost, Testcontainers xUnit, pnpm, Vitest, MUI, TanStack Query, `output: "standalone"`.
 
-Versions to target, noted while reading the reference apps on 2026-11-11: Next 16.3.5, React 19.2.8, MUI 9.4, pnpm 11.18, .NET SDK 10.0.100, Aspire 13.6.4, PostgreSQL 17. Those numbers are a starting point for PipQuiz’s own projects. They are not a link to the other repos.
+Versions to target, noted while reading the reference apps on 2026-11-11: Next 16.3.5, React 19.2.8, MUI 9.4, pnpm 11.18, .NET SDK 10.0.100, Aspire 13.6.4 (17.0.0 since 2026-11-28), PostgreSQL 17. Those numbers are a starting point for PipQuiz’s own projects. They are not a link to the other repos.
 
 ## 2026-11-11 — Parent is the only login
 

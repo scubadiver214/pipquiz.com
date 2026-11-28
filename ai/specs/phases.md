@@ -7,6 +7,7 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
   → 1 Scaffold
       → 2 Design shell
             → 3 Parent auth
+                  → 3b Email verification
                   → 4 Child profiles
                         → 5 Play contract
                               → 6 Hub and daily plan
@@ -25,7 +26,7 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
                                           → 19 E2E and production gate
 ```
 
-The first run is sequential in this working tree: slice 01, review, slice 02, review, slice 03, review, slice 04, review, slice 05, review. Do not start slice 06 until the user asks. Slice 02 finishes before slice 03 because they share the tree.
+The first run is sequential in this working tree: slice 01, review, slice 02, review, slice 03, review, slice 03b, review, slice 04, review, slice 05, review. Slice 03b was added on 2026-11-28. Do not start slice 06 until the user asks. Slice 02 finishes before slice 03 because they share the tree.
 
 After that review, slices 7–14 and 17 can run together after slice 5. Slice 6 starts after slice 5. Slice 15 waits until slice 6’s daily-plan rows exist and creates the empty `unlocks` table. Slice 16 waits until slice 15 and writes the grant rows. Slice 16 must not edit scoreboard files.
 
@@ -86,6 +87,25 @@ Verification, run by the lead on 2026-11-26 after the last edit:
 
 After the checks: `aspire stop --apphost apphost.cs`. Port 5088 is free, no containers are running, and the `pipquiz-postgres` volume is kept. Nothing was committed.
 
+Aspire 17, 2026-11-28 (lead, after the user asked for the app host and the documents to be on 17). The Aspire packages moved from 13.6.4 to 17.0.0, and `apphost.cs` moved to the way 17 writes a host: no `Aspire.AppHost.Sdk` line, `AddDotnetProject` by path, no `#:project` lines. Details in [decisions.md](decisions.md). The rows in the later phases that say “13.6.4 app host” record what ran on that day and are left as they are.
+
+| Command or check | Result |
+| --- | --- |
+| `aspire update --apphost apphost.cs --channel stable --yes` | Updated `Aspire.AppHost.Sdk`, `Aspire.Hosting.PostgreSQL`, `Aspire.Hosting.JavaScript`, and `Aspire.Npgsql` from 13.6.4 to 17.0.0, and wrote `sdk.version` 17.0.0 to `aspire.config.json` |
+| NuGet’s record for the six Aspire packages at 17.0.0 | No advisory. Not deprecated. They target .NET 10 |
+| `dotnet build apphost.cs`, straight after the update | No NU1903. Three new warnings: ASPIRE012 for the obsolete SDK, and CS0618 twice for `AddProject` |
+| `dotnet build apphost.cs`, after the host was rewritten | Exit 0. No warning |
+| `cd src/api && dotnet build` | 0 warnings, 0 errors |
+| `cd src/api && dotnet test --no-build` | Passed 64, failed 0 |
+| `dotnet list package --vulnerable --include-transitive` on the API project | No vulnerable packages |
+| `cd src && aspire run`, Aspire CLI 17.0.0 | `api` Running and Healthy on `http://localhost:5088`. `migrations` Finished with exit code 0. `postgres`, `pipquiz`, `mailpit`, and `web` Running and Healthy. Web on 52282 on that run |
+| `curl` through the web origin | Home 200. Register 201. Mailpit holds one message, and its link starts with the web address. Verify 204, then `emailVerified` is true. `/account` 200. Delete 204 |
+| `psql` in the Postgres container | `VersionInfo` holds the three versions. `households` has 0 rows after the delete |
+
+Not run on 17: the browser. The web app did not change, and `curl` went through the same Next proxy. `aspire publish` and `aspire deploy` have never been run for this project, on either version.
+
+After the checks: `aspire stop --apphost apphost.cs`. Port 5088 is free. Nothing was committed.
+
 ## Phase 2 — Design shell
 
 Slice [02](prompts/02-design-shell.md). Parallel with phase 3.
@@ -139,15 +159,119 @@ After the checks: the server on 3187 is stopped, the browser tabs are closed, an
 
 Slice [03](prompts/03-parent-auth.md). Parallel with phase 2.
 
-- [ ] Register, login, logout, password change, delete
-- [ ] Refresh keeps the session through the Next proxy
-- [ ] Household A cannot use household B’s cookie
+**Done.** 2026-11-28. Waiting for the user’s review before slice 04. It ran after slice 02, not beside it.
+
+- [x] Register, login, logout, password change, delete
+- [x] Refresh keeps the session through the Next proxy
+- [x] Household A cannot use household B’s cookie
+
+Built:
+
+- `PipQuiz.Api/Auth/`: six files. `AuthEndpoints.cs` holds the service setup, the middleware order, and the six routes: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me`, `DELETE /api/account`, `POST /api/account/password`. `SessionCookie.cs` holds the cookie names, the stamp, and `HouseholdId()`, which later slices call to scope a query. `HouseholdStore.cs` is the Dapper access. `AuthValidation.cs` holds the email, password, and display-name rules.
+- `PipQuiz.Migrations/202611280000_Households.cs`: the `households` table from plan section 4, unique email, `plan` check.
+- `Program.cs`: three lines, `AddPipQuizAuth()`, `UsePipQuizAuth()`, `MapAuthEndpoints()`.
+- The session is ASP.NET Core cookie authentication. `pq_session` is HttpOnly, SameSite=Lax, Path=/, 14 days sliding, Secure in Production. It carries the household id and a stamp taken from the password hash. Every authenticated request reads the row. A deleted account or a changed password ends every other session.
+- Rate limit: 10 a minute per caller IP, one bucket shared by register, login, password change, and delete. Logout is not limited. The caller IP is the rightmost `X-Forwarded-For` entry, and only when the TCP peer is loopback.
+- `web/src/features/auth/`: `api.ts`, `session.ts`, `LoginForm`, `RegisterForm`, `AccountSecurity`, `AuthFormShell`, `FormAlert`, `leaveTo.ts`, `problemDetails.ts`, `validation.ts`, and two test files.
+- `web/src/app/(auth)/`: layout, `/login`, `/register`. A signed-in parent is sent to `/account`.
+- `web/src/app/(app)/`: the layout that requires a session and uses `Shell signedIn`, and `/account`, which renders `AccountSecurity`.
+- `web/src/components/QueryProvider.tsx`: the TanStack Query provider. Slice 05 reuses it.
+- No npm package was added. Three packages were added to the test project. `route.ts`, `Shell.tsx`, and the root layout are unchanged.
+
+The auth agent (Claude Opus 4.7) wrote the first pass and reported every check green. The lead read the whole diff and found defects that the green checks did not show. They are the closed rows in [bugs.md](bugs.md), and the choices are in [decisions.md](decisions.md). One defect stays open: the rate limit can be skipped when nothing sits in front of the Next server.
+
+Verification, run by the lead on 2026-11-28 after the last edit:
+
+| Command or check | Result |
+| --- | --- |
+| `cd src/api && dotnet build` | 0 warnings, 0 errors |
+| `cd src/api && dotnet test --no-build` | Passed 37, failed 0. 36 auth tests on a Postgres 17 container that the real migration runner set up, and the health test |
+| The cookie check turned off, then `dotnet test` | 2 tests fail: the deleted account’s copied cookie, and the session from before a password change. Restored after |
+| `X-Forwarded-For` trusted from any peer, then `dotnet test` | 1 test fails: the rotating header from a non-loopback peer. Restored after. The file matched its copy byte for byte |
+| `cd src/web && pnpm install --frozen-lockfile` | Already up to date |
+| `pnpm typecheck` | Exit 0 |
+| `pnpm lint` | Exit 0, no warning |
+| `pnpm test` | 3 files, 20 tests passed |
+| `pnpm build` | Compiled. `/login`, `/register`, and `/account` are rendered on demand. `.next/standalone/server.js` exists |
+| `rg -i "kidza\|case-?themes\|nimora" src public` in `src/web` | No match |
+| `rg "localStorage\|sessionStorage\|document\.cookie" src` in `src/web` | No match |
+| `cd src && aspire run`, Aspire CLI 17.0.0 with the 13.6.4 app host | `api` healthy on `http://localhost:5088`. Aspire gave the web port 49236 on that run |
+| `psql` in the Postgres container | `VersionInfo` holds `202611260000` and `202611280000`. `households` has the eight columns, `IX_households_email` unique, and `households_plan_check` |
+| `curl` of the web origin, signed out | `/account` is 307 to `/login`. `/api/auth/me` is 401 `application/problem+json`. A plain form POST to `/login`, as a browser sends before the page is interactive, is 200 with the login page, and the password is not in the page |
+| Browser, register | The Cursor browser on the dev servers Aspire started. The unchecked box shows the error as text. With it checked, the page goes to `/account` and reads “Hi, Pat O'Brien” for a name typed with a curly apostrophe |
+| Browser, the refresh check | After `location.reload()`, navigation type `reload`: still `/account`, and `fetch('/api/auth/me')` is 200. `document.cookie` is empty. `localStorage` and `sessionStorage` are empty. Both `/api` calls went to `http://localhost:49236` |
+| Browser, password change | A wrong current password is 401 with “The current password did not match.” and the parent stays signed in. The right one is 204 with “Password updated.” A second session, opened with `curl` through the web origin before the change, is then 401 and its cookie is cleared. The old password is 401 at login and the new one is 204 |
+| Browser, log out and log in | Log out goes to `/login` with the signed-out header. The old password shows “The email or password did not match.” The new password, with the email in capitals and padded with spaces, goes to `/account` |
+| Browser, delete | A wrong password shows “The password did not match.” The right one goes to `/`, `/api/auth/me` is 401, and `households` has 0 rows |
+| `curl` of the web origin, register | A second register with the email in capitals is 409. Without `parentConfirmed` it is 400. The cookie arrives as `pq_session=…; expires=…; path=/; samesite=lax; httponly`. The stored email is lowercase and the password column is an 84-character hash |
+| Rate limit through the web origin | Twelve wrong logins: ten 401, then 429 twice, `Retry-After: 60`. Logout is still 204 |
+| The same twelve, each with an invented `X-Forwarded-For` | Twelve 401. The limit is skipped. This is the open row in [bugs.md](bugs.md) |
+| Browser at 390, phone emulation | `/register` and `/account`: scroll width 390 against a 390 viewport |
+| `aspire logs api`, searched | No password, no hash value, no cookie value, and no email. SQL text has `$1` placeholders |
+
+Not verified: a real Tab-key and Enter-key pass on the forms (the automation’s Enter did not submit; a click did). That is slice 18. The sliding renewal is proven in a test with a clock moved by hand, not by waiting in a browser. `Secure` on the cookie is proven in a test host set to Production, not in a deployed site. “Go to hub” in the signed-in header is a 404 until slice 06.
+
+After the checks: `aspire stop --apphost apphost.cs`. Port 5088 is free, no containers are running, the `pipquiz-postgres` volume is kept, and the three test accounts are deleted. `next-env.d.ts` was restored after the build rewrote it. Nothing was committed.
+
+## Phase 3b — Email verification
+
+Slice [03b](prompts/03b-email-verification.md). Added on 2026-11-28 at the user’s request. The entry is in [decisions.md](decisions.md).
+
+**Done.** 2026-11-28. Waiting for the user’s review before slice 04. Slice 03 is not committed yet, so both slices are in the working tree together.
+
+- [x] Register mails one link, and the link confirms the address once
+- [x] A link older than 24 hours is refused
+- [x] `me` reports `emailVerified`, and the account page shows the notice and a resend button until it is true
+- [x] A route can refuse an unconfirmed parent with 403
+- [x] A message reaches Mailpit under `aspire run`
+
+Built:
+
+- `PipQuiz.Api/Email/`: `IEmailSender`, `SmtpEmailSender` on MailKit, `LogEmailSender` for the API run alone in Development, the settings and their startup check, the token, and the message.
+- `PipQuiz.Api/Auth/`: `EmailVerificationStore`, the routes `POST /api/auth/verify` and `POST /api/auth/verify/resend`, `emailVerified` on `me`, and `RequireVerifiedEmail()`. The cookie check keeps the household row on the request, so neither `me` nor the 403 check reads it again.
+- `PipQuiz.Migrations/202611280100_EmailVerification.cs`: `households.email_verified_at` and the `email_verifications` table.
+- `apphost.cs`: a `mailpit` container, and the API’s SMTP host, port, from address, and public URL. The public URL is the web resource’s endpoint.
+- `web/src/features/auth/`: `VerifyEmailNotice` on the account page, `VerifyEmailCard`, and `pickVerifyToken` with its test. `web/src/app/verify/`: the layout and the page.
+- One package: MailKit 4.18.2 in the API project. No npm package. No new line in `Program.cs`.
+
+No route uses `RequireVerifiedEmail()` yet. Slice 04 puts it on `POST /api/children`, and its prompt says so.
+
+The auth agent (Claude Opus 4.7) wrote the first pass and reported every check green. The lead read the whole diff. What the review changed is the closed row in [bugs.md](bugs.md). The choices are in [decisions.md](decisions.md).
+
+Verification, run by the lead on 2026-11-28 after the last edit:
+
+| Command or check | Result |
+| --- | --- |
+| `cd src/api && dotnet build` | 0 warnings, 0 errors |
+| `cd src/api && dotnet test --no-build` | Passed 64, failed 0. The 37 from slice 03 and 27 new |
+| Six breaks made on purpose, each followed by `dotnet test` | Each failed at least one test: the expiry not checked; the token read and not deleted; the household’s other links kept; no one-a-minute wait; no five-link cap; the 403 check letting everyone through. Restored after. The two files matched their copies byte for byte |
+| `cd src/web && pnpm typecheck` | Exit 0 |
+| `pnpm lint` | Exit 0, no warning |
+| `pnpm test` | 4 files, 24 tests passed |
+| `pnpm build` | Compiled. `/verify` is rendered on demand |
+| `rg -i "kidza\|case-?themes\|nimora" src public` in `src/web` | No match |
+| `cd src && aspire run`, Aspire CLI 17.0.0 | `api`, `web`, `postgres`, and `mailpit` Running and Healthy. `migrations` Finished. Web on 51115 and the Mailpit page on 51112 on that run |
+| `psql` in the Postgres container | `VersionInfo` holds `202611280100`. `email_verifications` has the five columns |
+| `curl` register through the web origin, with `Host`, `Origin`, and `X-Forwarded-Host` set to `attacker.example` | 201. Mailpit holds one message, from `hello@pipquiz.test` to the registered address, subject “Confirm your email for PipQuiz”. The link starts `http://localhost:51115/verify?token=` and the token is 43 characters. The HTML part has one link and no image |
+| `curl`, opening the link | 200 and a page with `referrer` `no-referrer` and `robots` `noindex`. `emailVerified` is still false |
+| `curl`, resend inside the minute | 429, `Retry-After: 44`, “Wait 44 seconds before asking for another email.” Mailpit still holds one message. With no session: 401 |
+| `curl`, verify with no cookie | A wrong token is 400 with the sentence. The real one is 204 and sets no cookie. `me` then has `emailVerified` true. The same token again is 400. Resend is then 204 and Mailpit still holds one message |
+| Browser, the account page | The Cursor browser on the dev servers Aspire started. A new parent sees the notice with the address and “Send it again”. Pressed inside the minute, it shows the refusal as text |
+| Browser, the link | The link read from Mailpit opens the page with the button. Pressing it gives 204 and “Your email is confirmed.” The address bar reads `/verify`. After a reload of `/account` the notice is gone |
+| Browser, the same link again | 400. The page shows the API’s sentence, no button, and a link to the account. `/verify` with no token says the link is incomplete and has no button |
+| The Mailpit container stopped | Register is 201 after 10.06 seconds and the parent is signed in, unverified. Resend is 503 after 10.02 seconds with “We could not send the email.” No link row is left. With the container started again, resend is 204 and the message arrives |
+| `aspire logs api`, searched | No token, no link, no password, no hash value, no cookie value, and no email address. The two mail failures are logged with the household id and the timeout |
+
+Not verified: no mail has been sent through a real provider, so TLS, a login, and delivery to a real inbox are untested. `/verify` was not looked at on a phone width; it uses the same card as the login page, which was. One sentence on the dead-link page was reworded after the last browser look. Nothing calls `RequireVerifiedEmail()` on a real route until slice 04, so the 403 is proven on the check itself.
+
+After the checks: `aspire stop --apphost apphost.cs`. Port 5088 is free, no containers are running, and the three test accounts are deleted. `next-env.d.ts` was restored after the build. Nothing was committed.
 
 ## Phase 4 — Child profiles
 
 Slice [04](prompts/04-child-profiles.md).
 
 - [ ] Parent can add, edit, select, and delete a child
+- [ ] A parent whose email is not confirmed cannot add a child
 - [ ] Age band is `sprout` or `scout` only
 - [ ] Sound defaults off
 - [ ] Selecting a child sets `pq_child`. `/api/hub` is not part of this slice.
@@ -209,4 +333,4 @@ Slice [18](prompts/18-a11y.md).
 Slice [19](prompts/19-e2e-gate.md).
 
 - [ ] The first-demo script in plan.md section 2 runs in Playwright
-- [ ] Release notes state that public launch still needs email verification, password recovery, a data export, and a legal review
+- [ ] Release notes state that public launch still needs a mail provider with DNS records for the verification email, password recovery, a data export, and a legal review

@@ -4,6 +4,14 @@ Product code starts with slice 01 on 2026-11-26.
 
 ## Open
 
+### The auth rate limit can be skipped when nothing sits in front of the Next server
+
+Found on 2026-11-28 in the slice 03 review. Twelve wrong logins in a row through the web origin gave ten 401s and then 429 twice. The same twelve, each sent with a different invented `X-Forwarded-For`, gave twelve 401s.
+
+The API trusts that header only from a loopback peer and takes the rightmost entry. Locally the Next server is the outermost listener. Its server code fills the header from the socket only when the request has none, so a value the caller sends is kept and relayed, and the API counts each invented address as a new caller. A route handler has no access to the socket, so the proxy in `route.ts` cannot correct it.
+
+It does not affect the local demo. It matters on a public site, where it removes the limit on password guessing. It closes when a proxy in front of the Next server appends the real caller address, and the twelve-login check is run again through that proxy. The two deployment todos are in [todos.md](todos.md).
+
 ### The logo file has an opaque background
 
 Found on 2026-11-26 during the slice 01 review. `assets/pipquiz-main.png` has an alpha channel, and every pixel in it is fully opaque. The background is off-white `#FDFDFD`. The art also touches the top edge of the file. On the white scaffold page it shows as a faint box. On the cream page `#F6F3E6` in slice 02 it will show as a pale rectangle behind the hero logo. `assets/pipquiz-pq.png` is transparent and is fine.
@@ -11,6 +19,57 @@ Found on 2026-11-26 during the slice 01 review. `assets/pipquiz-main.png` has an
 The file is not changed. The user chose on 2026-11-26 to keep it and set the logo on a white surface. Slice 02 does that: the header row is white, and the hero logo sits on a white panel. A browser check at 1280 and 390 shows no box. The row stays open because any later screen that puts the logo on cream or on a color will show the box again. It closes if a transparent export replaces the asset.
 
 ## Closed
+
+### The Aspire packages the app host pinned had a high-severity advisory
+
+Found on 2026-11-28 while compiling `apphost.cs` for slice 03b. Closed the same day, when the user asked for Aspire 17.
+
+`dotnet build apphost.cs` printed NU1903 for `Aspire.Hosting` 13.6.4 and `Aspire.Hosting.AppHost` 13.6.4: a known high-severity vulnerability, [GHSA-f7vh-h5g3-7jrh](https://github.com/advisories/GHSA-f7vh-h5g3-7jrh). The pin was from slice 01. `aspire run` does not print the warning, which is why it went unseen. The lead did not read the advisory, so what it allowed is not recorded here.
+
+Fixed by moving every Aspire package to 17.0.0, which NuGet lists with no advisory. `dotnet build apphost.cs` now prints no warning. The entry is in [decisions.md](decisions.md), and the run is under phase 1 in [phases.md](phases.md).
+
+### Slice 03b defects found in review
+
+Found and closed on 2026-11-28. The auth agent reported 53 tests passing.
+
+- A resend whose mail failed still answered 204, and the page said “A new confirmation email is on the way.” It answers 503 with a sentence. Checked with the Mailpit container stopped.
+- The link from a failed send stayed in the table. It then made the parent wait a minute for a mail that never came. It is deleted.
+- The startup check only looked for empty settings. A from address that is not an address passed, and would then have failed on every send with nothing but a log line. The check now tries the settings: the address, the URL, the port, and no login without TLS.
+- Which sender to use was decided from configuration read while services were being registered. It is decided from the final settings when the sender is first used.
+- The test for Production settings removed all three at once, so a check that looked at one would have passed it. It is seven cases, one broken setting each. Nothing tested one token sent many times at once; eight callers now get one 204 and seven 400s. Nothing tested that confirming with a newer link ends an older one.
+- The stored-hash test checked for 64 hex characters. It compares with the SHA-256 of the token.
+- A comment said the transaction was repeatable read. It is read committed, which is enough, and the comment says why.
+- The `/verify` card was a copy of the login card with a larger heading. It uses the same card. A dead link left the button on screen; it shows the sentence and a link to the account.
+
+The suite is 64 tests. Six breaks made on purpose each fail at least one.
+
+### Two auth tests passed without testing what their names said
+
+Found and closed on 2026-11-28 in the slice 03 review. The auth agent reported 28 tests passing.
+
+“After household A is deleted, A’s old cookie is 401” never sent the old cookie. The test client drops a cookie when the response clears it, so the next call carried none and was 401 for that reason. “The rightmost `X-Forwarded-For` entry is the bucket” only ever sent one entry. Nothing tested the 14-day sliding expiry.
+
+Fixed in the test project. The deleted-account test keeps a copy of the cookie and replays it. The forwarded-header test changes the left entry on every request and holds the right one. A new test moves a clock by hand: the session renews on day 8, the first cookie is dead on day 15, and the renewed one is dead on day 23. Checked by breaking the code on purpose. With the cookie check turned off, two tests fail. With the header trusted from any peer, one fails. The first try at that still left the deleted-account test passing, because `/api/auth/me` has its own row check, so the test now also requires the 401 to clear the cookie, which only the shared check does. The suite is 37 tests.
+
+### Slice 03 API defects found in review
+
+Found and closed on 2026-11-28.
+
+- Register answered with `Location: /api/households/{id}`, a route that does not exist. It is `/api/auth/me`.
+- The email check accepted `a@b@example.com` and an address with a space in it. It now requires exactly one `@` and no space. The web form has the same rule.
+- The 429 sentence said “sign-in attempts”, and that handler is shared by every limit the app will have. It names no route now.
+- The cookie carried the email. It carries the household id and the stamp.
+- The sign-in set the cookie’s expiry from the system clock while the cookie handler used its own. The handler sets it.
+
+### Slice 03 web defects found in review
+
+Found and closed on 2026-11-28.
+
+- A login that failed because the network was down said “The email or password did not match.” No answer now says the site could not be reached, and a 5xx says something went wrong on our side.
+- The forms had `action` set to the API route. A submit before the page was interactive would have posted a form body to the API and left the parent on a raw error page. The forms post back to their own page. Checked with `curl`: 200 and the login page.
+- The error box showed a check mark. It shows a “!”.
+- The layout and the page each asked the API who the parent is. `getParent` is wrapped in React’s `cache`, which shares one call within a request. The call count was not measured.
+- “Create your account” wrapped onto two lines in its card. The heading is smaller. Seen on one line at 390. Not looked at again at desktop width.
 
 ### The hero cloud covered Start playing and How it works
 

@@ -26,7 +26,7 @@ You are the lead for PipQuiz.com. The contract is already written. Do not invent
 
 ## How to run the program
 
-The first run is slices 01 through 05 in this working tree. Finish one slice, stop for the user to review, then start the next. Order: 01, 02, 03, 04, 05. Do not start 02 and 03 at the same time. Do not start slice 06 until the user asks.
+The first run is slices 01 through 05 in this working tree. Finish one slice, stop for the user to review, then start the next. Order: 01, 02, 03, 03b, 04, 05. Do not start 02 and 03 at the same time. Do not start slice 06 until the user asks.
 
 Later, after that review: 06, then 07 through 14 and 17 in separate worktrees, then 15, then 16, then 18, then 19. Activity slices never edit `Program.cs`. Two agents must not edit `Program.cs` in the same wave. Slice 15 does not add a `Map*()` line if slice 06 already did.
 
@@ -36,7 +36,7 @@ Each agent receives only its slice prompt plus `plan.md` and the newest entry in
 | --- | --- |
 | 01 | GPT 5.6 Sol |
 | 02, 17 | Claude Opus 5.5 |
-| 03, 04, 05, 16, 19 | Claude Opus 4.7 |
+| 03, 03b, 04, 05, 16, 19 | Claude Opus 4.7 |
 | 06–15, 18 | Claude Sonnet 5.5 |
 
 Use one model for slices 07–14 so the activities follow one session contract. Slice 16 is the reward transaction, so it uses the higher model.

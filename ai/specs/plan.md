@@ -17,7 +17,8 @@ Brought in from the archive, because this plan did not already say them:
 - Sound starts off. A parent turns it on.
 - A parent can hide the other children’s stars and see only the child who is playing.
 - The archive’s abuse checks are in section 8.
-- A public launch also needs a working data export and password recovery. Those sit with email verification and the legal review. They are not part of the first demo.
+- A public launch also needs a working data export and password recovery. Those sit with the legal review. They are not part of the first demo.
+- Email verification is built, in slice 03b, added on 2026-11-28. A parent confirms the address from a link before adding a child. A public launch still needs a mail provider and DNS records behind it.
 
 The archive’s four worlds are the activities already named Pirate Math, Memory Garden, Kindness Table, and Story Dock. Spot-the-difference from its memory outline is the focus activity. Its levels 4 and 5 stay in [todos.md](todos.md).
 
@@ -33,7 +34,7 @@ Rewards follow that archive’s ladder, confirmed when the plans were merged: Av
 | `pipquiz.com/assets/pipquiz-main.png` | The only PipQuiz logo. A smiling pencil forms the word PipQuiz. This file is the brand mark on every page. |
 | `assets/example1.png`, `assets/unicorn.png` | Island and unicorn mood images. Not cleared to ship. Leave them out of `web/public`. |
 | `ai/PipQuiz_MVP_Plan/` (removed) | Earlier plan and prompt kit. Merged into this folder on 2026-11-15. Not present in the repo. Its example JSON is not content and does not match the JSON shape in section 5. |
-| `gretas-game-web`, `gretas-game-api` | Reference only, read on 2026-11-11 to pick versions. Not part of PipQuiz. Stack to use here: Next.js 16, React 19, MUI 9, pnpm, Vitest, .NET 10, Dapper, FluentMigrator, Aspire 13, PostgreSQL 17. |
+| `gretas-game-web`, `gretas-game-api` | Reference only, read on 2026-11-11 to pick versions. Not part of PipQuiz. Stack to use here: Next.js 16, React 19, MUI 9, pnpm, Vitest, .NET 10, Dapper, FluentMigrator, Aspire 17, PostgreSQL 17. |
 
 ## 2. Product
 
@@ -73,7 +74,8 @@ Sprout items use one short sentence, at most 3 choices, numbers to 10, sequences
 | --- | --- | --- |
 | `/` | Public | Kidza-style home: `pipquiz-main.png`, what the site is, four steps (sign in, pick a child, play ten minutes, color a star), activity cards |
 | `/register`, `/login` | Public | Email, password, parent confirmation on register |
-| `/account` | Parent | Display name, children, calm mode, sound, show-family-stars, password change, delete account |
+| `/verify` | Public | The page the emailed link opens. A button confirms the address. Works signed in or signed out. |
+| `/account` | Parent | Display name, the confirm-your-email notice until the address is confirmed, children, calm mode, sound, show-family-stars, password change, delete account |
 | `/hub` | Parent session, active child | Today’s two activities, the full activity grid, stars, link to switch child |
 | `/play/[skill]` | Active child | One activity, one item on screen, Break, Speak |
 | `/scoreboard` | Household | This household’s children, or only the active child when family stars are hidden. Stars and badges. |
@@ -133,7 +135,7 @@ pipquiz.com/src/api/tests/PipQuiz.Api.Tests
 pipquiz.com/src/web                         Next.js app, package manager pnpm
 ```
 
-AppHost resource names: `postgres`, database `pipquiz`, `migrations`, `api` on a local http port, `web` via `AddNextJsApp("web", "web")` with pnpm, `API_URL` set from the api endpoint. The host lives in `pipquiz.com/src/apphost.cs`. API listens on 5088 so it can run beside other local apps. Aspire assigns the web port.
+AppHost resource names: `postgres`, database `pipquiz`, `migrations`, `api` on a local http port, `web` via `AddNextJsApp("web", "web")` with pnpm, `API_URL` set from the api endpoint, and `mailpit`, a container that catches the mail the API sends locally. The host lives in `pipquiz.com/src/apphost.cs`. It is Aspire 17.0.0: a file-based app with `#:package` directives and no `Aspire.AppHost.Sdk` line, and the two .NET projects are added by path with `AddDotnetProject`. The version is written in three places that move together with `aspire update`: `apphost.cs`, `aspire.config.json`, and `Aspire.Npgsql` in the API project. The Aspire CLI has to be 17 as well. API listens on 5088 so it can run beside other local apps. Aspire assigns the web port.
 
 Web scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`. `output: "standalone"`. `reactStrictMode: true`.
 
@@ -148,6 +150,7 @@ web/src/app/(app)/account/page.tsx
 web/src/app/(app)/hub/page.tsx
 web/src/app/(app)/scoreboard/page.tsx
 web/src/app/(app)/avatar/page.tsx
+web/src/app/verify/page.tsx                the emailed link lands here; slice 03b
 web/src/app/play/layout.tsx                parent session and Shell; slice 05
 web/src/app/play/[skill]/page.tsx         thin file that renders features/<skill>
 web/src/app/api/[...path]/route.ts
@@ -162,7 +165,8 @@ Play pages stay 2D. Do not add three.js, React Three Fiber, or Phaser.
 ### API folders
 
 ```text
-Auth/           register, login, logout, me, delete
+Auth/           register, login, logout, me, delete, verify email
+Email/          the sender: SMTP, and a log-only one for Development
 Children/       CRUD, select active child
 Play/           catalog, session, attempt, complete  (slice 05 only)
 Progress/       hub summary, scoreboard, daily plan
@@ -190,7 +194,16 @@ FluentMigrator classes, timestamp prefix `yyyyMMddHHmm`. Names below are the con
 - `plan text` default `free` check (`free`)
 - `show_family_stars bool` default true
 - `consent_at timestamptz`
+- `email_verified_at timestamptz` nullable, set when the emailed link is confirmed
 - `created_at timestamptz`
+
+`email_verifications`
+
+- `id uuid pk`
+- `household_id uuid fk`
+- `token_hash text` unique, the SHA-256 of the token as hex. The token itself is never stored.
+- `created_at timestamptz`
+- `expires_at timestamptz`, 24 hours after `created_at`
 
 `children`
 
@@ -250,13 +263,13 @@ FluentMigrator classes, timestamp prefix `yyyyMMddHHmm`. Names below are the con
 - `granted_at timestamptz`
 - primary key (`child_id`, `kind`, `code`)
 
-Deleting a household deletes its children and their rows. Foreign keys use `ON DELETE CASCADE`: households to children; children to sessions, progress, daily plans, and unlocks; sessions to attempts. Index `children.household_id` and `sessions.child_id`. The 10-day certificate is not in this schema.
+Deleting a household deletes its children and their rows. Foreign keys use `ON DELETE CASCADE`: households to email verifications and to children; children to sessions, progress, daily plans, and unlocks; sessions to attempts. Index `children.household_id` and `sessions.child_id`. The 10-day certificate is not in this schema.
 
 `daily_plans` is created by slice 06. `unlocks` is created by slice 15, empty of grants. Slice 16 is the only writer of grant rows. Slice 05 does not create either table. Until `unlocks` exists, hub reads treat badges as an empty list.
 
 ## 5. HTTP contract
 
-Cookie `pq_session`: HttpOnly, SameSite=Lax, Path=/, Secure in production. Sliding 14 days.
+Cookie `pq_session`: HttpOnly, SameSite=Lax, Path=/, Secure in production. Sliding 14 days. It is an encrypted ticket that holds the household id and a stamp taken from the password hash. There is no auth-session table. Deleting the account or changing the password ends the other sessions. Logging out clears the cookie in that browser only.
 
 Cookie `pq_child`: HttpOnly, SameSite=Lax, Path=/. Value is a child id that belongs to the household. Cleared if the child is deleted.
 
@@ -267,12 +280,14 @@ Errors use problem details: `title`, `status`, `detail`. Validation failures are
 | POST | `/api/auth/register` | `{ email, password, displayName, parentConfirmed: true }` | 201 + session cookie. 409 if email exists. |
 | POST | `/api/auth/login` | `{ email, password }` | 204 + cookie. 401 if wrong. |
 | POST | `/api/auth/logout` | | 204, clears both cookies |
-| GET | `/api/auth/me` | | `{ id, email, displayName, plan }` |
+| GET | `/api/auth/me` | | `{ id, email, displayName, plan, emailVerified }` |
+| POST | `/api/auth/verify` | `{ token }` | 204 and the address is confirmed. No session needed, and no cookie is set. 400 if the token is unknown, used, or older than 24 hours. |
+| POST | `/api/auth/verify/resend` | | 204 and a new link is mailed. 204 and no mail if already confirmed. 429 inside 60 seconds of the last link, or with five live links. 503 if the mail could not be sent. |
 | DELETE | `/api/account` | `{ password }` | 204 after delete |
 | POST | `/api/account/password` | `{ currentPassword, newPassword }` | 204. 401 if the current password is wrong. |
 | PATCH | `/api/account` | `{ showFamilyStars }` | 200 `{ showFamilyStars }` |
 | GET | `/api/children` | | `{ children: [...] }` |
-| POST | `/api/children` | `{ displayName, ageBand }` | 201 child. Max 6 children. |
+| POST | `/api/children` | `{ displayName, ageBand }` | 201 child. Max 6 children. 403 until the parent’s email is confirmed. |
 | PATCH | `/api/children/{id}` | `{ displayName?, ageBand?, calmMode?, soundOn? }` | 200 |
 | DELETE | `/api/children/{id}` | | 204 |
 | POST | `/api/children/{id}/select` | | 204 + `pq_child` |
@@ -286,7 +301,9 @@ Errors use problem details: `title`, `status`, `detail`. Validation failures are
 | GET | `/api/avatar` | | `{ studioUnlocked, stars, tracks, badges, cosmetics, partsCatalog, current }` |
 | PUT | `/api/avatar` | `{ face, hat, color, cape, sticker, glasses, template }` | 200, or 403 when a part is not earned or is studio-only and the studio is closed |
 
-Rate limits: auth routes 10/minute/IP, play writes 60/minute/IP, using ASP.NET Core `AddRateLimiter`. The Next proxy forwards the caller IP. The API trusts that forwarded IP only from loopback.
+Rate limits: auth routes 10/minute/IP, play writes 60/minute/IP, using ASP.NET Core `AddRateLimiter`. The auth limit is one bucket shared by register, login, password change, and account delete. Logout is not limited. The Next proxy forwards the caller IP. The API trusts that forwarded IP only from loopback, and takes the rightmost `X-Forwarded-For` entry. A public site needs a proxy in front of the Next server that appends the real address. Until then the header can be invented, which is the open row in [bugs.md](bugs.md).
+
+Email verification: register mails one link, `{Email:PublicBaseUrl}/verify?token=…`. The base URL is configuration and never comes from the request. The token is 32 random bytes, works once, and lasts 24 hours. The link opens a page, and a button on that page posts the token, so a mail scanner that follows the link confirms nothing. Mail goes out over SMTP from the `Email` settings. Outside Development the API does not start without them.
 
 Password: 10–72 characters. Email: trimmed, lowercased, must contain `@` and a dot in the domain. Display names: letters, numbers, spaces, `'`, `-`.
 
@@ -408,7 +425,8 @@ Only the slice named here writes these paths. Shared files listed under slice 05
 | --- | --- |
 | 01 Scaffold | `pipquiz.com/src/**` initial solution, health, blank home |
 | 02 Design | `web/src/theme.ts`, `web/src/fonts/**`, `web/src/components/Logo.tsx`, `web/src/app/(marketing)/**`, `web/src/components/Shell.tsx`, `web/public/brand/**`, and it deletes `web/src/app/page.tsx` |
-| 03 Auth | `api/**/Auth/**`, auth migration, `web/src/features/auth/**`, `web/src/app/(auth)/**`, `web/src/app/(app)/layout.tsx`, `web/src/app/(app)/account/page.tsx` as the security stub, password change |
+| 03 Auth | `api/**/Auth/**` (the auth and account routes), auth migration, `web/src/features/auth/**`, `web/src/app/(auth)/**`, `web/src/app/(app)/layout.tsx`, `web/src/app/(app)/account/page.tsx` as the security stub, password change, `web/src/components/QueryProvider.tsx` |
+| 03b Email | `api/**/Email/**`, additions to `api/**/Auth/**` and `web/src/features/auth/**`, the email-verification migration, `web/src/app/verify/**`, the `mailpit` resource in `apphost.cs` |
 | 04 Children | `api/**/Children/**`, children migration, `web/src/features/children/**`, the children section of the account page, `ActiveChild` in the app layout |
 | 05 Play contract | `api/**/Play/**`, session migration, `web/src/features/play/**`, `web/src/app/play/layout.tsx`, `Content/_sample/**`, the `IRewardGranter` hook |
 | 06 Hub | `api/**/Progress/Daily*.cs`, `web/src/app/(app)/hub/**` |
@@ -419,7 +437,7 @@ Only the slice named here writes these paths. Shared files listed under slice 05
 | 18 A11y | CSS and labels on existing screens. No new product behavior. |
 | 19 Gate | tests and `web/e2e/**` only, plus fixes for failures those tests find |
 
-`Program.cs` endpoint list is edited by slices 01, 03, 04, 05, 06, and 16, and only to add that slice’s `Map*()` line. Slice 06 adds `MapProgressEndpoints()`. Slice 15 adds methods to that class and does not add a second line. Activity slices do not touch it.
+`Program.cs` endpoint list is edited by slices 01, 03, 04, 05, 06, and 16, and only to add that slice’s `Map*()` line. Slice 03 is the one exception: it also added `AddPipQuizAuth()` and `UsePipQuizAuth()`, which set up the session cookie, the forwarded header, and the rate limiter for every later slice. A route that needs a signed-in parent calls `RequireAuthorization()` and reads the household with `HttpContext.HouseholdId()`. Slice 06 adds `MapProgressEndpoints()`. Slice 15 adds methods to that class and does not add a second line. Activity slices do not touch it.
 
 ## 8. Tests
 
@@ -446,7 +464,7 @@ Record the command and the result in the slice’s phase notes. Do not claim a p
 | Cookie proxy bug | Slice 03 tests login in the browser through the Next origin and checks that `/api/auth/me` stays 200 after refresh. |
 | Two agents, one file | Ownership table in section 7. Orchestrator rejects a diff outside the slice paths. |
 | Client-trusted scores | Attempts carry a response payload. Stars are computed in `Play/Scoring.cs`. |
-| Real children on a half-built site | Slice 19 blocks a public launch until email verification sends mail, password recovery works, a parent can export the household’s data, and a lawyer has reviewed consent. Local demo is fine. Product analytics stay off until that review. |
+| Real children on a half-built site | Slice 19 blocks a public launch until email verification sends mail through a real provider with SPF, DKIM, and DMARC set, password recovery works, a parent can export the household’s data, and a lawyer has reviewed consent. Local demo is fine. Product analytics stay off until that review. |
 
 ## 10. How a slice starts
 

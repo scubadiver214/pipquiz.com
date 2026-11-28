@@ -8,7 +8,7 @@ PipQuiz is an educational activity. It does not diagnose ADHD or any other condi
 
 ## Status
 
-The product is designed and the build has started. Slices 01 and 02 of 19 are in `src/`: the local host, the database, the migration runner, an API health check, and the public home page in the site’s design. There is no sign-in and no activity yet. Plans, prompts, brand art, and the visual reference live in this directory. `src/README.md` has the run command. Progress is in [ai/specs/phases.md](ai/specs/phases.md).
+The product is designed and the build has started. Slices 01, 02, 03, and 03b are in `src/`: the local host, the database, the migration runner, an API health check, the public home page in the site’s design, parent sign-in with an account page, and email verification from a mailed link. There is no child profile and no activity yet. Plans, prompts, brand art, and the visual reference live in this directory. `src/README.md` has the run command. Progress is in [ai/specs/phases.md](ai/specs/phases.md).
 
 ## Mission
 
@@ -56,7 +56,7 @@ Every play screen has a Break button and a Speak button. A parent can turn on ca
 
 ## Tech stack
 
-These are the targets for PipQuiz’s own projects. The scaffold installs the web, API, data, and local-host rows. Auth and Playwright arrive with their slices. Installed versions are recorded in [ai/specs/decisions.md](ai/specs/decisions.md).
+These are the targets for PipQuiz’s own projects. The scaffold installs the web, API, data, and local-host rows. Auth arrived with slice 03. Playwright arrives with its slice. Installed versions are recorded in [ai/specs/decisions.md](ai/specs/decisions.md).
 
 | Layer | Choice |
 | --- | --- |
@@ -67,9 +67,10 @@ These are the targets for PipQuiz’s own projects. The scaffold installs the we
 | Web tests | Vitest, then Playwright for the demo path |
 | API | .NET 10 Minimal API |
 | Data access | Dapper and FluentMigrator |
-| Auth | Parent email and password. Cookie session. `PasswordHasher` from Identity.Core |
+| Auth | Parent email and password. Cookie session. `PasswordHasher` from Identity.Core. Email confirmed from a mailed link |
+| Mail | SMTP through MailKit. Mailpit catches it locally. The provider for a public site is not chosen |
 | Database | PostgreSQL 17, database name `pipquiz` |
-| Local host | .NET Aspire 13 (`src/apphost.cs`) |
+| Local host | Aspire 17 (`src/apphost.cs`) |
 | API tests | xUnit and Testcontainers |
 
 The API grades every answer, writes stars, and decides unlocks. The browser renders the prompt the API returns. Answer keys stay on the server.
@@ -90,7 +91,7 @@ pipquiz.com/
   ai/PLAN.md         short pointer into ai/specs/
   ai/briefs/         notes for people outside the build (includes initial.md)
   ai/specs/          architecture, phases, decisions, and slice prompts
-  src/               application code; slices 01 and 02 so far
+  src/               application code; slices 01, 02, 03, and 03b so far
     apphost.cs       Aspire host: Postgres, migrations, API, web
     api/             .NET solution
     web/             Next.js app

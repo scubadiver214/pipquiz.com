@@ -6,6 +6,8 @@ Run the complete local application from this directory:
 aspire run
 ```
 
+This needs the Aspire CLI at version 17, the same version the app host uses. `aspire --version` shows it and `aspire update --self` updates it.
+
 That also starts Mailpit, which catches every email the API sends. Nothing leaves your machine. `aspire describe` lists the address of its web page, where the confirmation emails show up.
 
 Run the API checks. Docker has to be running: the auth tests start a Postgres container.

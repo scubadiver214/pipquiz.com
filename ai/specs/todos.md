@@ -11,16 +11,43 @@ Sequential, this working tree. Stop after each slice. Do not start slice 06 unti
 - [x] Contract repair on 2026-11-15: one reward rule, font embedding confirmed, resume the same item, session write rules, account-page ownership
 - [x] Slice 01 scaffold, 2026-11-26. Waiting for review.
 - [x] Slice 02 design shell, 2026-11-26. Waiting for review.
-- [ ] Slice 03 parent auth
+- [x] Slice 03 parent auth, 2026-11-28. Waiting for review.
+- [x] Slice 03b email verification, 2026-11-28. Waiting for review.
 - [ ] Slice 04 child profiles
 - [ ] Slice 05 play contract
+
+## Left over from slice 03b
+
+- [x] The Aspire pins. Moved to 17.0.0 on 2026-11-28 at the user’s request. The advisory row in [bugs.md](bugs.md) is closed.
+- [ ] Update the .NET SDK on this machine. It is 10.0.401 with the 10.0.12 runtime, and NuGet has 10.0.15. The AOT compiler package at 10.0.12 has a high-severity advisory, [GHSA-p3jp-9v83-76w9](https://github.com/advisories/GHSA-p3jp-9v83-76w9). The app host no longer uses that package. The projects still pin `Microsoft.AspNetCore.OpenApi`, `Microsoft.AspNetCore.Mvc.Testing`, and `Microsoft.Extensions.Hosting` at 10.0.12, and `dotnet list package --vulnerable` reports none for the API project.
+- [ ] `gretas-game-api` pins the same Aspire 13.6.4 packages that had the advisory here. It is a separate product and was not touched.
+- [ ] Send one message through the real mail provider once it is chosen. TLS, a login, and delivery to a real inbox have only been run against Mailpit, which uses none of them.
+- [ ] The mail is sent inside the register request. A mail host that hangs makes register take 10 seconds. Move the send behind a queue if that ever shows up.
+- [ ] Look at `/verify` at phone width, and at the dead-link wording, which changed after the last browser look. Slice 18 covers both.
+- [ ] Slice 04 attaches `RequireVerifiedEmail()` to `POST /api/children` and tests the 403 on that route. Its prompt says so.
+
+## Left over from slice 03
+
+Before a public launch. None of these blocks the local demo.
+
+- [ ] Put a proxy in front of the Next server that appends the real caller address to `X-Forwarded-For`, and check the auth limit again through it. Without one, a caller who sends that header picks their own bucket. This is the open row in [bugs.md](bugs.md).
+- [ ] The API trusts `X-Forwarded-For` only from loopback. If web and API run in separate containers, the API’s peer is the web container, the header is ignored, and every parent shares one bucket. Decide the trusted proxy addresses when the hosting is chosen.
+- [ ] Keep the cookie keys. ASP.NET Core Data Protection writes them to the home directory by default. A container that starts fresh, or two copies of the API, would log every parent out. Store the keys somewhere that survives a restart and is shared.
+- [ ] Decide whether Log out should cancel the session on the server. Today it clears the cookie in that browser only. The entry in [decisions.md](decisions.md) says why and what it would take.
+- [ ] Decide whether login also needs a limit per email. The limit today is per caller IP, so guesses spread across many addresses are not slowed.
+
+For a later slice:
+
+- [ ] “Go to hub” in the signed-in header is a 404 until slice 06 builds `/hub`.
+- [ ] Press Enter in each form with a real keyboard. The browser automation’s Enter did not submit; a click did. Slice 18’s keyboard pass covers it.
+- [ ] The forms and `AccountSecurity` have no component test. The helpers do. The first-demo path is covered in slice 19.
 
 ## Left over from slice 02
 
 - [ ] Privacy and contact pages. The footer shows “coming before launch” as plain text, because no slice owns `/privacy` or `/contact`. Give them to a slice before the launch gate.
 - [ ] White text on the orange token is 3.28 to 1. That passes AA only for large text, so pills are 19px bold. Slice 18 checks every orange control, and child controls keep large bold text or get a darker orange.
-- [ ] Web component tests. Vitest has no config for the `@/` path alias, so `Shell` and the home page have no unit test. Add `vitest.config.ts` with that alias in the first slice that needs a component test.
-- [ ] `/login` and `/register` return 404 until slice 03. Every header link and card points at them.
+- [ ] Web component tests. Vitest has no config for the `@/` path alias, so `Shell` and the home page have no unit test. Add `vitest.config.ts` with that alias in the first slice that needs a component test. Slice 03 did not need one: its tests cover plain functions and use relative imports.
+- [x] `/login` and `/register` return 404 until slice 03. Both exist now.
 - [ ] Calm mode. The shell turns motion off for `prefers-reduced-motion`. The per-child calm switch arrives with slices 04 and 05.
 
 ## The user decided before slice 02
@@ -39,9 +66,9 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 ## Phase 2 — shell and accounts
 
 - [x] Design shell, slice [02](prompts/02-design-shell.md)
-- [ ] Parent auth, including password change, slice [03](prompts/03-parent-auth.md)
-  - [ ] Settle who sets the caller IP. Plan section 5 says the Next proxy forwards it. The proxy now relays whatever `x-forwarded-for` the browser sent, which a caller can forge. Slice 03’s write paths allow `route.ts` only for cookie forwarding, so the slice needs that path widened or the IP handled in the API.
-  - [ ] The Testcontainers tests run the real migration runner, so a broken migration fails a test and not only `aspire run`.
+- [x] Parent auth, including password change, slice [03](prompts/03-parent-auth.md)
+  - [x] Settle who sets the caller IP. Handled in the API: the rightmost `X-Forwarded-For` entry, trusted only from a loopback peer. `route.ts` is unchanged, because a route handler cannot tell an invented header from a real one. What is still open is under “Left over from slice 03”.
+  - [x] The Testcontainers tests run the real migration runner, so a broken migration fails a test and not only `aspire run`.
 - [ ] Child profiles, slice [04](prompts/04-child-profiles.md)
 
 ## Phase 3 — play contract
@@ -75,7 +102,7 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 
 - [ ] Levels 4 and 5 for every activity (slices ship 3)
 - [ ] A certificate after 10 distinct days with a finished daily plan
-- [ ] Parent email verification that actually sends mail
+- [ ] A mail provider for the verification email slice 03b built: pick one, set `Email:Smtp`, `Email:From`, and `Email:PublicBaseUrl` in production, and add SPF, DKIM, and DMARC records for the sending domain. Locally Mailpit catches the mail.
 - [ ] Password recovery that sends mail
 - [ ] Parent export of the household’s data
 - [ ] Legal review before any real child uses a public site

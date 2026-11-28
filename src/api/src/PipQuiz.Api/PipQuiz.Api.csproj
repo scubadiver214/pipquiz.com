@@ -5,7 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Npgsql" Version="13.6.4" />
+    <PackageReference Include="Aspire.Npgsql" Version="17.0.0" />
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
     <!-- PasswordHasher<T> (Microsoft.Extensions.Identity.Core) is in the ASP.NET Core shared framework. An explicit package reference fails the build with NU1510. -->
