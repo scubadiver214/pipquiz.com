@@ -1,10 +1,12 @@
 using Dapper;
+using PipQuiz.Api.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddNpgsqlDataSource("pipquiz");
 builder.Services.AddProblemDetails();
+builder.AddPipQuizAuth();
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
@@ -16,6 +18,7 @@ if (builder.Environment.IsDevelopment())
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UsePipQuizAuth();
 
 if (app.Environment.IsDevelopment())
 {
@@ -23,6 +26,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
 

@@ -8,6 +8,9 @@
     <PackageReference Include="Aspire.Npgsql" Version="13.6.4" />
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <!-- PasswordHasher<T> (Microsoft.Extensions.Identity.Core) is in the ASP.NET Core shared framework. An explicit package reference fails the build with NU1510. -->
+    <!-- Slice 03b: the only mail transport. MimeKit comes transitively from MailKit. -->
+    <PackageReference Include="MailKit" Version="4.18.2" />
     <PackageReference Include="Npgsql" Version="10.0.3" />
   </ItemGroup>
 
@@ -16,5 +19,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The tests reach for the internal Household type and the SessionCookie items key to
+         exercise RequireVerifiedEmail without a production route it does not need yet. -->
+    <InternalsVisibleTo Include="PipQuiz.Api.Tests" />
+  </ItemGroup>
 
 </Project>

@@ -6,7 +6,9 @@ Run the complete local application from this directory:
 aspire run
 ```
 
-Run the API checks:
+That also starts Mailpit, which catches every email the API sends. Nothing leaves your machine. `aspire describe` lists the address of its web page, where the confirmation emails show up.
+
+Run the API checks. Docker has to be running: the auth tests start a Postgres container.
 
 ```sh
 cd api
