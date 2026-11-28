@@ -127,15 +127,22 @@ Nothing takes a star, a badge, or a cosmetic away. A missed day does not reset t
 pipquiz.com/src/apphost.cs
 pipquiz.com/src/global.json                 SDK 10.0.100, rollForward latestFeature
 pipquiz.com/src/api/PipQuiz.sln
+pipquiz.com/src/api/Dockerfile              Railway API image
+pipquiz.com/src/api/Dockerfile.migrations   Railway one-shot migrator
 pipquiz.com/src/api/src/PipQuiz.Api
 pipquiz.com/src/api/src/PipQuiz.Migrations
 pipquiz.com/src/api/src/PipQuiz.MigrationService
 pipquiz.com/src/api/src/PipQuiz.ServiceDefaults
 pipquiz.com/src/api/tests/PipQuiz.Api.Tests
 pipquiz.com/src/web                         Next.js app, package manager pnpm
+pipquiz.com/src/web/Dockerfile              Railway web image
+pipquiz.com/docker-compose.yml              local production-image smoke test
+pipquiz.com/deploy/railway.md               Railway service layout
 ```
 
 AppHost resource names: `postgres`, database `pipquiz`, `migrations`, `api` on a local http port, `web` via `AddNextJsApp("web", "web")` with pnpm, `API_URL` set from the api endpoint, and `mailpit`, a container that catches the mail the API sends locally. The host lives in `pipquiz.com/src/apphost.cs`. It is Aspire 17.0.0: a file-based app with `#:package` directives and no `Aspire.AppHost.Sdk` line, and the two .NET projects are added by path with `AddDotnetProject`. The version is written in three places that move together with `aspire update`: `apphost.cs`, `aspire.config.json`, and `Aspire.Npgsql` in the API project. The Aspire CLI has to be 17 as well. API listens on 5088 so it can run beside other local apps. Aspire assigns the web port.
+
+Hosting is Railway. Do not deploy the repo root with Railpack, and do not deploy the Aspire AppHost. Production runs three Docker images (migrations, API, web) plus managed Postgres. Connection string env key remains `ConnectionStrings__pipquiz`. The runbook is `deploy/railway.md`.
 
 Web scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`. `output: "standalone"`. `reactStrictMode: true`.
 

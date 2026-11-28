@@ -266,6 +266,20 @@ Not verified: no mail has been sent through a real provider, so TLS, a login, an
 
 After the checks: `aspire stop --apphost apphost.cs`. Port 5088 is free, no containers are running, and the three test accounts are deleted. `next-env.d.ts` was restored after the build. Nothing was committed.
 
+## Phase 3c — Railway Docker scaffolding
+
+Not a product slice. Added 2026-11-28 when Railway Railpack failed on the repo root.
+
+- [x] `src/api/Dockerfile` and `src/api/Dockerfile.migrations`
+- [x] `src/web/Dockerfile` (Next standalone + pnpm)
+- [x] `railway.toml` / `railway.migrations.toml` with Dockerfile builder and watch paths
+- [x] `docker-compose.yml` for a local production-image smoke test
+- [x] Runbook at `deploy/railway.md`
+- [x] Images verified locally: `docker compose build` for api, migrations, and web; `docker compose up` then `curl /health` → `Healthy`, web `/` → 200, migrations log `Database migrations completed successfully.` Stack torn down with `docker compose down`
+- [ ] Live Railway services created and first deploy succeeded
+
+Aspire remains the local host. Railway runs the Docker images, not `apphost.cs`.
+
 ## Phase 4 — Child profiles
 
 Slice [04](prompts/04-child-profiles.md).

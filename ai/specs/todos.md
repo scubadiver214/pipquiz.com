@@ -16,6 +16,14 @@ Sequential, this working tree. Stop after each slice. Do not start slice 06 unti
 - [ ] Slice 04 child profiles
 - [ ] Slice 05 play contract
 
+## Railway hosting (2026-11-28)
+
+- [x] Dockerfiles, railway config files, compose smoke file, and [deploy/railway.md](../../deploy/railway.md)
+- [x] Local `docker compose` smoke: migrations exit 0, API `/health`, web 200
+- [ ] Create the Railway project: Postgres + migrations + api + web, with Root Directories and config paths from the runbook
+- [ ] First successful Railway deploy of migrations, then api, then web
+- [ ] Set Production email SMTP variables on the API service once a provider is chosen
+
 ## Left over from slice 03b
 
 - [x] The Aspire pins. Moved to 17.0.0 on 2026-11-28 at the user’s request. The advisory row in [bugs.md](bugs.md) is closed.

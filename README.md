@@ -84,6 +84,8 @@ PipQuiz is its own product in this directory. Plans, code, and data stay here.
 ```text
 pipquiz.com/
   README.md          this file
+  docker-compose.yml production-image smoke test (not day-to-day local host)
+  deploy/railway.md  Railway service layout and variables
   assets/            brand art; pipquiz-main.png is the site logo, pipquiz-pq.png is the favicon
   assets/kidza/      purchased Kidza theme, the design template
   assets/kakooma/    later game idea notes (Pips Math Puzzle)
@@ -92,10 +94,12 @@ pipquiz.com/
   ai/briefs/         notes for people outside the build (includes initial.md)
   ai/specs/          architecture, phases, decisions, and slice prompts
   src/               application code; slices 01, 02, 03, and 03b so far
-    apphost.cs       Aspire host: Postgres, migrations, API, web
-    api/             .NET solution
-    web/             Next.js app
+    apphost.cs       Aspire host (local only): Postgres, migrations, API, web
+    api/             .NET solution + Dockerfiles for Railway
+    web/             Next.js app + Dockerfile for Railway
 ```
+
+Hosting is Railway. Do not deploy the repo root with Railpack. Each service uses a Dockerfile under `src/api` or `src/web`. The runbook is [deploy/railway.md](deploy/railway.md).
 
 The logo on every page is `assets/pipquiz-main.png`. The design template is `assets/kidza`, the purchased Kidza theme. Layout, color, type, icons, animation, and decorative graphics are modeled on that folder. The site is React, not the theme’s PHP. Demo photographs of people stay in the theme folder.
 

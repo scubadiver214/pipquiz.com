@@ -19,9 +19,10 @@ Plans, prompts, assets, the Kidza reference theme, and future source all stay un
 3. [decisions.md](decisions.md) — choices already made
 4. [todos.md](todos.md) — work still open
 5. [bugs.md](bugs.md) — defects
-6. [prompts/00-orchestrator.md](prompts/00-orchestrator.md) — prompt that launches the build
-7. `prompts/01` through `prompts/19`, and `prompts/03b` — one prompt per slice, safe to hand to a separate agent
-8. [../briefs/elementary-principal.md](../briefs/elementary-principal.md) — the one-page note for a school leader. Public claims stay inside it.
+6. [../../deploy/railway.md](../../deploy/railway.md) — Railway Docker services (Aspire stays local)
+7. [prompts/00-orchestrator.md](prompts/00-orchestrator.md) — prompt that launches the build
+8. `prompts/01` through `prompts/19`, and `prompts/03b` — one prompt per slice, safe to hand to a separate agent
+9. [../briefs/elementary-principal.md](../briefs/elementary-principal.md) — the one-page note for a school leader. Public claims stay inside it.
 
 An earlier kit at `ai/PipQuiz_MVP_Plan/` was merged into this folder on 2026-11-15 and is not in the repo. Use this folder.
 

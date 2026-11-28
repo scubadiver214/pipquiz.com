@@ -4,6 +4,21 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-11-28 — Railway hosts with Docker; Aspire stays local
+
+The user is hosting on Railway. Deploying the repo root with Railpack failed: the root only has `ai/`, `assets/`, `src/`, and `README.md`, so Railpack could not pick a language. That is expected. Aspire’s `apphost.cs` is local orchestration (Postgres, Mailpit, migrations, API, web). It is not a production process.
+
+Production shape on Railway:
+
+- Four services: managed Postgres, a one-shot `migrations` image, the API image, the Next.js web image.
+- Each app service sets a Root Directory (`/src/api` or `/src/web`) and uses a Dockerfile. Config as Code files sit beside those Dockerfiles.
+- The API connection string env key stays `ConnectionStrings__pipquiz` (Aspire’s resource name). Map Railway’s `DATABASE_URL` into that key. Do not rename the Aspire resource for hosting.
+- Web talks to the API over Railway private networking via `API_URL`. Mailpit does not ship; Production still requires real SMTP settings.
+
+Rejected: one Railpack service for the whole repo; deploying the Aspire AppHost; baking migrations into the API process for this pass (the existing MigrationService already exits after `MigrateUp`, and Railway can run it as `restartPolicyType = NEVER`).
+
+Runbook: [../../deploy/railway.md](../../deploy/railway.md). Local image check: `docker compose up --build` at the repo root.
+
 ## 2026-11-28 — Aspire is 17.0.0
 
 The user asked for the app host to move to Aspire 17 and for the documents and configuration to say 17. Sentences in older entries that give 13.6.4 as the Aspire version are history. The version is 17.0.0.
