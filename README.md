@@ -8,7 +8,7 @@ PipQuiz is an educational activity. It does not diagnose ADHD or any other condi
 
 ## Status
 
-The product is designed and not yet built. Plans, prompts, brand art, and the visual reference live in this directory. Application code will live in `src/` when the first slice is built. There is no install or run step yet.
+The product is designed and the build has started. Slices 01 and 02 of 19 are in `src/`: the local host, the database, the migration runner, an API health check, and the public home page in the site’s design. There is no sign-in and no activity yet. Plans, prompts, brand art, and the visual reference live in this directory. `src/README.md` has the run command. Progress is in [ai/specs/phases.md](ai/specs/phases.md).
 
 ## Mission
 
@@ -56,12 +56,12 @@ Every play screen has a Break button and a Speak button. A parent can turn on ca
 
 ## Tech stack
 
-These are the targets for PipQuiz’s own projects. Nothing in this list is installed yet. Starting patch versions are recorded in [ai/specs/decisions.md](ai/specs/decisions.md).
+These are the targets for PipQuiz’s own projects. The scaffold installs the web, API, data, and local-host rows. Auth and Playwright arrive with their slices. Installed versions are recorded in [ai/specs/decisions.md](ai/specs/decisions.md).
 
 | Layer | Choice |
 | --- | --- |
 | Web | Next.js 16, React 19, TypeScript, `output: "standalone"` |
-| UI | MUI 9, Recoleta for headings, GT Walsheim for text, Kidza icons |
+| UI | MUI 9, Quicksand for headings, GT Walsheim for text, Kidza icons |
 | Data fetching | TanStack Query |
 | Package manager | pnpm |
 | Web tests | Vitest, then Playwright for the demo path |
@@ -85,10 +85,12 @@ pipquiz.com/
   README.md          this file
   assets/            brand art; pipquiz-main.png is the site logo, pipquiz-pq.png is the favicon
   assets/kidza/      purchased Kidza theme, the design template
-  ai/briefs/         notes for people outside the build
+  assets/kakooma/    later game idea notes (Pips Math Puzzle)
+  assets/uzzle/      later game idea notes (Pip’s Pattern Lab)
+  ai/PLAN.md         short pointer into ai/specs/
+  ai/briefs/         notes for people outside the build (includes initial.md)
   ai/specs/          architecture, phases, decisions, and slice prompts
-  ai/prompts/        earlier briefs and later game ideas
-  src/               application code, not created yet
+  src/               application code; slices 01 and 02 so far
     apphost.cs       Aspire host: Postgres, migrations, API, web
     api/             .NET solution
     web/             Next.js app
@@ -96,7 +98,7 @@ pipquiz.com/
 
 The logo on every page is `assets/pipquiz-main.png`. The design template is `assets/kidza`, the purchased Kidza theme. Layout, color, type, icons, animation, and decorative graphics are modeled on that folder. The site is React, not the theme’s PHP. Demo photographs of people stay in the theme folder.
 
-When `src/` exists, the checks are:
+The checks are:
 
 ```sh
 cd src/api && dotnet test

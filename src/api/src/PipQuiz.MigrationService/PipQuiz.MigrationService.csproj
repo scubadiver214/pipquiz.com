@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-PipQuiz.MigrationService-5ace4771-3da6-411c-8f05-cb50bcd287f7</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentMigrator.Runner.Postgres" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+    <!-- FluentMigrator loads the Postgres driver by reflection, so it must be referenced here. -->
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PipQuiz.Migrations\PipQuiz.Migrations.csproj" />
+    <ProjectReference Include="..\PipQuiz.ServiceDefaults\PipQuiz.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

@@ -4,7 +4,7 @@ Educational play site for ages 4–10. Short activities that practice focus, mem
 
 The product front door is [../../README.md](../../README.md). This folder is the build contract.
 
-**Status: plan only.** No application code yet. Source will live in `pipquiz.com/src`.
+**Status: slices 01 and 02 of 19 are built.** `pipquiz.com/src` holds the scaffold (the Aspire host, Postgres, the migration runner, the API health check) and the design shell with the public home page. There is no auth and no activity yet. [phases.md](phases.md) has the progress.
 
 ## Where this product lives
 
@@ -23,7 +23,7 @@ Plans, prompts, assets, the Kidza reference theme, and future source all stay un
 7. `prompts/01` through `prompts/19` — one prompt per slice, safe to hand to a separate agent
 8. [../briefs/elementary-principal.md](../briefs/elementary-principal.md) — the one-page note for a school leader. Public claims stay inside it.
 
-`ai/PipQuiz_MVP_Plan/` is the earlier kit. It was merged into this folder on 2026-11-15. Use this folder.
+An earlier kit at `ai/PipQuiz_MVP_Plan/` was merged into this folder on 2026-11-15 and is not in the repo. Use this folder.
 
 ## Snapshot
 

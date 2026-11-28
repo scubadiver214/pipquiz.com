@@ -4,6 +4,126 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-11-27 — Activity cards stay white
+
+The activity cards used the template’s purple fill sweep on hover. The user rejected that rollover and pointed at the theme’s post cards: white surface, a rounded panel on top, a purple pill, a dark title, grey text, an orange dashed rule, and a short footer. The cards now follow that layout. The top panel is a tint and the activity icon. Demo photographs stay out. The footer says “Sign up to try”. Hover lifts the card. It does not change the card to purple. Titles stay Focus, Memory, Logic, Math, Manners, Story, Pencil control, Both hands, Shapes and color, Stop and go.
+
+## 2026-11-27 — Headings use Quicksand
+
+The live theme renders headings in Quicksand, weight 700, tracking -0.04em. The theme stylesheet sets `h1`–`h6` to that family. Recoleta is in the template’s font folder, and the plan had named it for headings, but the demo does not use it on headings. Headings, the fact titles, and the “10 min a day” badge now use Quicksand through `next/font/google` (variable, weights 300–700, Latin). The Recoleta files are removed. Body text stays GT Walsheim. The live demo’s body face is Source Sans 3. That was left, because this change is the heading face.
+
+## 2026-11-27 — Hero cloud stays below the buttons
+
+The white cloud under the hero was covering Start playing and How it works. A first padding increase left about 80px of cream, which was too much. The wave stays, at 72px, with lobes held near the top of the band so the gap is even. Hero padding below the buttons is 88px, about 17px of clearance at 1280, and the wave paints behind the hero content. Rejected: removing the cloud.
+
+## 2026-11-27 — Slice 02 Kidza fidelity pass
+
+The user asked to make the marketing home as close as possible to the live Kidza demo (`https://kidza.casethemes.net/`), without breaking the plan bans (no Kidza logo, demo photos, demo doodles that depict people, or PHP). ThemeForest’s preview URL is Cloudflare-blocked here, so the live demo is the reference.
+
+Matched:
+
+- Denser purple top bar with a deeper scallop (`depth={14}`).
+- Hero secondary CTA as a solid purple circle with a pulsing ring, next to label text (template video-button pattern; PipQuiz scrolls to How it works instead of opening a video).
+- Multi-lobe white cloud wave under the hero, landing on a full-bleed white Facts band so the divider reads like the template.
+- Template ornament PNGs around the logo panel (sun, badge, rings, cookie, dots, blob) plus small CSS stars. No person photographs.
+- Orange primary pill keeps the white arrow disc and purple hover from the template button.
+
+Kept different on purpose:
+
+- PipQuiz logo and copy only.
+- Two nav links (Activities, How it works) instead of Categories / Shop / search / cart.
+- Hero art is the logo on the white panel, not a child photo.
+- Recoleta for the h1 (from the template font set); the live demo’s current homepage slide uses a heavy rounded sans for that slide’s title.
+
+Verified at 1280 against the live demo: no horizontal overflow, cloud wave visible, secondary pulse ring present, ban scan clean. `pnpm typecheck`, `lint`, and `test` passed after the edits.
+
+## 2026-11-26 — Slice 02 design shell choices
+
+Made while building and reviewing slice 02. Each one is in the code under `pipquiz.com/src/web`.
+
+`Shell` has two props, and later slices do not edit the file. `signedIn`, default false, turns “Log in” into “Account” at `/account` and turns the orange pill from “Start playing” at `/register` into “Go to hub” at `/hub`. `headerSlot` is an optional node between the logo and the links. Slice 04 puts “Playing as {name}” there. A page that needs the signed-out shell passes nothing.
+
+The logo keeps the plain `src`. `Logo` uses `next/image` with `overrideSrc`, so the `src` attribute is `/brand/pipquiz-main.png`, as the slice requires, and `srcset` offers resized copies. A browser loads about 24 KB, not the 1.9 MB file. Rejected: `unoptimized`, which sends the whole file to every visitor. `Logo` takes a width of 64, 160, or 280 and works the height out from 2048 by 682.
+
+Icons are one `Icon` component over the two template fonts. Each name maps to a font and a code point. The fonts load through `next/font/local` from `public/brand/theme/icons/`. No icon CSS was copied. An icon is hidden from assistive tech unless it is given a label.
+
+A slide-in from the right runs only at 1200px and wider. The hero art used the template’s fade-in-right, which starts 40px to the right. Below 1200px that start is past the edge of the page, and a phone kept the wider page after the animation ended. Under 1200px the same class rises from below. Rejected: `overflow-x: clip` on the shell, because it would hide a too-wide element from the horizontal-scroll check that slices 18 and 19 rely on.
+
+Entrance motion is CSS only. Nothing needs JavaScript to become visible. `prefers-reduced-motion: reduce` turns off every animation and transition. The scroll reveal moves an element and never fades it.
+
+The `kindness` card is titled “Manners”, the skill name in the plan’s activity table. The ten card titles are Focus, Memory, Logic, Math, Manners, Story, Pencil control, Both hands, Shapes and color, Stop and go. Each card links to `/register` and says “Sign up to try”. None looks like a play button.
+
+Pills are 19px bold. White on the orange token is 3.28 to 1, which passes AA only for large text. White on purple is 5.2 to 1, purple on cream 4.7 to 1, and body grey on cream 6.8 to 1. The design agent measured those. The lead did not re-measure them.
+
+The Flaticon file names itself `flaticon_kidza` in its name table. That text is inside the compressed font. It is not in the page source, a URL, or a text file, and a raw byte search of `public/` and `src/fonts/` does not find it. The file is unchanged from the template.
+
+Two packages were added: `@mui/material-nextjs` 9.4.0, published 2026-08-27, and `@emotion/cache` 11.14.0, published 2024-12-09. The first is MUI’s App Router provider. Both pass pnpm’s release-age check. pnpm wrote no config file.
+
+## 2026-11-26 — Slice 02: model, logo surface, and the asset folder
+
+The user answered three questions after slice 01.
+
+Model. Slices 02 and 17 run on Claude Opus 5.5. The plan named Gemini 4 Hydrogen, and this Cursor session does not offer it. Sentences and tables that still name Gemini 4 Hydrogen mean Claude Opus 5.5. The other slices keep their models.
+
+Logo. `pipquiz-main.png` stays as it is. Every pixel in it is opaque, on off-white `#FDFDFD`, so it is set on a white surface and never straight on the cream page. The header row is already white. The hero logo sits on a white panel. Rejected by the user: waiting for a transparent export, and removing the background from the web copy. If a transparent file later replaces the asset under the same name, the white panel can go.
+
+Pace. The user chose to start slice 02 without waiting to review slice 01, and reviews slice 01 alongside. The stop after each slice still holds for slice 02 onward.
+
+The lead made the next choice, not the user. Template assets go in `web/public/brand/theme/`, with `icons/` and `ornament/` under it. The plan and the slice 02 prompt said `web/public/brand/kidza/`. A page that loads `/brand/kidza/...` has the word Kidza in its source, and the slice’s acceptance test and the orchestrator’s outranking rules both forbid that. The outranking rule wins. The plan line and the prompt line were changed to the new folder. The folder under `assets/` keeps its name.
+
+## 2026-11-26 — Slice 01 scaffold choices
+
+Made while building and reviewing slice 01. Each one is in the code under `pipquiz.com/src`.
+
+Installed versions:
+
+| Package | Version | Note |
+| --- | --- | --- |
+| Next, `eslint-config-next` | 16.3.5 | The target |
+| React, React DOM | 19.2.8 | The target |
+| `@mui/material` | 9.4.0 | The target |
+| `@emotion/react`, `@emotion/styled` | 11.14.0, 11.14.1 | |
+| `@tanstack/react-query` | 5.108.4 | |
+| TypeScript | 6.0.3 | 7.0.2 exists. `@typescript-eslint/parser` 8.74.0 requires TypeScript below 6.1.0 |
+| ESLint | 9.39.5 | 10.15.0 exists. `eslint-plugin-react` 7.37.5 and `eslint-plugin-jsx-a11y` 6.10.2, which the Next lint config pulls in, stop at ESLint 9 |
+| Vitest | 5.1.2 | |
+| `@types/node` | 26.6.6 | See the release-age rule below |
+| Aspire AppHost SDK, `Aspire.Hosting.PostgreSQL`, `Aspire.Hosting.JavaScript`, `Aspire.Npgsql` | 13.6.4 | The target |
+| FluentMigrator, `FluentMigrator.Runner.Postgres` | 8.0.1 | |
+| Npgsql, Dapper | 10.0.3, 2.1.100 | |
+| xUnit, `Microsoft.AspNetCore.Mvc.Testing` | 2.9.3, 10.0.12 | |
+| OpenTelemetry packages | 1.21.0 | |
+| PostgreSQL image | `postgres:17` | Ran as 17.12 |
+
+pnpm’s release-age check stays on. pnpm 11 refuses a package version published in the last 24 hours. The scaffold agent pinned `@types/node` 26.6.11, which was hours old. pnpm wrote a `pnpm-workspace.yaml` that exempted that version, and the agent deleted that file. The lockfile it left could not be installed. The pin is now 26.6.6, published 2026-10-28, and the lockfile was rebuilt with `pnpm clean --lockfile` and `pnpm install`. No exemption exists. Later slices pin a version old enough to pass. They do not add `minimumReleaseAgeExclude`, and they do not delete a config file pnpm writes without saying so. Rejected: keeping the exemption, because the check is there to keep a just-published package out.
+
+The migration assembly has an empty baseline, `202611260000_Baseline`. FluentMigrator throws “No migrations found” for an assembly with none, so the runner could not run with zero. The baseline creates no table. Rejected: catching that exception. An empty scan would then pass silently if the assembly were ever wired wrong.
+
+A failed migration exits 1. The AppHost starts the API on `WaitForCompletion(migrations)`, which needs exit 0. The first worker stopped the host in a `finally` and exited 0 on failure, so the API started against a database with no schema. It now logs the failure and sets the exit code. The migration service references Npgsql directly, because FluentMigrator loads that driver by reflection.
+
+The API port comes from its launch profile. `Properties/launchSettings.json` has one `http` profile on `http://localhost:5088` and does not open a browser. Running the API alone and running it under Aspire use the same port. Rejected: `WithHttpEndpoint(port: 5088)` in `apphost.cs` beside a launch profile on 5199.
+
+The proxy only passes through. `/api/<path>` on the web origin goes to `<API_URL>/api/<path>`. There is no `/api/health` alias. The API’s health check is `/health` on the API. The proxy drops hop-by-hop headers both ways. It drops the upstream `content-encoding` and `content-length`, because `fetch` has already decoded that body. It appends each `Set-Cookie` value by itself. It answers 503 when `API_URL` is unset and 502 when the API does not answer, both as problem details. `route.test.ts` covers those cases.
+
+`/health` is a liveness check. It runs the checks tagged `live` and does not open a database connection, so the test needs no database.
+
+`web/AGENTS.md` and `web/CLAUDE.md` stay. `next dev` writes them and writes them again if they are removed.
+
+`pipquiz-main.png` is 2048 by 682. Code that sets a width and a height keeps that ratio. The scaffold page is 560 by 186.
+
+## 2026-11-26 — Doc paths match the current tree
+
+Files that used to live under `ai/prompts/` were moved:
+
+| Old path | Current path |
+| --- | --- |
+| `ai/prompts/PLAN.md` | `ai/PLAN.md` |
+| `ai/prompts/initial.md` | `ai/briefs/initial.md` |
+| `ai/prompts/kakooma/*` | `assets/kakooma/*` |
+| `ai/prompts/uzzle/*` | `assets/uzzle/*` |
+
+There is no `ai/prompts/` folder. There is no `ai/PipQuiz_MVP_Plan/` folder and no `ASSET_USAGE.md`. The island and unicorn rule is in [plan.md](plan.md) section 1. Kidza is at `assets/kidza`. Older entries that name the old paths are history; use the table above.
+
 ## 2026-11-15 — The favicon file is `pipquiz-pq.png`
 
 The user renamed `assets/icon.png` to `assets/pipquiz-pq.png`. It is the same 512×512 pencil-face crop, with a transparent background. Slice 02 copies it to `web/public/brand/pipquiz-pq.png` and keeps that filename. The header logo stays `pipquiz-main.png`. Sentences that still say `icon.png` mean this file.
@@ -67,7 +187,7 @@ The merge entry above left Avatar Studio at 30 best stars and left badges and co
 
 ## 2026-11-15 — The two plans are one contract
 
-`ai/specs/plan.md` is the only build contract. `ai/PipQuiz_MVP_Plan/` stays on disk as an archive. Agents do not implement from it.
+`ai/specs/plan.md` is the only build contract. `ai/PipQuiz_MVP_Plan/` was an earlier kit. Its useful rules were merged here. That folder is not in the repo. Agents do not look for it.
 
 The archive was written before this workspace was inspected. It told agents to put PipQuiz inside `gretas-game-web` and `gretas-game-api`, to use EF Core, and to color the site from the logo. This folder already had the inspected stack, the ten activities, the star rule, and the HTTP contract. Those stay.
 
@@ -93,7 +213,7 @@ Void, same day, by the reward entry and the first-build entry: this merge also r
 
 Kidza lives at `pipquiz.com/assets/kidza` (theme 1.0.1). There is no `comps/kidza` directory. Pages are new React. PHP, theme CSS, photographs, and the Kidza logo stay out of `src/`.
 
-Earlier entries that say `comps/kidza`, `ai/specs/pipquiz/`, or `PipQuiz_ChatGPT_MVP_Kit` are corrected here. The archive folder is `ai/PipQuiz_MVP_Plan/`.
+Earlier entries that say `comps/kidza`, `ai/specs/pipquiz/`, or `PipQuiz_ChatGPT_MVP_Kit` are corrected here. The earlier kit folder `ai/PipQuiz_MVP_Plan/` was merged and removed; see the 2026-11-26 path entry.
 
 ## 2026-11-14 — Root README is the product front door
 
@@ -111,7 +231,7 @@ Every plan, prompt, asset, and line of product code for this site lives under `/
 
 ## 2026-11-11 — This spec replaces the ChatGPT kit
 
-The kit in `pipquiz.com/ai/PipQuiz_ChatGPT_MVP_Kit/` says the Kidza theme was not supplied and treats Nimora as a vague story brand. Both are wrong for this workspace: the Kidza theme is in `pipquiz.com/comps/kidza`, and Nimora Kid’s live site sells printable workbooks. Agents follow `ai/specs/pipquiz/`.
+The kit in `pipquiz.com/ai/PipQuiz_ChatGPT_MVP_Kit/` says the Kidza theme was not supplied and treats Nimora as a vague story brand. Both are wrong for this workspace. Paths named in this entry (`comps/kidza`, `ai/specs/pipquiz/`, the ChatGPT kit folder) are void. Kidza is at `assets/kidza`. Agents follow `ai/specs/` in this repo. Nimora Kid’s live site sells printable workbooks.
 
 ## 2026-11-11 — New product tree
 
@@ -161,7 +281,7 @@ The daily plan is two activities, different skills, matching the child’s age b
 
 Nimora’s public product (fetched 2026-11-11 from https://nimorakid.com/en-us) is a PDF or printed workbook: about 10 minutes a day, two age editions, seven skills (Focus, Memory, Logic, Pencil Power, Two Hands, Shapes & Colors, Stop & Go). The site says it is not a medical or educational treatment.
 
-PipQuiz builds original browser activities for those skills, plus the math island, manners table, and one branching story from `pipquiz.com/ai/prompts/initial.md`. Do not copy Nimora page layouts, characters, names, worksheets, or the YouTube, Facebook, and Instagram material linked in that prompt.
+PipQuiz builds original browser activities for those skills, plus the math island, manners table, and one branching story from `pipquiz.com/ai/briefs/initial.md` (moved from `ai/prompts/initial.md`). Do not copy Nimora page layouts, characters, names, worksheets, or the YouTube, Facebook, and Instagram material linked in that prompt.
 
 Pencil Power becomes a thick on-screen path the child traces. Two Hands becomes two large buttons and a left/right pattern. Physical cross-crawl and occupational-therapy worksheets stay out. The screen cannot coach real handwriting or bilateral body exercises, and copying a therapy protocol would overclaim.
 
@@ -183,7 +303,7 @@ Do not copy Kidza PHP, JavaScript, demo photographs, or the Kidza logo into `src
 
 ## 2026-11-11 — One production illustration
 
-`pipquiz.com/assets/pipquiz-main.png` is the logo: a pencil character forming the word PipQuiz. Use that file for the brand. `assets/example1.png` (island) and `assets/unicorn.png` are mood only, same rule as `PipQuiz_ChatGPT_MVP_Kit/brand/ASSET_USAGE.md`. Do not ship them as maps or characters until the owner confirms commercial rights.
+`pipquiz.com/assets/pipquiz-main.png` is the logo: a pencil character forming the word PipQuiz. Use that file for the brand. `assets/example1.png` (island) and `assets/unicorn.png` are mood only. Do not ship them as maps or characters until the owner confirms commercial rights. The same rule is in [plan.md](plan.md) section 1.
 
 In-game reactions use a small original SVG pencil face (idle, cheer, think, oops). CSS can bounce the wordmark. The raster logo’s eyes cannot blink, because they are baked into the PNG.
 

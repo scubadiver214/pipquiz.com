@@ -1,4 +1,6 @@
-Note, 2026-11-15: The working plan is [../specs/plan.md](../specs/plan.md). Kidza is at `pipquiz.com/assets/kidza`. PipQuiz stays in this directory. `gretas-game-web` and `gretas-game-api` are reference only.
+Note, 2026-11-15: The working plan is [../specs/plan.md](../specs/plan.md). Kidza is at `pipquiz.com/assets/kidza` (not `comps/kidza`). PipQuiz stays in this directory. `gretas-game-web` and `gretas-game-api` are reference only.
+
+Note, 2026-11-26: This file moved from `ai/prompts/initial.md` to `ai/briefs/initial.md`. The absolute `comps/kidza` path in the body below is historical. Use `pipquiz.com/assets/kidza`.
 
 Background -
 

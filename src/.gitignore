@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/TestResults/
+web/node_modules/
+web/.next/
+web/coverage/
+web/.env*.local
+.DS_Store
+*.user
+*.suo
+*.tsbuildinfo

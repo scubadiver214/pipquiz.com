@@ -8,7 +8,7 @@ Agents implement this document. They do not reopen the product shape unless a fa
 
 ## 0. One plan
 
-`ai/specs/plan.md` is the build contract. `ai/PipQuiz_MVP_Plan/` is an archive of an earlier pass. That pass assumed PipQuiz would be built inside the Greta’s Games repositories, with EF Core, and with a cyan and gold palette taken from the logo. This folder was written after the workspace was inspected. The merge on 2026-11-15 is recorded in [decisions.md](decisions.md).
+`ai/specs/plan.md` is the build contract. An earlier kit lived at `ai/PipQuiz_MVP_Plan/`. That pass assumed PipQuiz would be built inside the Greta’s Games repositories, with EF Core, and with a cyan and gold palette taken from the logo. Its useful rules were merged into this folder on 2026-11-15 (recorded in [decisions.md](decisions.md)). That archive folder is not in the repo. Agents implement this document only.
 
 Brought in from the archive, because this plan did not already say them:
 
@@ -27,12 +27,12 @@ Rewards follow that archive’s ladder, confirmed when the plans were merged: Av
 
 | Source | What it actually is |
 | --- | --- |
-| `pipquiz.com/ai/prompts/initial.md` | Build PipQuiz as a responsive educational site: parent login, scores, account, ADHD-friendly short play, levels, avatars, an Avatar Creator earned by progress. Later, paid membership. |
+| `pipquiz.com/ai/briefs/initial.md` | Build PipQuiz as a responsive educational site: parent login, scores, account, ADHD-friendly short play, levels, avatars, an Avatar Creator earned by progress. Later, paid membership. |
 | https://nimorakid.com/en-us on 2026-11-11 | A shop for printable focus workbooks, ages 3–6 and 7–10, about 10 minutes a day. Seven skills: Focus, Memory, Logic, Pencil Power, Two Hands, Shapes & Colors, Stop & Go. PDF about $19.99, printed book about $39.99. The site states it is not a medical or educational treatment. |
 | `pipquiz.com/assets/kidza` | The purchased Kidza theme, version 1.0.1. This is the design template for the site: layout, color, type, icons, motion, and decorative graphics. There is no `comps/kidza` folder. |
 | `pipquiz.com/assets/pipquiz-main.png` | The only PipQuiz logo. A smiling pencil forms the word PipQuiz. This file is the brand mark on every page. |
-| `assets/example1.png`, `assets/unicorn.png` | Island and unicorn mood images. Same files as the archive’s brand references. Not cleared to ship. |
-| `ai/PipQuiz_MVP_Plan/` | Earlier plan and prompt kit. Archived 2026-11-15. Examples there are illustrations. They are not content files and they do not match the JSON shape in section 5. |
+| `assets/example1.png`, `assets/unicorn.png` | Island and unicorn mood images. Not cleared to ship. Leave them out of `web/public`. |
+| `ai/PipQuiz_MVP_Plan/` (removed) | Earlier plan and prompt kit. Merged into this folder on 2026-11-15. Not present in the repo. Its example JSON is not content and does not match the JSON shape in section 5. |
 | `gretas-game-web`, `gretas-game-api` | Reference only, read on 2026-11-11 to pick versions. Not part of PipQuiz. Stack to use here: Next.js 16, React 19, MUI 9, pnpm, Vitest, .NET 10, Dapper, FluentMigrator, Aspire 13, PostgreSQL 17. |
 
 ## 2. Product
@@ -353,15 +353,15 @@ When `show_family_stars` is false, `GET /api/scoreboard` returns only the active
 
 `pipquiz.com/assets/kidza` is the design template for PipQuiz. The theme was purchased for this site. Model the interface on it: layout, color, type, icons, animation, and the decorative graphics in the folder. Read `screenshot.png`, `assets/scss/_options.scss`, `assets/scss/header.scss`, `assets/scss/elements/buttons.scss`, `assets/scss/_effect.scss`, and `assets/css/libs/animate.min.css` before drawing a screen.
 
-Build the pages as React components. Do not install WordPress or copy the theme’s PHP into `src/`. Do copy the template assets the screen needs into `web/public/brand/kidza/` and load the fonts from the copies under `web/src/fonts/`.
+Build the pages as React components. Do not install WordPress or copy the theme’s PHP into `src/`. Do copy the template assets the screen needs into `web/public/brand/theme/` and load the fonts from the copies under `web/src/fonts/`.
 
 Use from the template:
 
 - Layout. A short purple bar with a scalloped lower edge, a white header, a hero with type on one side and art on the other, white rounded cards, icon boxes, orange pill buttons, and a simple footer. The home section order follows the screenshot.
 - Color. The tokens below match `_options.scss`. The page is the cream in the screenshot, `#F6F3E6`, rather than the SCSS default `#fff`.
-- Type. Recoleta for headings and GT Walsheim for text, from `assets/kidza/assets/fonts/`. Load them with `next/font/local`.
+- Type. Quicksand for headings and GT Walsheim for text. Quicksand is the heading face in the theme stylesheet and on the live demo: weight 700, tracking -0.04em. Load it with `next/font/google`. Load Walsheim with `next/font/local` from `assets/kidza/assets/fonts/`.
 - Icons. Flaticon and Caseicon, from `assets/kidza/assets/fonts/flaticon` and `assets/kidza/assets/fonts/caseicon`. Use these for UI icons. Do not draw a second icon set.
-- Motion. Card and button hovers from `_effect.scss`, and the entrance motion in `animate.min.css`, on marketing pages. `prefers-reduced-motion` and calm mode turn that motion off.
+- Motion. Button hovers from `_effect.scss`, and the entrance motion in `animate.min.css`, on marketing pages. Activity cards stay white. Hover lifts the card and deepens the shadow. It does not fill the card purple. `prefers-reduced-motion` and calm mode turn that motion off.
 - Decorative graphics. The SVG and shape images under `assets/kidza/assets/img/` that are ornaments, masks, borders, stars, and arrows. `star-ic.svg` has the misspelled fill `curentColor`. Set that fill to `currentColor` in the copy so it paints.
 
 The site logo is `pipquiz-main.png`, not `assets/kidza/assets/img/logo.png`. Public pages do not contain the words Kidza, Case-Themes, or Nimora. Demo photographs of people stay in the theme folder. They are not hero images and they are not activity art.

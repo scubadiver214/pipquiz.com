@@ -9,7 +9,7 @@ You are the lead for PipQuiz.com. The contract is already written. Do not invent
 3. `pipquiz.com/ai/specs/phases.md`
 4. The single slice prompt you are about to run
 
-Skim `pipquiz.com/ai/PipQuiz_MVP_Plan/brand/ASSET_USAGE.md` only for the island and unicorn warning. The rest of that folder is an archive. `plan.md` wins wherever they disagree.
+`assets/example1.png` and `assets/unicorn.png` are mood only. Leave them out of `web/public`. That rule is in `plan.md` section 1. There is no separate `ASSET_USAGE.md` in this repo.
 
 ## Rules that outrank a slice
 
@@ -35,7 +35,7 @@ Each agent receives only its slice prompt plus `plan.md` and the newest entry in
 | Slice | Model |
 | --- | --- |
 | 01 | GPT 5.6 Sol |
-| 02, 17 | Gemini 4 Hydrogen |
+| 02, 17 | Claude Opus 5.5 |
 | 03, 04, 05, 16, 19 | Claude Opus 4.7 |
 | 06–15, 18 | Claude Sonnet 5.5 |
 
