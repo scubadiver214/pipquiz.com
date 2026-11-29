@@ -3,6 +3,14 @@ using PipQuiz.Api.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Railway (and most hosts) inject PORT. Bind to it when set so the public
+// proxy can reach the process. Local Aspire / launchSettings keep their URLs.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://+:{port}");
+}
+
 builder.AddServiceDefaults();
 builder.AddNpgsqlDataSource("pipquiz");
 builder.Services.AddProblemDetails();

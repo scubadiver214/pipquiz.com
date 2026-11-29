@@ -4,6 +4,18 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-11-29 — Railway Root Directory stays `/src/api` and `/src/web`
+
+The migrations service has never deployed. Staged dashboard Root was `/`. GitHub (what Railway builds) still copies `PipQuiz.sln` and `src/PipQuiz.*` with context `/src/api`. The Railway agent’s staged fix is the right one: **Root Directory `/src/api`**, Dockerfile `Dockerfile.migrations` (api: same root, Dockerfile `Dockerfile`; web: Root `/src/web`, Dockerfile `Dockerfile`). Config-as-code paths stay `/src/api/railway.migrations.toml` and `/src/api/railway.toml`.
+
+A local, uncommitted rewrite that made Dockerfiles expect repo-root context (`COPY src/api/...`, Root `/`) was reverted. It never reached GitHub, so it could not fix the deploy, and it caused the staged Root `/` mismatch.
+
+The API still binds to the host `PORT` env var when it is set, so Railway does not depend on `ASPNETCORE_URLS=http://+:$PORT`.
+
+## 2026-11-29 — Railway Dockerfiles use the repo-root build context (void)
+
+Void. Never pushed. The files on GitHub and the dashboard must match `/src/api` and `/src/web` as in the entry above.
+
 ## 2026-11-29 — Mailgun is the production mail provider (SMTP)
 
 The user chose Mailgun. Domain DNS is still being verified in GoDaddy. Until that lands, Railway can use the Mailgun sandbox domain; after verification, switch `From` and the SMTP login to the real domain.

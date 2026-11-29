@@ -276,6 +276,7 @@ Not a product slice. Added 2026-11-28 when Railway Railpack failed on the repo r
 - [x] `docker-compose.yml` for a local production-image smoke test
 - [x] Runbook at `deploy/railway.md`
 - [x] Images verified locally: `docker compose build` for api, migrations, and web; `docker compose up` then `curl /health` → `Healthy`, web `/` → 200, migrations log `Database migrations completed successfully.` Stack torn down with `docker compose down`
+- [x] 2026-11-29: live mismatch diagnosed — GitHub Dockerfiles need Root `/src/api` (migrations/api) and `/src/web`; staged Root `/` was wrong. Local uncommitted repo-root rewrite reverted. Dashboard must apply the Railway agent’s `/src/api` + `Dockerfile.migrations` (and the api/web equivalents)
 - [ ] Live Railway services created and first deploy succeeded
 
 Aspire remains the local host. Railway runs the Docker images, not `apphost.cs`.

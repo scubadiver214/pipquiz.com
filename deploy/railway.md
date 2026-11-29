@@ -15,6 +15,8 @@ The Railpack error `could not determine how to build the app` happens when Railw
 
 Create an **Empty project**, then add three empty services plus Postgres. Connect the same GitHub repo to each app service. Set Root Directory and Config as Code path before the first deploy.
 
+**Do not set Root Directory to `/`.** GitHub Dockerfiles copy `PipQuiz.sln` / `package.json` from inside `/src/api` and `/src/web`. Root `/` is why migrations never built. Dockerfile path in Settings is `Dockerfile.migrations` or `Dockerfile`, not `src/api/Dockerfile.migrations`.
+
 ## Variables
 
 ### `migrations` and `api`
