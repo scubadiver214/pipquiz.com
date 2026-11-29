@@ -4,6 +4,16 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-11-29 — Mailgun is the production mail provider (SMTP)
+
+The user chose Mailgun. Domain DNS is still being verified in GoDaddy. Until that lands, Railway can use the Mailgun sandbox domain; after verification, switch `From` and the SMTP login to the real domain.
+
+How it plugs in: the existing MailKit SMTP sender. Rejected: adding RestSharp and calling `https://api.mailgun.net/v3/.../messages`. The product already treats the provider as SMTP settings only (`Email:Smtp`, `Email:From`, `Email:PublicBaseUrl`). An HTTP client would be a second transport for no gain.
+
+Secrets stay out of the repo. Paste SMTP username and password only into Railway `api` variables. If a key was pasted into chat, rotate it in Mailgun.
+
+Runbook values: [../../deploy/railway.md](../../deploy/railway.md).
+
 ## 2026-11-28 — Railway hosts with Docker; Aspire stays local
 
 The user is hosting on Railway. Deploying the repo root with Railpack failed: the root only has `ai/`, `assets/`, `src/`, and `README.md`, so Railpack could not pick a language. That is expected. Aspire’s `apphost.cs` is local orchestration (Postgres, Mailpit, migrations, API, web). It is not a production process.

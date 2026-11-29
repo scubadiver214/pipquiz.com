@@ -1,0 +1,89 @@
+# Deploy PipQuiz on Railway
+
+Aspire (`src/apphost.cs`) is local orchestration only. Do not deploy the repo root as one Railpack service. Railway needs four pieces: Postgres, migrations, API, and web.
+
+The Railpack error `could not determine how to build the app` happens when Railway looks at this repo root (`ai/`, `assets/`, `src/`, `README.md`) and finds no language project there. Each service must use a Dockerfile and its own Root Directory.
+
+## Services
+
+| Service | Root Directory | Config as Code path | Image |
+| --- | --- | --- | --- |
+| `postgres` | Railway Postgres plugin | — | managed |
+| `migrations` | `/src/api` | `/src/api/railway.migrations.toml` | `Dockerfile.migrations` |
+| `api` | `/src/api` | `/src/api/railway.toml` | `Dockerfile` |
+| `web` | `/src/web` | `/src/web/railway.toml` | `Dockerfile` |
+
+Create an **Empty project**, then add three empty services plus Postgres. Connect the same GitHub repo to each app service. Set Root Directory and Config as Code path before the first deploy.
+
+## Variables
+
+### `migrations` and `api`
+
+| Variable | Value |
+| --- | --- |
+| `ConnectionStrings__pipquiz` | `${{Postgres.DATABASE_URL}}` |
+| `ASPNETCORE_ENVIRONMENT` | `Production` (api only) |
+| `ASPNETCORE_URLS` | `http://+:$PORT` (api only) |
+
+Aspire names the connection string `pipquiz`, so the env key is `ConnectionStrings__pipquiz`, not `DATABASE_URL`.
+
+### `api` email — Mailgun (required in Production)
+
+PipQuiz already sends mail over SMTP with MailKit. Mailgun is configured as that SMTP host. Do **not** put API keys or SMTP passwords in the repo. Set them only on the Railway `api` service Variables tab.
+
+Mailgun’s HTTP “send message” sample (RestSharp / `api.mailgun.net`) is not used. The API key is for Mailgun’s HTTP API and dashboard; the app needs the **SMTP** login from the Mailgun domain page.
+
+#### While `pipquiz.com` DNS is still verifying (sandbox)
+
+Sandbox can only deliver to recipients you authorize in the Mailgun dashboard.
+
+| Variable | Value |
+| --- | --- |
+| `Email__From` | `PipQuiz <postmaster@sandboxbdc6fc5841e24c3192141d25d3ef53e9.mailgun.org>` |
+| `Email__PublicBaseUrl` | `https://${{web.RAILWAY_PUBLIC_DOMAIN}}` |
+| `Email__Smtp__Host` | `smtp.mailgun.org` |
+| `Email__Smtp__Port` | `587` |
+| `Email__Smtp__Username` | `postmaster@sandboxbdc6fc5841e24c3192141d25d3ef53e9.mailgun.org` |
+| `Email__Smtp__Password` | the **SMTP password** for that sandbox domain (Mailgun → Sending → Domain settings → SMTP credentials). Not committed here. |
+| `Email__Smtp__UseTls` | `true` |
+
+#### After GoDaddy DNS for `pipquiz.com` is verified
+
+Switch `From` and the SMTP username/password to the verified domain’s credentials (e.g. `PipQuiz <hello@pipquiz.com>` and the SMTP user Mailgun shows for that domain). Keep host `smtp.mailgun.org`, port `587`, `UseTls` `true`.
+
+Also add SPF, DKIM, and DMARC records Mailgun shows for the domain (you are doing this in GoDaddy now).
+
+### `web`
+
+| Variable | Value |
+| --- | --- |
+| `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` |
+| `NODE_ENV` | `production` |
+
+Generate a public domain on `web` (and on `api` only if you need it outside the private network). Prefer private networking for `API_URL`.
+
+## Deploy order
+
+1. Deploy Postgres.
+2. Deploy `migrations` once. It runs FluentMigrator and exits (`restartPolicyType = NEVER`). Redeploy it after schema changes.
+3. Deploy `api`. Health check is `/health`.
+4. Deploy `web`.
+
+## Local image check
+
+```sh
+docker compose up --build
+curl -fsS http://localhost:5088/health
+# site: http://localhost:3000
+# mail: http://localhost:8025
+```
+
+Day-to-day development still uses `cd src && aspire run`.
+
+## Open production todos
+
+These stay open in `ai/specs/todos.md` until hosting is hardened:
+
+- Trust `X-Forwarded-For` from the web container (or Railway proxy), not only loopback.
+- Persist ASP.NET Data Protection keys across API restarts and replicas.
+- Choose the SMTP provider and add SPF / DKIM / DMARC.

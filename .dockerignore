@@ -1,0 +1,15 @@
+# Repo-root ignore if a service ever builds with context /.
+# Prefer per-service Root Directories (/src/api, /src/web) instead.
+.ai/
+ai/
+assets/
+**/.git/
+**/.DS_Store
+**/node_modules/
+**/.next/
+**/bin/
+**/obj/
+**/.aspire/
+**/coverage/
+**/*.md
+!README.md

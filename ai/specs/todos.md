@@ -22,7 +22,10 @@ Sequential, this working tree. Stop after each slice. Do not start slice 06 unti
 - [x] Local `docker compose` smoke: migrations exit 0, API `/health`, web 200
 - [ ] Create the Railway project: Postgres + migrations + api + web, with Root Directories and config paths from the runbook
 - [ ] First successful Railway deploy of migrations, then api, then web
-- [ ] Set Production email SMTP variables on the API service once a provider is chosen
+- [x] Mail provider chosen: Mailgun over the existing SMTP path (2026-11-29). Values in [deploy/railway.md](../../deploy/railway.md)
+- [ ] Paste Mailgun SMTP variables onto the Railway `api` service (sandbox until DNS verifies, then the real domain)
+- [ ] Rotate any Mailgun keys that were pasted into chat
+- [ ] After GoDaddy verification: switch From/SMTP login to `pipquiz.com`, confirm SPF/DKIM/DMARC, send one real verification email
 
 ## Left over from slice 03b
 
@@ -110,7 +113,8 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 
 - [ ] Levels 4 and 5 for every activity (slices ship 3)
 - [ ] A certificate after 10 distinct days with a finished daily plan
-- [ ] A mail provider for the verification email slice 03b built: pick one, set `Email:Smtp`, `Email:From`, and `Email:PublicBaseUrl` in production, and add SPF, DKIM, and DMARC records for the sending domain. Locally Mailpit catches the mail.
+- [x] Mail provider chosen: Mailgun (SMTP). Locally Mailpit still catches mail under Aspire.
+- [ ] Finish GoDaddy DNS + SPF/DKIM/DMARC for the sending domain, then send one real verification email on Railway
 - [ ] Password recovery that sends mail
 - [ ] Parent export of the household’s data
 - [ ] Legal review before any real child uses a public site
