@@ -49,11 +49,23 @@ Sandbox can only deliver to recipients you authorize in the Mailgun dashboard.
 | `Email__Smtp__Password` | the **SMTP password** for that sandbox domain (Mailgun → Sending → Domain settings → SMTP credentials). Not committed here. |
 | `Email__Smtp__UseTls` | `true` |
 
-#### After GoDaddy DNS for `pipquiz.com` is verified
+#### After GoDaddy DNS for `mg.pipquiz.com` is verified
 
-Switch `From` and the SMTP username/password to the verified domain’s credentials (e.g. `PipQuiz <hello@pipquiz.com>` and the SMTP user Mailgun shows for that domain). Keep host `smtp.mailgun.org`, port `587`, `UseTls` `true`.
+Switch off the sandbox. Use the SMTP user for the verified domain (create the user `support` on that domain so the login is `support@mg.pipquiz.com`). Keep host `smtp.mailgun.org`, port `587`, `UseTls` `true`.
 
-Also add SPF, DKIM, and DMARC records Mailgun shows for the domain (you are doing this in GoDaddy now).
+| Variable | Value |
+| --- | --- |
+| `Email__From` | `PipQuiz <support@mg.pipquiz.com>` |
+| `Email__PublicBaseUrl` | `https://pipquiz.com` (or the public web origin, if it is not that yet) |
+| `Email__Smtp__Host` | `smtp.mailgun.org` |
+| `Email__Smtp__Port` | `587` |
+| `Email__Smtp__Username` | `support@mg.pipquiz.com` |
+| `Email__Smtp__Password` | that SMTP password. Not committed here. |
+| `Email__Smtp__UseTls` | `true` |
+
+`POST /api/contact` always sends **To** `support@mg.pipquiz.com`. The address typed in the form is Reply-To. Mailgun’s route on that recipient forwards the message to Gmail. Sandbox SMTP will not deliver this unless `support@mg.pipquiz.com` is an authorized sandbox recipient, and that path does not exercise the verified domain. Use the credentials above for the live test.
+
+Also keep the SPF, DKIM, DMARC, and MX records Mailgun shows for `mg.pipquiz.com`. MX is what lets the route receive mail.
 
 ### `web`
 

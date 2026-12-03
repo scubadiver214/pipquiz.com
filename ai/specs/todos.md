@@ -55,7 +55,7 @@ For a later slice:
 
 ## Left over from slice 02
 
-- [ ] Privacy and contact pages. The footer shows “coming before launch” as plain text, because no slice owns `/privacy` or `/contact`. Give them to a slice before the launch gate.
+- [ ] Privacy page. The footer still says “coming before launch”. `/contact` exists (2026-12-03) and posts to `support@mg.pipquiz.com`. It is not on the live site until the next deploy, and Railway must be on the verified-domain SMTP login or the send never reaches the Mailgun route.
 - [ ] White text on the orange token is 3.28 to 1. That passes AA only for large text, so pills are 19px bold. Slice 18 checks every orange control, and child controls keep large bold text or get a darker orange.
 - [ ] Web component tests. Vitest has no config for the `@/` path alias, so `Shell` and the home page have no unit test. Add `vitest.config.ts` with that alias in the first slice that needs a component test. Slice 03 did not need one: its tests cover plain functions and use relative imports.
 - [x] `/login` and `/register` return 404 until slice 03. Both exist now.

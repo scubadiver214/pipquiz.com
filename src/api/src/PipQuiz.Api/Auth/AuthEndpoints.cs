@@ -24,7 +24,7 @@ namespace PipQuiz.Api.Auth;
 /// </summary>
 public static class AuthEndpoints
 {
-    private const string AuthRateLimitPolicy = "pq-auth-ip-10pm";
+    internal const string AuthRateLimitPolicy = "pq-auth-ip-10pm";
 
     // One hash we verify against when the email is unknown, so that path takes about the
     // same time as a real verify. Hashed once, on first use.

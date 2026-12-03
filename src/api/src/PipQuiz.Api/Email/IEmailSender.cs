@@ -12,5 +12,14 @@ public interface IEmailSender
     Task SendAsync(EmailMessage message, CancellationToken cancellationToken);
 }
 
-/// <summary>A plain-text + HTML message. One recipient per send; this slice has no bcc or cc.</summary>
-public sealed record EmailMessage(string To, string Subject, string TextBody, string HtmlBody);
+/// <summary>
+/// A plain-text + HTML message. One recipient per send; no bcc or cc.
+/// <paramref name="ReplyTo"/> is set for the contact form so a reply goes to the parent,
+/// not back to the Mailgun route.
+/// </summary>
+public sealed record EmailMessage(
+    string To,
+    string Subject,
+    string TextBody,
+    string HtmlBody,
+    string? ReplyTo = null);

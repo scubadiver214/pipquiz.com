@@ -281,6 +281,27 @@ Not a product slice. Added 2026-11-28 when Railway Railpack failed on the repo r
 
 Aspire remains the local host. Railway runs the Docker images, not `apphost.cs`.
 
+## Contact form — 2026-12-03
+
+Not a numbered slice. Added because the user asked to send a site message to `support@mg.pipquiz.com` so the Mailgun route can forward it.
+
+- [x] `POST /api/contact` sends one message to `support@mg.pipquiz.com`, Reply-To the address on the form
+- [x] A bad address or an empty message is 400 and sends nothing
+- [x] A send failure is 503
+- [x] `/contact` is linked from the footer
+
+Built: `PipQuiz.Api/Contact/ContactEndpoints.cs`, optional `ReplyTo` on `EmailMessage`, `web` page `(marketing)/contact`, footer link. The privacy line in the footer is unchanged.
+
+Verification:
+
+| Command or check | Result |
+| --- | --- |
+| `dotnet test --filter FullyQualifiedName~ContactTests` | Passed 7, failed 0 |
+| `pnpm typecheck` and `pnpm lint` in `src/web` | Exit 0 |
+| Local API + `pnpm dev`, then the contact page in the browser | Footer link opens `/contact`. A filled form shows “Message sent”. The Development log records `To: support@mg.pipquiz.com` and Reply-To `mattmozer@gmail.com`. A bad address through the proxy is 400 |
+
+Live `pipquiz.com` does not have this until the user deploys. Local Mailpit or the Development log sender does not forward to Gmail.
+
 ## Phase 4 — Child profiles
 
 Slice [04](prompts/04-child-profiles.md).

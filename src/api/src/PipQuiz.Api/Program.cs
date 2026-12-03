@@ -1,5 +1,6 @@
 using Dapper;
 using PipQuiz.Api.Auth;
+using PipQuiz.Api.Contact;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapDefaultEndpoints();
 app.MapAuthEndpoints();
+app.MapContactEndpoints();
 
 app.Run();
 

@@ -4,6 +4,14 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-03 — Contact mail goes to support@mg.pipquiz.com
+
+There was no contact form. The user wants a send from the site to `support@mg.pipquiz.com` so the Mailgun route can forward it to Gmail.
+
+The recipient is a constant on `POST /api/contact`. It is not a setting: a visitor must not be able to pick the destination, and this address is the one the route already matches. `Email:From` stays the Railway SMTP identity (`PipQuiz <support@mg.pipquiz.com>` once the sandbox is retired). The address typed in the form is Reply-To only.
+
+Rejected: a new `Email:Inbox` setting, Mailgun’s HTTP API, and a privacy page (not asked). The contact route shares the existing auth rate limit (10 requests a minute per caller IP).
+
 ## 2026-11-29 — Railway Root Directory stays `/src/api` and `/src/web`
 
 The migrations service has never deployed. Staged dashboard Root was `/`. GitHub (what Railway builds) still copies `PipQuiz.sln` and `src/PipQuiz.*` with context `/src/api`. The Railway agent’s staged fix is the right one: **Root Directory `/src/api`**, Dockerfile `Dockerfile.migrations` (api: same root, Dockerfile `Dockerfile`; web: Root `/src/web`, Dockerfile `Dockerfile`). Config-as-code paths stay `/src/api/railway.migrations.toml` and `/src/api/railway.toml`.

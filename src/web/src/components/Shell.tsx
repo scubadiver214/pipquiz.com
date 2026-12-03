@@ -205,7 +205,9 @@ export default function Shell({ children, signedIn = false, headerSlot }: ShellP
             </Box>
             <Box component="li" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               <Icon name="envelope" size={16} />
-              Contact: coming before launch
+              <Link href="/contact" color="inherit" underline="always">
+                Contact
+              </Link>
             </Box>
           </Box>
         </Box>
