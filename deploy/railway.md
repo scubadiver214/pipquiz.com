@@ -10,7 +10,7 @@ The Railpack error `could not determine how to build the app` happens when Railw
 | --- | --- | --- | --- |
 | `postgres` | Railway Postgres plugin | — | managed |
 | `migrations` | `/src/api` | `/src/api/railway.migrations.toml` | `Dockerfile.migrations` |
-| `api` | `/src/api` | `/src/api/railway.toml` | `Dockerfile` |
+| `api` | `/src/api` | `/src/api/railway.api.toml` | `Dockerfile` |
 | `web` | `/src/web` | `/src/web/railway.toml` | `Dockerfile` |
 
 Create an **Empty project**, then add three empty services plus Postgres. Connect the same GitHub repo to each app service. Set Root Directory and Config as Code path before the first deploy.

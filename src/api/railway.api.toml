@@ -1,6 +1,6 @@
 # Railway config for the API service.
 # Dashboard: Root Directory = /src/api
-# Config as Code path = /src/api/railway.toml
+# Config as Code path = /src/api/railway.api.toml
 
 [build]
 builder = "DOCKERFILE"
@@ -10,7 +10,7 @@ watchPatterns = [
   "/src/api/src/PipQuiz.Api/**",
   "/src/api/src/PipQuiz.ServiceDefaults/**",
   "/src/api/Dockerfile",
-  "/src/api/railway.toml",
+  "/src/api/railway.api.toml",
 ]
 
 [deploy]
