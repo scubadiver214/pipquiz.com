@@ -48,6 +48,10 @@ internal static class EmailServiceCollectionExtensions
         builder.Services.AddSingleton<IEmailSender>(services =>
         {
             var options = services.GetRequiredService<IOptions<EmailOptions>>();
+            if (!string.IsNullOrWhiteSpace(options.Value.Mailgun.ApiKey))
+            {
+                return new MailgunEmailSender(options, new HttpClient());
+            }
             return isDevelopment && string.IsNullOrWhiteSpace(options.Value.Smtp.Host)
                 ? new LogEmailSender(services.GetRequiredService<ILogger<LogEmailSender>>())
                 : new SmtpEmailSender(options);
@@ -59,7 +63,9 @@ internal static class EmailServiceCollectionExtensions
     /// <summary>Returns what is wrong with the settings, or null when they can be used.</summary>
     internal static string? FindProblem(EmailOptions options, bool isDevelopment)
     {
-        var hasHost = !string.IsNullOrWhiteSpace(options.Smtp.Host);
+        // With a Mailgun API key the mail goes over HTTP and no SMTP host is needed.
+        var hasMailgun = !string.IsNullOrWhiteSpace(options.Mailgun.ApiKey);
+        var hasHost = hasMailgun || !string.IsNullOrWhiteSpace(options.Smtp.Host);
         var hasFrom = !string.IsNullOrWhiteSpace(options.From);
         var hasUrl = !string.IsNullOrWhiteSpace(options.PublicBaseUrl);
 
@@ -85,10 +91,17 @@ internal static class EmailServiceCollectionExtensions
             return "Email:PublicBaseUrl is not an http or https URL.";
         }
 
+        if (hasMailgun
+            && string.IsNullOrWhiteSpace(options.Mailgun.Domain)
+            && string.IsNullOrWhiteSpace(MailboxAddress.TryParse(options.From, out var from) ? from.Domain : null))
+        {
+            return "Email:Mailgun:Domain is empty and Email:From has no domain.";
+        }
+
         if (options.Smtp.Port is < 1 or > 65535) return "Email:Smtp:Port is out of range.";
 
         // A password is never sent over a connection that is not encrypted.
-        if (!string.IsNullOrEmpty(options.Smtp.Username) && !options.Smtp.UseTls)
+        if (!hasMailgun && !string.IsNullOrEmpty(options.Smtp.Username) && !options.Smtp.UseTls)
         {
             return "Email:Smtp:Username is set and Email:Smtp:UseTls is false.";
         }
