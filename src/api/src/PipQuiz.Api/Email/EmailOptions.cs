@@ -21,6 +21,21 @@ public sealed class EmailOptions
     public string PublicBaseUrl { get; set; } = string.Empty;
 
     public SmtpOptions Smtp { get; set; } = new();
+
+    /// <summary>When <see cref="MailgunOptions.ApiKey"/> is set, mail goes over Mailgun's HTTP API instead of SMTP.</summary>
+    public MailgunOptions Mailgun { get; set; } = new();
+}
+
+public sealed class MailgunOptions
+{
+    /// <summary>Mailgun API key. Empty = use SMTP.</summary>
+    public string ApiKey { get; set; } = string.Empty;
+
+    /// <summary>Optional. Defaults to the domain part of <c>Email:From</c>.</summary>
+    public string Domain { get; set; } = string.Empty;
+
+    /// <summary>Optional. Defaults to <c>https://api.mailgun.net</c>; EU domains use <c>https://api.eu.mailgun.net</c>.</summary>
+    public string BaseUrl { get; set; } = string.Empty;
 }
 
 public sealed class SmtpOptions
