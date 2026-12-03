@@ -8,7 +8,7 @@ PipQuiz is an educational activity. It does not diagnose ADHD or any other condi
 
 ## Status
 
-The product is designed and the build has started. Slices 01, 02, 03, and 03b are in `src/`: the local host, the database, the migration runner, an API health check, the public home page in the site’s design, parent sign-in with an account page, and email verification from a mailed link. There is no child profile and no activity yet. Plans, prompts, brand art, and the visual reference live in this directory. `src/README.md` has the run command. Progress is in [ai/specs/phases.md](ai/specs/phases.md).
+The product is designed and the build has started. Slices 01, 02, 03, 03b, and 04 are in `src/`: the local host, the database, the migration runner, an API health check, the public home page in the site’s design, parent sign-in with an account page, email verification from a mailed link, and child profiles. There is no activity yet. Plans, prompts, brand art, and the visual reference live in this directory. `src/README.md` has the run command. Progress is in [ai/specs/phases.md](ai/specs/phases.md).
 
 ## Mission
 
@@ -93,7 +93,7 @@ pipquiz.com/
   ai/PLAN.md         short pointer into ai/specs/
   ai/briefs/         notes for people outside the build (includes initial.md)
   ai/specs/          architecture, phases, decisions, and slice prompts
-  src/               application code; slices 01, 02, 03, and 03b so far
+  src/               application code; slices 01, 02, 03, 03b, and 04 so far
     apphost.cs       Aspire host (local only): Postgres, migrations, API, web
     api/             .NET solution + Dockerfiles for Railway
     web/             Next.js app + Dockerfile for Railway

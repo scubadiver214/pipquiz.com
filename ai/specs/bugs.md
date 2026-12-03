@@ -4,6 +4,22 @@ Product code starts with slice 01 on 2026-11-26.
 
 ## Open
 
+### On Railway every visitor shares one rate-limit bucket
+
+Found on 2026-12-03 by the lead, reading the Railway setup after the deploy. Not measured on the live site.
+
+The API trusts `X-Forwarded-For` only when its TCP peer is loopback. On Railway the web service calls the API over the private network, so the API’s peer is the web container. The header is ignored, and the limiter keys every request on that one address. The auth bucket allows 10 calls a minute, shared by register, login, password change, account delete, email verify, resend, and the contact form. Across the whole site, the eleventh of those calls in a minute is 429 for everyone.
+
+The fix is a decision about which proxy addresses to trust on Railway’s private network, or a different key. The rule that the header is not trusted from the public internet must hold. To confirm the bug, make eleven failed logins in a minute on the live site, then try one more from another network.
+
+### Each API deploy on Railway signs every parent out
+
+Found on 2026-12-03 by the lead. Not measured on the live site.
+
+The session cookie is encrypted with ASP.NET Core Data Protection keys. Nothing configures where they are kept, so the API keeps them in the container’s file system, which a redeploy replaces. After a deploy, every existing `pq_session` cookie fails to decrypt and the parent is asked to log in again. Two API replicas would refuse each other’s cookies. No data is lost. Email verification is unaffected, because its tokens are in the database.
+
+The fix is to keep the keys in a place that survives a deploy and is shared, such as the Postgres database or a Railway volume, and to protect them at rest. To confirm the bug, log in on the live site, redeploy the API, and reload `/account`.
+
 ### The auth rate limit can be skipped when nothing sits in front of the Next server
 
 Found on 2026-11-28 in the slice 03 review. Twelve wrong logins in a row through the web origin gave ten 401s and then 429 twice. The same twelve, each sent with a different invented `X-Forwarded-For`, gave twelve 401s.
@@ -12,6 +28,8 @@ The API trusts that header only from a loopback peer and takes the rightmost ent
 
 It does not affect the local demo. It matters on a public site, where it removes the limit on password guessing. It closes when a proxy in front of the Next server appends the real caller address, and the twelve-login check is run again through that proxy. The two deployment todos are in [todos.md](todos.md).
 
+On Railway (2026-12-03) the API ignores the header altogether, because its peer is the web container. So this bypass does not happen there. The shared bucket above happens instead. Whatever fixes that one must not reopen this one.
+
 ### The logo file has an opaque background
 
 Found on 2026-11-26 during the slice 01 review. `assets/pipquiz-main.png` has an alpha channel, and every pixel in it is fully opaque. The background is off-white `#FDFDFD`. The art also touches the top edge of the file. On the white scaffold page it shows as a faint box. On the cream page `#F6F3E6` in slice 02 it will show as a pale rectangle behind the hero logo. `assets/pipquiz-pq.png` is transparent and is fine.
@@ -19,6 +37,15 @@ Found on 2026-11-26 during the slice 01 review. `assets/pipquiz-main.png` has an
 The file is not changed. The user chose on 2026-11-26 to keep it and set the logo on a white surface. Slice 02 does that: the header row is white, and the hero logo sits on a white panel. A browser check at 1280 and 390 shows no box. The row stays open because any later screen that puts the logo on cream or on a color will show the box again. It closes if a transparent export replaces the asset.
 
 ## Closed
+
+### Slice 04 defects found in review
+
+Found and closed on 2026-12-03. The auth agent reported 95 API tests passing.
+
+- The test for eight children added at once passed with the household lock removed. The requests reached the database a few milliseconds apart and never overlapped. The test now makes them overlap: it holds a lock that stops each add between its count and its insert, and waits until all eight are blocked. Without the household lock, eight are created. With it, one.
+- The add form created the child and then sent a second request for calm mode and sound. If the second failed, the parent saw an error and the child existed anyway. The add form now sends one request, and the switches are on Edit.
+- With no children, the card said “No one is playing. Pick a child below.” over an empty list. The line now shows only when there are children.
+- An unconfirmed parent with no children saw the confirm-your-email sentence twice in the card. It shows once.
 
 ### The Aspire packages the app host pinned had a high-severity advisory
 

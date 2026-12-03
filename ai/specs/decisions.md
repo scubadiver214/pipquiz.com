@@ -4,17 +4,54 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-03 — Slice 04 child profiles choices
+
+The user asked to begin the next slice and named 03. Slices 03 and 03b were already built and committed, so the lead ran 04, the next one in order. The lead made these choices before and during the build.
+
+- A child in any response is `{ id, displayName, ageBand, calmMode, soundOn, active }`. `active` is true for the child in this request’s valid `pq_child` cookie. `household_id`, `clear_streak`, and `avatar` are never sent. The list is in creation order.
+- A child id that exists in another household is 403 and changes nothing. An id that exists nowhere is 404. Every write also carries `household_id` in its `WHERE`, so a slip in a handler cannot reach another household’s row. The 403-versus-404 split tells a caller that some id exists. The contract asked for 403, and child ids are random, so this was kept.
+- At most six children. The insert locks the household row, counts, and inserts in one transaction, so two requests at once cannot make a seventh. The concurrent test holds a table lock that stops each add between its count and its insert, and releases it once all eight are waiting in the database. Without that, the requests never overlapped and the test passed with no protection.
+- `pq_child` holds the child id in plain text, HttpOnly, SameSite=Lax, Path=/, Secure in Production, and lasts 14 days from when it is set. It is not signed: every read checks that the child belongs to the session’s household, which a signature would not add to. `HttpContext.ActiveChildAsync()` is the only reader. A cookie that names no child of this household is treated as absent and cleared.
+- Deleting a child clears `pq_child` only when it names that child. Another browser’s stale cookie is cleared the next time it reads the list.
+- Only `POST /api/children` needs a confirmed email. An unconfirmed parent has no children, so the other routes have nothing to act on.
+- `Program.cs` gained `app.MapChildrenEndpoints()` and its `using`, and no service registration: the handlers take the data source directly.
+- The add form sends a name and an age band only. New profiles start with calm mode and sound off, and the parent changes them with Edit. The first pass also showed the two switches on the add form and sent a second request to apply them, which could fail after the child already existed. Rejected: widening `POST` to take the two switches, which would change the contract for a convenience.
+- `AccountSecurity.tsx` (slice 03) gained one optional `children` prop, rendered after the email notice. That puts the children card under the greeting, not under “Delete account”. Nothing else in that file changed.
+- After add, edit, delete, or select, the page refetches the list and calls `router.refresh()`. That re-renders the server layout, so “Playing as {name}” in the header changes without a reload. Checked in the browser.
+- The migration is numbered `202611280200`, after the email-verification one. On Railway, deploy `migrations` before the API that has these routes.
+
+## 2026-12-03 — What the Railway deploy changed
+
+The user deployed on Railway, and Railway’s agent pushed four fixes (pull requests 1 to 4) that change earlier entries. The lead recorded them after pulling. The lead read the code and ran the suites (76 API tests, 24 web tests, all passing). The lead has not looked at the live site.
+
+Mail can go over Mailgun’s HTTP API. Railway’s Free, Trial, and Hobby plans block outbound SMTP, and the contact mail timed out connecting to `smtp.mailgun.org:587`. When `Email:Mailgun:ApiKey` is set, the API posts to `https://api.mailgun.net/v3/<domain>/messages` over HTTPS with basic auth and needs no SMTP host. The domain is the one in `Email:From` unless `Email:Mailgun:Domain` is set. `Email:Mailgun:BaseUrl` covers an EU domain. Without the key, SMTP is used as before, and Mailpit still catches mail locally. The startup check still requires `Email:From` and `Email:PublicBaseUrl` outside Development, and now also a Mailgun domain when the key is set. This reverses “Rejected: adding RestSharp and calling `https://api.mailgun.net`” in the 2026-11-29 Mailgun entry and “Mailgun’s HTTP API” in the 2026-12-03 contact entry. No RestSharp: it is one `HttpClient` call in `Email/MailgunEmailSender.cs`, with the same 10-second limit as SMTP.
+
+The API’s Railway config file is `src/api/railway.api.toml`, not `src/api/railway.toml`. Railway loads a file named `railway.toml` for every service whose root holds it, so the migrations service, which shares the `/src/api` root, built the API image. A file with any other name is loaded only by the service that names it.
+
+The connection string is built from Railway’s `PG*` variables in key-value form, `Host=…;Port=…;Database=…;Username=…;Password=…`. `DATABASE_URL` is a `postgresql://` URL, and Npgsql rejects it. This corrects “Map Railway’s `DATABASE_URL` into that key” in the 2026-11-28 Railway entry. The key is still `ConnectionStrings__pipquiz`.
+
+The web image’s pnpm cache mount id starts with `s/<serviceId>-`. Railway refuses a cache mount without that prefix.
+
+The API binds to `PORT` when the host sets it. Aspire and the launch profile still use 5088 locally.
+
+What this means on Railway, found by the lead and filed in [bugs.md](bugs.md), not yet measured on the live site:
+
+- The API trusts `X-Forwarded-For` only from loopback. On Railway the API’s caller is the web container over the private network, so the header is ignored and every visitor shares one rate-limit bucket. Ten logins, registrations, password changes, deletes, verifies, or contact messages in a minute, across the whole site, turn everyone away for the rest of that minute.
+- The cookie keys are not stored anywhere that survives a deploy, so each API deploy signs every parent out.
+
+Both were pre-launch todos when the site ran only locally. With a public deploy they are defects. Fixing them is a decision about trusted proxy addresses and key storage, and it is not part of slice 04.
+
 ## 2026-12-03 — Contact mail goes to support@mg.pipquiz.com
 
 There was no contact form. The user wants a send from the site to `support@mg.pipquiz.com` so the Mailgun route can forward it to Gmail.
 
 The recipient is a constant on `POST /api/contact`. It is not a setting: a visitor must not be able to pick the destination, and this address is the one the route already matches. `Email:From` stays the Railway SMTP identity (`PipQuiz <support@mg.pipquiz.com>` once the sandbox is retired). The address typed in the form is Reply-To only.
 
-Rejected: a new `Email:Inbox` setting, Mailgun’s HTTP API, and a privacy page (not asked). The contact route shares the existing auth rate limit (10 requests a minute per caller IP).
+Rejected: a new `Email:Inbox` setting, Mailgun’s HTTP API, and a privacy page (not asked). (Mailgun’s HTTP API was taken up later the same day, because Railway blocks SMTP. See the entry above.) The contact route shares the existing auth rate limit (10 requests a minute per caller IP).
 
 ## 2026-11-29 — Railway Root Directory stays `/src/api` and `/src/web`
 
-The migrations service has never deployed. Staged dashboard Root was `/`. GitHub (what Railway builds) still copies `PipQuiz.sln` and `src/PipQuiz.*` with context `/src/api`. The Railway agent’s staged fix is the right one: **Root Directory `/src/api`**, Dockerfile `Dockerfile.migrations` (api: same root, Dockerfile `Dockerfile`; web: Root `/src/web`, Dockerfile `Dockerfile`). Config-as-code paths stay `/src/api/railway.migrations.toml` and `/src/api/railway.toml`.
+The migrations service has never deployed. Staged dashboard Root was `/`. GitHub (what Railway builds) still copies `PipQuiz.sln` and `src/PipQuiz.*` with context `/src/api`. The Railway agent’s staged fix is the right one: **Root Directory `/src/api`**, Dockerfile `Dockerfile.migrations` (api: same root, Dockerfile `Dockerfile`; web: Root `/src/web`, Dockerfile `Dockerfile`). Config-as-code paths stay `/src/api/railway.migrations.toml` and `/src/api/railway.toml`. (The API file is now `/src/api/railway.api.toml`. See the 2026-12-03 Railway entry.)
 
 A local, uncommitted rewrite that made Dockerfiles expect repo-root context (`COPY src/api/...`, Root `/`) was reverted. It never reached GitHub, so it could not fix the deploy, and it caused the staged Root `/` mismatch.
 
@@ -28,7 +65,7 @@ Void. Never pushed. The files on GitHub and the dashboard must match `/src/api` 
 
 The user chose Mailgun. Domain DNS is still being verified in GoDaddy. Until that lands, Railway can use the Mailgun sandbox domain; after verification, switch `From` and the SMTP login to the real domain.
 
-How it plugs in: the existing MailKit SMTP sender. Rejected: adding RestSharp and calling `https://api.mailgun.net/v3/.../messages`. The product already treats the provider as SMTP settings only (`Email:Smtp`, `Email:From`, `Email:PublicBaseUrl`). An HTTP client would be a second transport for no gain.
+How it plugs in: the existing MailKit SMTP sender. Rejected: adding RestSharp and calling `https://api.mailgun.net/v3/.../messages`. (Reversed on 2026-12-03: Railway blocks SMTP on the cheaper plans, so the API key now selects Mailgun’s HTTP API. SMTP stays the fallback.) The product already treats the provider as SMTP settings only (`Email:Smtp`, `Email:From`, `Email:PublicBaseUrl`). An HTTP client would be a second transport for no gain.
 
 Secrets stay out of the repo. Paste SMTP username and password only into Railway `api` variables. If a key was pasted into chat, rotate it in Mailgun.
 
@@ -42,7 +79,7 @@ Production shape on Railway:
 
 - Four services: managed Postgres, a one-shot `migrations` image, the API image, the Next.js web image.
 - Each app service sets a Root Directory (`/src/api` or `/src/web`) and uses a Dockerfile. Config as Code files sit beside those Dockerfiles.
-- The API connection string env key stays `ConnectionStrings__pipquiz` (Aspire’s resource name). Map Railway’s `DATABASE_URL` into that key. Do not rename the Aspire resource for hosting.
+- The API connection string env key stays `ConnectionStrings__pipquiz` (Aspire’s resource name). Map Railway’s `DATABASE_URL` into that key. (Corrected on 2026-12-03: Npgsql rejects that URL. Build the key-value string from the `PG*` variables.) Do not rename the Aspire resource for hosting.
 - Web talks to the API over Railway private networking via `API_URL`. Mailpit does not ship; Production still requires real SMTP settings.
 
 Rejected: one Railpack service for the whole repo; deploying the Aspire AppHost; baking migrations into the API process for this pass (the existing MigrationService already exits after `MigrateUp`, and Railway can run it as `restartPolicyType = NEVER`).

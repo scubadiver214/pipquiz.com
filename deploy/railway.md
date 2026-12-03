@@ -33,9 +33,7 @@ Aspire names the connection string `pipquiz`, so the env key is `ConnectionStrin
 
 **Railway Free, Trial and Hobby plans block outbound SMTP.** On those plans set `Email__Mailgun__ApiKey` on the `api` service (Mailgun → API security → API keys). The API then sends through Mailgun's HTTPS API and ignores the SMTP host, port, username, password and TLS variables. The sending domain is taken from the domain in `Email__From`; override with `Email__Mailgun__Domain`. For an EU Mailgun domain set `Email__Mailgun__BaseUrl` to `https://api.eu.mailgun.net`. `Email__From` and `Email__PublicBaseUrl` are still required. On Pro and above, leave the API key unset and use SMTP as below.
 
-PipQuiz already sends mail over SMTP with MailKit. Mailgun is configured as that SMTP host. Do **not** put API keys or SMTP passwords in the repo. Set them only on the Railway `api` service Variables tab.
-
-Mailgun’s HTTP “send message” sample (RestSharp / `api.mailgun.net`) is not used. The API key is for Mailgun’s HTTP API and dashboard; the app needs the **SMTP** login from the Mailgun domain page.
+Without an API key, the API sends over SMTP with MailKit, and the tables below are the SMTP values. Do **not** put API keys or SMTP passwords in the repo. Set them only on the Railway `api` service Variables tab.
 
 #### While `pipquiz.com` DNS is still verifying (sandbox)
 
@@ -100,6 +98,6 @@ Day-to-day development still uses `cd src && aspire run`.
 
 These stay open in `ai/specs/todos.md` until hosting is hardened:
 
-- Trust `X-Forwarded-For` from the web container (or Railway proxy), not only loopback.
-- Persist ASP.NET Data Protection keys across API restarts and replicas.
-- Choose the SMTP provider and add SPF / DKIM / DMARC.
+- Every visitor shares one rate-limit bucket, because the API sees the web container as the caller. Open in `ai/specs/bugs.md`.
+- Each API deploy signs every parent out, because the cookie keys are not kept. Open in `ai/specs/bugs.md`.
+- Finish DNS for `mg.pipquiz.com` (SPF / DKIM / DMARC / MX) and send one real verification email.

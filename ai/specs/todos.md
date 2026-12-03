@@ -13,17 +13,19 @@ Sequential, this working tree. Stop after each slice. Do not start slice 06 unti
 - [x] Slice 02 design shell, 2026-11-26. Waiting for review.
 - [x] Slice 03 parent auth, 2026-11-28. Waiting for review.
 - [x] Slice 03b email verification, 2026-11-28. Waiting for review.
-- [ ] Slice 04 child profiles
+- [x] Slice 04 child profiles, 2026-12-03. Waiting for review.
 - [ ] Slice 05 play contract
 
 ## Railway hosting (2026-11-28)
 
 - [x] Dockerfiles, railway config files, compose smoke file, and [deploy/railway.md](../../deploy/railway.md)
 - [x] Local `docker compose` smoke: migrations exit 0, API `/health`, web 200
-- [ ] Create the Railway project: Postgres + migrations + api + web, with Root Directories and config paths from the runbook
-- [ ] First successful Railway deploy of migrations, then api, then web
-- [x] Mail provider chosen: Mailgun over the existing SMTP path (2026-11-29). Values in [deploy/railway.md](../../deploy/railway.md)
-- [ ] Paste Mailgun SMTP variables onto the Railway `api` service (sandbox until DNS verifies, then the real domain)
+- [ ] Create the Railway project: Postgres + migrations + api + web, with Root Directories and config paths from the runbook. Railway’s commits say this exists. Tick it once the services are checked
+- [ ] First successful Railway deploy of migrations, then api, then web. Record a check of the live site: `/health`, register, the verification mail, and a contact message
+- [x] Mail provider chosen: Mailgun (2026-11-29). Since 2026-12-03 the API uses Mailgun’s HTTP API when `Email__Mailgun__ApiKey` is set, because Railway blocks SMTP on its cheaper plans. Values in [deploy/railway.md](../../deploy/railway.md)
+- [ ] Set `Email__Mailgun__ApiKey`, `Email__From`, and `Email__PublicBaseUrl` on the Railway `api` service (sandbox domain until DNS verifies, then `mg.pipquiz.com`)
+- [ ] Fix the shared rate-limit bucket on Railway. Open row in [bugs.md](bugs.md)
+- [ ] Keep the cookie keys across API deploys. Open row in [bugs.md](bugs.md)
 - [ ] Rotate any Mailgun keys that were pasted into chat
 - [ ] After GoDaddy verification: switch From/SMTP login to `pipquiz.com`, confirm SPF/DKIM/DMARC, send one real verification email
 
@@ -42,8 +44,8 @@ Sequential, this working tree. Stop after each slice. Do not start slice 06 unti
 Before a public launch. None of these blocks the local demo.
 
 - [ ] Put a proxy in front of the Next server that appends the real caller address to `X-Forwarded-For`, and check the auth limit again through it. Without one, a caller who sends that header picks their own bucket. This is the open row in [bugs.md](bugs.md).
-- [ ] The API trusts `X-Forwarded-For` only from loopback. If web and API run in separate containers, the API’s peer is the web container, the header is ignored, and every parent shares one bucket. Decide the trusted proxy addresses when the hosting is chosen.
-- [ ] Keep the cookie keys. ASP.NET Core Data Protection writes them to the home directory by default. A container that starts fresh, or two copies of the API, would log every parent out. Store the keys somewhere that survives a restart and is shared.
+- [x] The API trusts `X-Forwarded-For` only from loopback, so separate containers share one bucket. Hosting is now Railway, and this is an open row in [bugs.md](bugs.md) (2026-12-03). Tracked under Railway hosting above.
+- [x] Keep the cookie keys. Railway now redeploys the API from a fresh container, so this is an open row in [bugs.md](bugs.md) (2026-12-03). Tracked under Railway hosting above.
 - [ ] Decide whether Log out should cancel the session on the server. Today it clears the cookie in that browser only. The entry in [decisions.md](decisions.md) says why and what it would take.
 - [ ] Decide whether login also needs a limit per email. The limit today is per caller IP, so guesses spread across many addresses are not slowed.
 
@@ -80,7 +82,13 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 - [x] Parent auth, including password change, slice [03](prompts/03-parent-auth.md)
   - [x] Settle who sets the caller IP. Handled in the API: the rightmost `X-Forwarded-For` entry, trusted only from a loopback peer. `route.ts` is unchanged, because a route handler cannot tell an invented header from a real one. What is still open is under “Left over from slice 03”.
   - [x] The Testcontainers tests run the real migration runner, so a broken migration fails a test and not only `aspire run`.
-- [ ] Child profiles, slice [04](prompts/04-child-profiles.md)
+- [x] Child profiles, slice [04](prompts/04-child-profiles.md)
+
+## Left over from slice 04
+
+- [ ] On Railway, redeploy `migrations` before the API that has the children routes. The API answers 500 on `/api/children` until the `children` table exists.
+- [ ] Press Edit in the browser, and look again at the Children card with no children, after the two copy fixes. Slice 18 can take both.
+- [ ] Decide whether the parent should see calm mode and sound on each child’s card, not only inside Edit.
 
 ## Phase 3 — play contract
 

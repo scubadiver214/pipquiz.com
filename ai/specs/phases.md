@@ -272,12 +272,23 @@ Not a product slice. Added 2026-11-28 when Railway Railpack failed on the repo r
 
 - [x] `src/api/Dockerfile` and `src/api/Dockerfile.migrations`
 - [x] `src/web/Dockerfile` (Next standalone + pnpm)
-- [x] `railway.toml` / `railway.migrations.toml` with Dockerfile builder and watch paths
+- [x] `railway.api.toml` / `railway.migrations.toml` (API) and `railway.toml` (web) with Dockerfile builder and watch paths. The API file was `railway.toml` until 2026-12-03, when the migrations service turned out to load it and build the API
 - [x] `docker-compose.yml` for a local production-image smoke test
 - [x] Runbook at `deploy/railway.md`
 - [x] Images verified locally: `docker compose build` for api, migrations, and web; `docker compose up` then `curl /health` → `Healthy`, web `/` → 200, migrations log `Database migrations completed successfully.` Stack torn down with `docker compose down`
 - [x] 2026-11-29: live mismatch diagnosed — GitHub Dockerfiles need Root `/src/api` (migrations/api) and `/src/web`; staged Root `/` was wrong. Local uncommitted repo-root rewrite reverted. Dashboard must apply the Railway agent’s `/src/api` + `Dockerfile.migrations` (and the api/web equivalents)
-- [ ] Live Railway services created and first deploy succeeded
+- [ ] Live Railway services created and first deploy succeeded. Railway’s commits of 2026-12-03 say the API was running there and sending mail. The lead has not checked the live site, so this stays open until someone records a check
+- [x] 2026-12-03, Railway’s agent: the pnpm cache mount id has the `s/<serviceId>-` prefix; the API config file is `railway.api.toml`; the runbook builds the connection string from `PG*`; the API sends through Mailgun’s HTTP API when `Email:Mailgun:ApiKey` is set
+
+Verification of the 2026-12-03 pull, run by the lead on 2026-12-03:
+
+| Command or check | Result |
+| --- | --- |
+| `cd src/api && dotnet build` | 0 warnings, 0 errors |
+| `cd src/api && dotnet test --no-build` | Passed 76, failed 0. 64 from slices 03 and 03b, the contact tests, and 5 Mailgun sender tests |
+| `cd src/web && pnpm install --frozen-lockfile`, `typecheck`, `lint`, `test`, `build` | All exit 0. Lint has no warning. 24 tests |
+
+Not verified: a real Mailgun send, and anything on the live site. The two Railway defects in [bugs.md](bugs.md) come from reading the setup, not from the live site.
 
 Aspire remains the local host. Railway runs the Docker images, not `apphost.cs`.
 
@@ -306,11 +317,46 @@ Live `pipquiz.com` does not have this until the user deploys. Local Mailpit or t
 
 Slice [04](prompts/04-child-profiles.md).
 
-- [ ] Parent can add, edit, select, and delete a child
-- [ ] A parent whose email is not confirmed cannot add a child
-- [ ] Age band is `sprout` or `scout` only
-- [ ] Sound defaults off
-- [ ] Selecting a child sets `pq_child`. `/api/hub` is not part of this slice.
+**Done.** 2026-12-03. Waiting for the user’s review before slice 05.
+
+- [x] Parent can add, edit, select, and delete a child
+- [x] A parent whose email is not confirmed cannot add a child
+- [x] Age band is `sprout` or `scout` only
+- [x] Sound defaults off
+- [x] Selecting a child sets `pq_child`. `/api/hub` is not part of this slice.
+
+Built:
+
+- `PipQuiz.Migrations/202611280200_Children.cs`: the `children` table from plan section 4, the age-band check, `ON DELETE CASCADE` to `households`, an index on `household_id`.
+- `PipQuiz.Api/Children/`: `ChildrenEndpoints.cs` (the five routes), `ChildStore.cs` (Dapper; every statement carries `household_id`), `ChildValidation.cs`, `Child.cs`, and `ActiveChild.cs`. `HttpContext.ActiveChildAsync()` is the one reader of `pq_child`. Slice 05 uses it.
+- `Program.cs`: `app.MapChildrenEndpoints();` and its `using`.
+- `web/src/features/children/`: the client calls, a server-side `getChildren()`, `ActiveChild` (“Playing as {name}” in the header), `ChildrenSection`, `ChildCard`, `AddChildForm`, `EditChildForm`, `AgeBandPicker`, and the name check with its test.
+- `(app)/layout.tsx` passes `ActiveChild` to `Shell` through `headerSlot`. The account page passes `ChildrenSection` into `AccountSecurity`, which gained one optional `children` prop.
+- No package was added.
+
+The auth agent (Claude Opus 4.7) wrote the first pass and reported every check green. The lead read the diff. What the review changed is the closed row in [bugs.md](bugs.md). The choices are in [decisions.md](decisions.md).
+
+Verification, run by the lead on 2026-12-03 after the last edit:
+
+| Command or check | Result |
+| --- | --- |
+| `cd src/api && dotnet build` | 0 warnings, 0 errors |
+| `cd src/api && dotnet test --no-build` | Passed 95, failed 0. The 76 from before and 19 child tests |
+| Six breaks made on purpose, each followed by `dotnet test` | Each failed at least one test: the update not scoped to the household; the delete not scoped; no household row lock before the count (8 created instead of 1); the active-child read trusting any child id; no email check on add; delete not clearing `pq_child`. Restored after, byte for byte |
+| The concurrent-add test, three runs on the real code | Passed each time |
+| `cd src/web && pnpm typecheck`, `lint`, `test`, `build` | All exit 0. No lint warning. 5 files, 32 tests |
+| `rg` for Kidza, Case-Themes, Nimora, and for `localStorage`, `sessionStorage`, `zustand` in `src/web` | No match |
+| `cd src && aspire run` | All resources healthy. `VersionInfo` holds `202611280200`. `children` has the nine columns and defaults |
+| Browser, unconfirmed parent | The Cursor browser on the dev servers Aspire started. The account page shows the confirm notice, a Children card, and no add form |
+| Browser, after the link from Mailpit | The notice is gone and the add form shows. Alex (Sprout) added through the form. Sam (Scout) added through the API. Both start with calm mode and sound off |
+| Browser, Play as | “Play as Alex” puts “Playing as Alex” in the header and the card, in the same page, with no reload. “Play as Sam” moves it. `document.cookie` is empty |
+| Browser, delete the active child | The confirm reads “Delete Sam's profile? Their stars and progress are removed too.” After it, the header and the card show no one playing, without a reload. The list has Alex only |
+| Browser at 390, phone emulation | Scroll width 390 against a 390 viewport. “Playing as Alex” wraps below the logo |
+| Account delete | 204. `households` and `children` both have 0 rows |
+
+Not verified: Edit was not pressed in the browser; the API tests cover the update. The two copy fixes in `ChildrenSection` were checked with `typecheck`, `lint`, and `build`, not looked at again in the browser. A real keyboard pass is slice 18.
+
+After the checks: `aspire stop --apphost apphost.cs`. No containers are running. The test account is deleted. `next-env.d.ts` was restored after the build. Nothing was committed.
 
 ## Phase 5 — Play contract
 

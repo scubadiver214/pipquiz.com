@@ -4,7 +4,7 @@ Educational play site for ages 4–10. Short activities that practice focus, mem
 
 The product front door is [../../README.md](../../README.md). This folder is the build contract.
 
-**Status: slices 01, 02, 03, and 03b are built, of 20.** `pipquiz.com/src` holds the scaffold (the Aspire host, Postgres, the migration runner, the API health check), the design shell with the public home page, parent auth (register, log in, log out, change password, delete the account), and email verification from a mailed link. There is no child profile and no activity yet. [phases.md](phases.md) has the progress.
+**Status: slices 01, 02, 03, 03b, and 04 are built, of 20.** `pipquiz.com/src` holds the scaffold (the Aspire host, Postgres, the migration runner, the API health check), the design shell with the public home page, parent auth (register, log in, log out, change password, delete the account), email verification from a mailed link, and child profiles with the active child. There is no activity yet. [phases.md](phases.md) has the progress.
 
 ## Where this product lives
 

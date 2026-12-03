@@ -75,6 +75,7 @@ Sprout items use one short sentence, at most 3 choices, numbers to 10, sequences
 | `/` | Public | Kidza-style home: `pipquiz-main.png`, what the site is, four steps (sign in, pick a child, play ten minutes, color a star), activity cards |
 | `/register`, `/login` | Public | Email, password, parent confirmation on register |
 | `/verify` | Public | The page the emailed link opens. A button confirms the address. Works signed in or signed out. |
+| `/contact` | Public | A message to `support@mg.pipquiz.com`, with the visitor’s address as Reply-To. Linked from the footer. |
 | `/account` | Parent | Display name, the confirm-your-email notice until the address is confirmed, children, calm mode, sound, show-family-stars, password change, delete account |
 | `/hub` | Parent session, active child | Today’s two activities, the full activity grid, stars, link to switch child |
 | `/play/[skill]` | Active child | One activity, one item on screen, Break, Speak |
@@ -142,7 +143,7 @@ pipquiz.com/deploy/railway.md               Railway service layout
 
 AppHost resource names: `postgres`, database `pipquiz`, `migrations`, `api` on a local http port, `web` via `AddNextJsApp("web", "web")` with pnpm, `API_URL` set from the api endpoint, and `mailpit`, a container that catches the mail the API sends locally. The host lives in `pipquiz.com/src/apphost.cs`. It is Aspire 17.0.0: a file-based app with `#:package` directives and no `Aspire.AppHost.Sdk` line, and the two .NET projects are added by path with `AddDotnetProject`. The version is written in three places that move together with `aspire update`: `apphost.cs`, `aspire.config.json`, and `Aspire.Npgsql` in the API project. The Aspire CLI has to be 17 as well. API listens on 5088 so it can run beside other local apps. Aspire assigns the web port.
 
-Hosting is Railway. Do not deploy the repo root with Railpack, and do not deploy the Aspire AppHost. Production runs three Docker images (migrations, API, web) plus managed Postgres. Connection string env key remains `ConnectionStrings__pipquiz`. The runbook is `deploy/railway.md`.
+Hosting is Railway. Do not deploy the repo root with Railpack, and do not deploy the Aspire AppHost. Production runs three Docker images (migrations, API, web) plus managed Postgres. Connection string env key remains `ConnectionStrings__pipquiz`, built in key-value form from Railway’s `PG*` variables (Npgsql rejects `DATABASE_URL`). The API’s config file is `src/api/railway.api.toml`, not `railway.toml`, because Railway loads a `railway.toml` for every service that shares the root. The API binds to `PORT` when it is set. The runbook is `deploy/railway.md`.
 
 Web scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`. `output: "standalone"`. `reactStrictMode: true`.
 
@@ -278,7 +279,7 @@ Deleting a household deletes its children and their rows. Foreign keys use `ON D
 
 Cookie `pq_session`: HttpOnly, SameSite=Lax, Path=/, Secure in production. Sliding 14 days. It is an encrypted ticket that holds the household id and a stamp taken from the password hash. There is no auth-session table. Deleting the account or changing the password ends the other sessions. Logging out clears the cookie in that browser only.
 
-Cookie `pq_child`: HttpOnly, SameSite=Lax, Path=/. Value is a child id that belongs to the household. Cleared if the child is deleted.
+Cookie `pq_child`: HttpOnly, SameSite=Lax, Path=/, Secure in production, 14 days from when it is set. Value is a child id that belongs to the household. Cleared if the child is deleted. The API reads it only through `HttpContext.ActiveChildAsync()` in `Children/`, which checks the child belongs to the session’s household and clears a cookie that names any other id. Later slices use that accessor and never read the cookie themselves.
 
 Errors use problem details: `title`, `status`, `detail`. Validation failures are 400. Missing auth is 401. Another household’s child is 403. Unknown ids are 404. A repeated `client_seq` with the same response returns the stored result. A repeated `client_seq` with a different response is 409.
 
@@ -293,9 +294,10 @@ Errors use problem details: `title`, `status`, `detail`. Validation failures are
 | DELETE | `/api/account` | `{ password }` | 204 after delete |
 | POST | `/api/account/password` | `{ currentPassword, newPassword }` | 204. 401 if the current password is wrong. |
 | PATCH | `/api/account` | `{ showFamilyStars }` | 200 `{ showFamilyStars }` |
-| GET | `/api/children` | | `{ children: [...] }` |
+| POST | `/api/contact` | `{ email, message, name? }` | 204 after one mail to `support@mg.pipquiz.com`. 400 for a bad address, an empty message, a message over 2,000 characters, or a name over 80. 503 if the mail could not be sent. Shares the auth rate limit. |
+| GET | `/api/children` | | `{ children: [{ id, displayName, ageBand, calmMode, soundOn, active }] }` in creation order. `active` marks the child in a valid `pq_child`. |
 | POST | `/api/children` | `{ displayName, ageBand }` | 201 child. Max 6 children. 403 until the parent’s email is confirmed. |
-| PATCH | `/api/children/{id}` | `{ displayName?, ageBand?, calmMode?, soundOn? }` | 200 |
+| PATCH | `/api/children/{id}` | `{ displayName?, ageBand?, calmMode?, soundOn? }` | 200 child. 400 if no field is given. 403 for another household’s child, 404 for an id that exists nowhere (the same for delete and select). |
 | DELETE | `/api/children/{id}` | | 204 |
 | POST | `/api/children/{id}/select` | | 204 + `pq_child` |
 | GET | `/api/hub` | | today’s plan, per-activity best stars, studio-open bool, badges, active child |
@@ -310,7 +312,7 @@ Errors use problem details: `title`, `status`, `detail`. Validation failures are
 
 Rate limits: auth routes 10/minute/IP, play writes 60/minute/IP, using ASP.NET Core `AddRateLimiter`. The auth limit is one bucket shared by register, login, password change, and account delete. Logout is not limited. The Next proxy forwards the caller IP. The API trusts that forwarded IP only from loopback, and takes the rightmost `X-Forwarded-For` entry. A public site needs a proxy in front of the Next server that appends the real address. Until then the header can be invented, which is the open row in [bugs.md](bugs.md).
 
-Email verification: register mails one link, `{Email:PublicBaseUrl}/verify?token=…`. The base URL is configuration and never comes from the request. The token is 32 random bytes, works once, and lasts 24 hours. The link opens a page, and a button on that page posts the token, so a mail scanner that follows the link confirms nothing. Mail goes out over SMTP from the `Email` settings. Outside Development the API does not start without them.
+Email verification: register mails one link, `{Email:PublicBaseUrl}/verify?token=…`. The base URL is configuration and never comes from the request. The token is 32 random bytes, works once, and lasts 24 hours. The link opens a page, and a button on that page posts the token, so a mail scanner that follows the link confirms nothing. Mail goes out over Mailgun’s HTTP API when `Email:Mailgun:ApiKey` is set, because Railway blocks outbound SMTP on its cheaper plans, and over SMTP from `Email:Smtp` otherwise. Locally, under Aspire, that is Mailpit. Outside Development the API does not start without a way to send, `Email:From`, and `Email:PublicBaseUrl`.
 
 Password: 10–72 characters. Email: trimmed, lowercased, must contain `@` and a dot in the domain. Display names: letters, numbers, spaces, `'`, `-`.
 
@@ -434,7 +436,9 @@ Only the slice named here writes these paths. Shared files listed under slice 05
 | 02 Design | `web/src/theme.ts`, `web/src/fonts/**`, `web/src/components/Logo.tsx`, `web/src/app/(marketing)/**`, `web/src/components/Shell.tsx`, `web/public/brand/**`, and it deletes `web/src/app/page.tsx` |
 | 03 Auth | `api/**/Auth/**` (the auth and account routes), auth migration, `web/src/features/auth/**`, `web/src/app/(auth)/**`, `web/src/app/(app)/layout.tsx`, `web/src/app/(app)/account/page.tsx` as the security stub, password change, `web/src/components/QueryProvider.tsx` |
 | 03b Email | `api/**/Email/**`, additions to `api/**/Auth/**` and `web/src/features/auth/**`, the email-verification migration, `web/src/app/verify/**`, the `mailpit` resource in `apphost.cs` |
-| 04 Children | `api/**/Children/**`, children migration, `web/src/features/children/**`, the children section of the account page, `ActiveChild` in the app layout |
+| Contact (unnumbered, 2026-12-03) | `api/**/Contact/**`, `web/src/features/contact/**`, `web/src/app/(marketing)/contact/**`, the footer link in `Shell.tsx`, one `MapContactEndpoints()` line in `Program.cs` |
+| Railway (unnumbered) | Dockerfiles and `railway*.toml` under `src/api` and `src/web`, `docker-compose.yml`, `deploy/railway.md`, the `PORT` binding in `Program.cs`, `Email/MailgunEmailSender.cs` |
+| 04 Children | `api/**/Children/**`, children migration, `web/src/features/children/**`, the children section of the account page, `ActiveChild` in the app layout, and the optional `children` prop it added to `AccountSecurity.tsx` |
 | 05 Play contract | `api/**/Play/**`, session migration, `web/src/features/play/**`, `web/src/app/play/layout.tsx`, `Content/_sample/**`, the `IRewardGranter` hook |
 | 06 Hub | `api/**/Progress/Daily*.cs`, `web/src/app/(app)/hub/**` |
 | 07–14 Activities | `Content/<skill>/**`, `web/src/features/<skill>/**`, `web/src/app/play/<skill>/**`, and if needed one new `Play/Scoring/<Renderer>Scorer.cs` |
@@ -444,7 +448,7 @@ Only the slice named here writes these paths. Shared files listed under slice 05
 | 18 A11y | CSS and labels on existing screens. No new product behavior. |
 | 19 Gate | tests and `web/e2e/**` only, plus fixes for failures those tests find |
 
-`Program.cs` endpoint list is edited by slices 01, 03, 04, 05, 06, and 16, and only to add that slice’s `Map*()` line. Slice 03 is the one exception: it also added `AddPipQuizAuth()` and `UsePipQuizAuth()`, which set up the session cookie, the forwarded header, and the rate limiter for every later slice. A route that needs a signed-in parent calls `RequireAuthorization()` and reads the household with `HttpContext.HouseholdId()`. Slice 06 adds `MapProgressEndpoints()`. Slice 15 adds methods to that class and does not add a second line. Activity slices do not touch it.
+`Program.cs` endpoint list is edited by slices 01, 03, 04, 05, 06, and 16, and only to add that slice’s `Map*()` line. Slice 03 is the one exception: it also added `AddPipQuizAuth()` and `UsePipQuizAuth()`, which set up the session cookie, the forwarded header, and the rate limiter for every later slice. A route that needs a signed-in parent calls `RequireAuthorization()` and reads the household with `HttpContext.HouseholdId()`. The contact form added `MapContactEndpoints()`, and the Railway work added the `PORT` binding at the top. Slice 06 adds `MapProgressEndpoints()`. Slice 15 adds methods to that class and does not add a second line. Activity slices do not touch it.
 
 ## 8. Tests
 
