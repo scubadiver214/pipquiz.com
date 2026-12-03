@@ -23,11 +23,11 @@ Create an **Empty project**, then add three empty services plus Postgres. Connec
 
 | Variable | Value |
 | --- | --- |
-| `ConnectionStrings__pipquiz` | `${{Postgres.DATABASE_URL}}` |
+| `ConnectionStrings__pipquiz` | `Host=${{Postgres.PGHOST}};Port=${{Postgres.PGPORT}};Database=${{Postgres.PGDATABASE}};Username=${{Postgres.PGUSER}};Password=${{Postgres.PGPASSWORD}}` |
 | `ASPNETCORE_ENVIRONMENT` | `Production` (api only) |
 | `ASPNETCORE_URLS` | `http://+:$PORT` (api only) |
 
-Aspire names the connection string `pipquiz`, so the env key is `ConnectionStrings__pipquiz`, not `DATABASE_URL`.
+Aspire names the connection string `pipquiz`, so the env key is `ConnectionStrings__pipquiz`, not `DATABASE_URL`. Npgsql needs the key-value format above. Do not use `${{Postgres.DATABASE_URL}}`: that is a `postgresql://` URL and fails with "Format of the initialization string does not conform".
 
 ### `api` email — Mailgun (required in Production)
 
