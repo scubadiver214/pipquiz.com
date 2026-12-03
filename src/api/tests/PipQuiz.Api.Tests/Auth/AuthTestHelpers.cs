@@ -1,6 +1,8 @@
+using System.Net;
 using System.Net.Http.Json;
 using Dapper;
 using Npgsql;
+using PipQuiz.Api.Tests.Fixtures;
 
 namespace PipQuiz.Api.Tests.Auth;
 
@@ -136,6 +138,42 @@ internal static class AuthTestHelpers
 
     private static bool IsTokenBoundary(char c) =>
         char.IsWhiteSpace(c) || c == '\n' || c == '\r' || c == '<' || c == '>' || c == '"' || c == '\'' || c == ')';
+
+    /// <summary>
+    /// Registers a parent on <paramref name="client"/> and then confirms the email using
+    /// the token the factory's recording sender captured. Returns the registered email
+    /// and the household id. Slice 04 uses this to put a parent in the "verified" state
+    /// without hard-coding database writes, so a change to the verification flow still
+    /// runs through these helpers.
+    ///
+    /// The verify call goes through a bare client with its own caller IP so neither the
+    /// register nor the verify costs a slot in the signed-in client's rate bucket.
+    /// </summary>
+    public static async Task<(string Email, Guid HouseholdId)> RegisterVerified(
+        PipQuizApiFactory factory,
+        string connectionString,
+        HttpClient client,
+        string verifyCallerIp,
+        string prefix = "verified",
+        string password = ValidPassword,
+        string? displayName = null)
+    {
+        var email = NewEmail(prefix);
+        factory.Email.Clear();
+
+        var register = await Register(client, email, password, displayName);
+        Assert.Equal(HttpStatusCode.Created, register.StatusCode);
+
+        var token = ExtractTokenFromMessage(
+            factory.Email.Messages.Single(m => m.To == email).TextBody);
+        var verifyClient = factory.CreateBareClientWithIp(verifyCallerIp);
+        var verify = await verifyClient.PostAsJsonAsync("/api/auth/verify", new { token });
+        Assert.Equal(HttpStatusCode.NoContent, verify.StatusCode);
+
+        var householdId = FindHouseholdId(connectionString, email);
+        Assert.NotNull(householdId);
+        return (email, householdId!.Value);
+    }
 }
 
 public sealed record ProblemDetails(string? Title, int? Status, string? Detail);

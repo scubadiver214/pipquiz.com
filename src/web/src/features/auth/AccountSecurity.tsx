@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
@@ -30,10 +30,20 @@ const cardSx = {
 
 /**
  * Holds the display name (from `GET /api/auth/me`, seeded by the server fetch), log out,
- * change password, and delete account. Slice 04 renders a children section next to this
- * component and must keep this file as it is.
+ * change password, and delete account.
+ *
+ * Slice 04 adds the optional <paramref name="children"/> prop so the account page can
+ * slot the children section into the single scroll column, between the verify-email
+ * notice and the Session card. No other change: the forms, the queries, and the shape
+ * of this file stay as slice 03 left them.
  */
-export default function AccountSecurity({ initialParent }: { initialParent: Parent }) {
+export default function AccountSecurity({
+  initialParent,
+  children,
+}: {
+  initialParent: Parent;
+  children?: ReactNode;
+}) {
   const query = useQuery<Parent>({
     queryKey: ["auth", "me"],
     queryFn: fetchMe,
@@ -60,6 +70,8 @@ export default function AccountSecurity({ initialParent }: { initialParent: Pare
           seeded query is treated as stale and the refetch returns emailVerified: true,
           so this disappears. */}
       {!parent.emailVerified ? <VerifyEmailNotice email={parent.email} /> : null}
+
+      {children}
 
       <Paper elevation={0} sx={cardSx}>
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
