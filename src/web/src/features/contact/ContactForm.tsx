@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import AuthFormShell from "@/features/auth/AuthFormShell";
@@ -16,6 +18,7 @@ export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [copyToSelf, setCopyToSelf] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -33,6 +36,7 @@ export default function ContactForm() {
           name: name.trim(),
           email: email.trim(),
           message: message.trim(),
+          copyToSelf,
         }),
       });
       if (!response.ok) {
@@ -52,7 +56,11 @@ export default function ContactForm() {
   if (sent) {
     return (
       <AuthFormShell title="Message sent" intro="We got your note and will write back at the address you gave.">
-        <Typography>Check that inbox, including spam, if you were testing delivery.</Typography>
+        <Typography>
+          {copyToSelf
+            ? `A copy of that message is on its way to ${email.trim()}.`
+            : "Check that inbox, including spam, if you were testing delivery."}
+        </Typography>
       </AuthFormShell>
     );
   }
@@ -98,6 +106,19 @@ export default function ContactForm() {
           margin="normal"
           disabled={pending}
           slotProps={{ htmlInput: { maxLength: 2000 } }}
+        />
+
+        <FormControlLabel
+          sx={{ mt: 1, alignItems: "flex-start" }}
+          control={
+            <Checkbox
+              name="copyToSelf"
+              checked={copyToSelf}
+              onChange={(event) => setCopyToSelf(event.target.checked)}
+              disabled={pending}
+            />
+          }
+          label="Send a copy of this message to me"
         />
 
         <FormAlert message={error} />

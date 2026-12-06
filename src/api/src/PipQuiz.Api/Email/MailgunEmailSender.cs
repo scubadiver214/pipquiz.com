@@ -84,6 +84,10 @@ internal sealed class MailgunEmailSender : IEmailSender
         {
             form.Add(new("h:Reply-To", message.ReplyTo));
         }
+        if (!string.IsNullOrEmpty(message.Bcc))
+        {
+            form.Add(new("bcc", message.Bcc));
+        }
         return form;
     }
 }

@@ -36,7 +36,13 @@ public static class ContactEndpoints
 
         var text = BuildText(name, email, message);
         var html = BuildHtml(name, email, message);
-        var mail = new EmailMessage(Inbox, "PipQuiz contact", text, html, email);
+        // Same message support receives. Skipped when the address is the inbox, which
+        // would deliver it twice.
+        var copy = body?.CopyToSelf == true
+            && !string.Equals(email, Inbox, StringComparison.OrdinalIgnoreCase)
+            ? email
+            : null;
+        var mail = new EmailMessage(Inbox, "PipQuiz contact", text, html, email, copy);
 
         try
         {
@@ -125,5 +131,5 @@ public static class ContactEndpoints
     }
 }
 
-/// <summary>JSON body for <c>POST /api/contact</c>. Name may be omitted.</summary>
-public sealed record ContactRequest(string? Email, string? Message, string? Name);
+/// <summary>JSON body for <c>POST /api/contact</c>. Name may be omitted. <paramref name="CopyToSelf"/> asks for a blind copy to <paramref name="Email"/>.</summary>
+public sealed record ContactRequest(string? Email, string? Message, string? Name, bool? CopyToSelf = null);

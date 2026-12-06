@@ -77,6 +77,10 @@ internal sealed class SmtpEmailSender : IEmailSender
         {
             mime.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
         }
+        if (!string.IsNullOrEmpty(message.Bcc))
+        {
+            mime.Bcc.Add(MailboxAddress.Parse(message.Bcc));
+        }
         mime.Subject = message.Subject;
 
         var builder = new BodyBuilder
