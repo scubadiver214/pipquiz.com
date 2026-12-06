@@ -26,6 +26,7 @@ type RegisterInput = LoginInput & { displayName: string; parentConfirmed: boolea
 type PasswordChangeInput = { currentPassword: string; newPassword: string };
 type DeleteAccountInput = { password: string };
 type VerifyEmailInput = { token: string };
+type ResetPasswordInput = { token: string; newPassword: string };
 
 const NO_ANSWER = "Could not reach PipQuiz. Check your connection and try again.";
 const SERVER_TROUBLE = "Something went wrong on our side. Try again in a minute.";
@@ -107,4 +108,22 @@ export async function verifyEmail(input: VerifyEmailInput): Promise<void> {
  */
 export async function resendVerificationEmail(): Promise<void> {
   await call("/api/auth/verify/resend", { method: "POST" }, "Could not send the email. Try again.");
+}
+
+/** Asks for a reset link. 204 whether or not the address has an account. 429 when recovery is paused. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await call(
+    "/api/auth/recover",
+    json("POST", { email }),
+    "Could not send the email. Try again.",
+  );
+}
+
+/** Sets a new password from the emailed link and signs this browser in. */
+export async function resetPassword(input: ResetPasswordInput): Promise<void> {
+  await call(
+    "/api/auth/recover/reset",
+    json("POST", input),
+    "This reset link no longer works. Request a new one.",
+  );
 }

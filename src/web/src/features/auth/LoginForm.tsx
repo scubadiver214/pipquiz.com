@@ -77,6 +77,9 @@ export default function LoginForm() {
         </Button>
 
         <Typography variant="body2" sx={{ mt: 2, textAlign: "center" }}>
+          <Link href="/recover">Forgot your password?</Link>
+        </Typography>
+        <Typography variant="body2" sx={{ mt: 1, textAlign: "center" }}>
           New here? <Link href="/register">Create an account</Link>
         </Typography>
       </Box>

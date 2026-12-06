@@ -36,6 +36,7 @@ public static class AuthEndpoints
     {
         builder.Services.AddSingleton<HouseholdStore>();
         builder.Services.AddSingleton<EmailVerificationStore>();
+        builder.Services.AddSingleton<PasswordRecoveryStore>();
         builder.Services.AddSingleton<IPasswordHasher<Household>, PasswordHasher<Household>>();
 
         // Mail settings, sender selection, and (outside Development) start-up validation
@@ -215,6 +216,11 @@ public static class AuthEndpoints
         group.MapPost("/account/password", ChangePassword)
             .RequireAuthorization()
             .RequireRateLimiting(AuthRateLimitPolicy);
+
+        // Public. The same answer whether or not the address has an account. The
+        // three-address pause is enforced inside the handler, on top of this bucket.
+        group.MapPost("/auth/recover", RequestPasswordReset).RequireRateLimiting(AuthRateLimitPolicy);
+        group.MapPost("/auth/recover/reset", ResetPassword).RequireRateLimiting(AuthRateLimitPolicy);
 
         return app;
     }
@@ -476,6 +482,121 @@ public static class AuthEndpoints
         // cookies carry the old stamp and get 401 on their next call.
         await SignInBrowser(http, household);
         return Results.NoContent();
+    }
+
+    private static async Task<IResult> RequestPasswordReset(
+        HttpContext http,
+        RecoverPasswordRequest? req,
+        HouseholdStore store,
+        PasswordRecoveryStore recovery,
+        IEmailSender emailSender,
+        IOptions<EmailOptions> emailOptions,
+        ILoggerFactory loggers,
+        TimeProvider time,
+        CancellationToken ct)
+    {
+        if (!AuthValidation.TryNormalizeEmail(req?.Email, out var email, out var emailError))
+        {
+            return Problem(StatusCodes.Status400BadRequest, "Check the email", emailError);
+        }
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var caller = CallerKey(http);
+        var pausedUntil = await recovery.NoteSubmission(caller, email, now, ct);
+        if (pausedUntil is DateTime until)
+        {
+            var seconds = Math.Max(1, (int)Math.Ceiling((until - now).TotalSeconds));
+            http.Response.Headers.RetryAfter =
+                seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var minutes = Math.Max(1, (int)Math.Ceiling(seconds / 60d));
+            var unit = minutes == 1 ? "minute" : "minutes";
+            return Problem(
+                StatusCodes.Status429TooManyRequests,
+                "Recovery paused",
+                $"Password recovery is paused. Try again in {minutes} {unit}.");
+        }
+
+        var household = await store.GetByEmail(email, ct);
+        if (household is null || !await recovery.ShouldSend(household.Id, now, ct))
+        {
+            return Results.NoContent();
+        }
+
+        var token = VerificationToken.NewToken();
+        var tokenHash = VerificationToken.HashToken(token);
+        var expiresAt = now + PasswordRecoveryStore.TokenLifetime;
+        await recovery.InsertToken(household.Id, tokenHash, now, expiresAt, ct);
+
+        var url = $"{emailOptions.Value.PublicBaseUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(token)}";
+        try
+        {
+            await emailSender.SendAsync(
+                PasswordResetMessage.Build(household.Email, household.DisplayName, url),
+                ct);
+        }
+        catch (Exception ex)
+        {
+            loggers.CreateLogger("PipQuiz.Auth.Recover").LogWarning(
+                ex, "Password reset mail failed for household {HouseholdId}.", household.Id);
+            await recovery.DeleteByHash(tokenHash, CancellationToken.None);
+            return Problem(
+                StatusCodes.Status503ServiceUnavailable,
+                "Mail not sent",
+                "We could not send the email. Try again in a minute.");
+        }
+
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ResetPassword(
+        HttpContext http,
+        ResetPasswordRequest? req,
+        HouseholdStore store,
+        PasswordRecoveryStore recovery,
+        IPasswordHasher<Household> hasher,
+        TimeProvider time,
+        CancellationToken ct)
+    {
+        var invalid = Problem(
+            StatusCodes.Status400BadRequest,
+            "Link no longer works",
+            "This reset link no longer works. Request a new one.");
+
+        if (req is null || string.IsNullOrWhiteSpace(req.Token) || req.Token.Length > VerificationToken.MaxLength)
+        {
+            return invalid;
+        }
+
+        if (!AuthValidation.IsPasswordShape(req.NewPassword, out var passwordError))
+        {
+            return Problem(StatusCodes.Status400BadRequest, "Invalid new password", passwordError);
+        }
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var householdId = await recovery.Consume(
+            VerificationToken.HashToken(req.Token),
+            hasher.HashPassword(new Household(), req.NewPassword!),
+            now,
+            ct);
+        if (householdId is null)
+        {
+            return invalid;
+        }
+
+        var household = await store.GetById(householdId.Value, ct);
+        if (household is null)
+        {
+            return invalid;
+        }
+
+        await SignInBrowser(http, household);
+        return Results.NoContent();
+    }
+
+    private static string CallerKey(HttpContext http)
+    {
+        var ip = NormalizeIp(http.Connection.RemoteIpAddress);
+        return ip?.ToString() ?? "none";
     }
 
     private static async Task<IResult> VerifyEmail(

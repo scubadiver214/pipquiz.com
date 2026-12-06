@@ -18,6 +18,12 @@ internal sealed record DeleteAccountRequest(string? Password);
 /// <summary>Body for <c>POST /api/auth/verify</c>. The token from the emailed link.</summary>
 internal sealed record VerifyEmailRequest(string? Token);
 
+/// <summary>Body for <c>POST /api/auth/recover</c>.</summary>
+internal sealed record RecoverPasswordRequest(string? Email);
+
+/// <summary>Body for <c>POST /api/auth/recover/reset</c>.</summary>
+internal sealed record ResetPasswordRequest(string? Token, string? NewPassword);
+
 /// <summary>
 /// Response body for <c>GET /api/auth/me</c>. No password hash, ever.
 /// <paramref name="EmailVerified"/> is true once the parent has confirmed the address
