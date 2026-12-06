@@ -48,6 +48,12 @@ The file is not changed. The user chose on 2026-11-26 to keep it and set the log
 
 ## Closed
 
+### The home page always said Log in
+
+Found on 2026-12-06 by the user. Closed the same day.
+
+The marketing layout rendered the shell with no session check, so `/` and `/contact` said “Log in” after a parent had signed in. The layout now reads the session. A live session shows “Account”. No cookie, or a cookie the API rejects, shows “Log in”. Checked in the browser both ways. The throwaway account used for the check was deleted.
+
 ### Slice 04 defects found in review
 
 Found and closed on 2026-12-03. The auth agent reported 95 API tests passing.

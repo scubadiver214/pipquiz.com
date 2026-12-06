@@ -4,6 +4,12 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-06 — Home and contact follow the session
+
+The marketing layout reads the session and passes `signedIn` into the shell. A parent with a session sees “Account” (`/account`) and “Go to hub” (`/hub`). With no cookie, or a cookie the API rejects, the bar says “Log in” and “Start playing”. These pages stay public. They do not redirect.
+
+Rejected: asking `/api/auth/me` from the browser after the page loads. The bar would say “Log in” first, then change.
+
 ## 2026-12-06 — Reset asks the parent to type the password twice
 
 The form on `/reset-password` has a second field, “Confirm password”. Save stays on the page when the two values differ and shows “Those passwords do not match.” The API still receives `{ token, newPassword }` only. The second value never leaves the browser.

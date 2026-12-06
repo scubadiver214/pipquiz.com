@@ -353,6 +353,15 @@ Verification, run by the lead on 2026-12-06:
 
 On Railway, deploy `migrations` before the API. The `password_resets` table has to exist first.
 
+## Home header follows the session — 2026-12-06
+
+The home page and `/contact` share the marketing layout. It now reads the session. A parent who is signed in sees “Account”. With no session they see “Log in”.
+
+| Command or check | Result |
+| --- | --- |
+| `pnpm typecheck` in `src/web` | Exit 0 |
+| Browser on the Aspire web origin | Signed out, `/` showed “Log in”. After registering, `/` and `/contact` showed “Account”. Deleting that account returned to `/` and the bar said “Log in” again |
+
 ## Phase 4 — Child profiles
 
 Slice [04](prompts/04-child-profiles.md).
