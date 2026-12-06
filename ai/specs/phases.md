@@ -297,6 +297,7 @@ Aspire remains the local host. Railway runs the Docker images, not `apphost.cs`.
 Not a numbered slice. Added because the user asked to send a site message to `support@mg.pipquiz.com` so the Mailgun route can forward it.
 
 - [x] `POST /api/contact` sends one message to `support@mg.pipquiz.com`, Reply-To the address on the form
+- [x] 2026-12-06: a checkbox, off by default, blind-copies that same message to the address on the form
 - [x] A bad address or an empty message is 400 and sends nothing
 - [x] A send failure is 503
 - [x] `/contact` is linked from the footer
@@ -312,6 +313,36 @@ Verification:
 | Local API + `pnpm dev`, then the contact page in the browser | Footer link opens `/contact`. A filled form shows “Message sent”. The Development log records `To: support@mg.pipquiz.com` and Reply-To `mattmozer@gmail.com`. A bad address through the proxy is 400 |
 
 Live `pipquiz.com` does not have this until the user deploys. Local Mailpit or the Development log sender does not forward to Gmail.
+
+Copy checkbox, checked on 2026-12-06:
+
+| Command or check | Result |
+| --- | --- |
+| `dotnet test --filter FullyQualifiedName~ContactTests` | Passed 9, failed 0 |
+| `pnpm typecheck` and `pnpm lint` in `src/web` | Exit 0 |
+| Browser on the Aspire web origin, `/contact` | The checkbox is unchecked. Checking it and sending shows “A copy of that message is on its way to copy.check@example.com.” Mailpit has one message, To `support@mg.pipquiz.com`, Bcc that address, Reply-To the same, body the note that was typed |
+
+The stack was stopped after that check.
+
+## Password recovery — 2026-12-06
+
+Not a numbered slice. A parent who forgot the password can ask for a link and set a new one.
+
+- [x] `/login` links to `/recover`
+- [x] A known address is mailed a one-hour link. An unknown address gets the same “check your email” answer and no mail
+- [x] The link opens a form. Saving the password signs that browser in
+- [x] A fourth different address in a minute pauses recovery for that caller for 5 minutes
+- [x] Repeating one address does not pause it, and does not send a second mail inside 60 seconds
+
+Verification, run by the lead on 2026-12-06:
+
+| Command or check | Result |
+| --- | --- |
+| `dotnet test --filter FullyQualifiedName~PasswordRecoveryTests` | Passed 7, failed 0 |
+| `pnpm typecheck` and `pnpm lint` in `src/web` | Exit 0 |
+| Browser on the Aspire web origin | Log in shows “Forgot your password?”. `/recover` for a throwaway account shows “Check your email”. Mailpit held a link to `/reset-password`. Saving a new password opened `/account` as that parent, and the address was confirmed. The throwaway account was then deleted |
+
+On Railway, deploy `migrations` before the API. The `password_resets` table has to exist first.
 
 ## Phase 4 — Child profiles
 

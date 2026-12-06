@@ -123,7 +123,7 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 - [ ] A certificate after 10 distinct days with a finished daily plan
 - [x] Mail provider chosen: Mailgun (SMTP). Locally Mailpit still catches mail under Aspire.
 - [ ] Finish GoDaddy DNS + SPF/DKIM/DMARC for the sending domain, then send one real verification email on Railway
-- [ ] Password recovery that sends mail
+- [x] Password recovery that sends mail (2026-12-06). On Railway, redeploy `migrations` before the API that has these routes.
 - [ ] Parent export of the household’s data
 - [ ] Legal review before any real child uses a public site
 - [ ] Membership billing behind `households.plan`

@@ -4,6 +4,16 @@ Product code starts with slice 01 on 2026-11-26.
 
 ## Open
 
+### Confirmation links use `https://pipquiz.com` and that host 404s
+
+Found on 2026-12-03. The user opened a live confirmation link and got 404. Checked with curl the same day.
+
+`https://www.pipquiz.com/verify` is 200 and is the Next.js app (`server: railway-hikari`). `https://pipquiz.com/` is a 301 to `https://www.pipquiz.com`. `https://pipquiz.com/verify` is a 404 from a different host (`Server: ip-10-123-124-143.ec2.internal`, body “HTTP Status: 404 (not found)”). Login, register, contact, and account on the apex host 404 the same way. The request never reaches the app.
+
+The mailed link is `{Email:PublicBaseUrl}/verify?token=…`. Production has that base set to `https://pipquiz.com`, which the runbook used to recommend. The token itself is fine. The same path on `www` opens the confirm page.
+
+Fix: set `Email__PublicBaseUrl` on the Railway `api` service to `https://www.pipquiz.com`, then use “Send it again”. Also make the apex host redirect every path to `www`, so an old link still works. The runbook now says `www`.
+
 ### On Railway every visitor shares one rate-limit bucket
 
 Found on 2026-12-03 by the lead, reading the Railway setup after the deploy. Not measured on the live site.

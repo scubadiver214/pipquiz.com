@@ -4,6 +4,24 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-06 — Password recovery pauses per caller
+
+A parent who forgot the password asks at `/recover`. If the address has an account, the API mails one link, `{Email:PublicBaseUrl}/reset-password?token=…`, good for one hour. The page that opens does nothing until the parent chooses a new password and submits, so a mail scanner cannot reset the account. The answer is 204 whether or not the address exists.
+
+The bot rule is per caller IP, not for the whole site. Three different addresses in a rolling minute are allowed. A fourth different address pauses recovery for that caller for five minutes and sends nothing. Repeating one address does not count as a new one, and does not send another mail inside 60 seconds. One bot must not be able to turn recovery off for every parent, which a single site-wide pause would do.
+
+A successful reset signs that browser in, drops every older session (the password hash is the session stamp), and marks the email confirmed if it was not. The inbox just proved it owns the address.
+
+## 2026-12-06 — A contact note can be copied to the sender
+
+The contact form has a checkbox, “Send a copy of this message to me”, off by default. When it is on, the address on the form is a blind copy of the one message sent to `support@mg.pipquiz.com`. It is the same message, not a second write-up, and it goes out in the same send, so a failure sends neither. The copy is skipped when that address is the support inbox.
+
+Rejected: a second email with its own subject. That is a different message, and a failure of the second send would leave support with a note the sender never saw.
+
+## 2026-12-03 — Confirmation links use www.pipquiz.com
+
+The live site is `https://www.pipquiz.com`. The apex host redirects `/` and 404s every other path, including `/verify`. `Email:PublicBaseUrl` in production must be `https://www.pipquiz.com`. The runbook had said `https://pipquiz.com`. That value built links that never reach the app.
+
 ## 2026-12-03 — Slice 04 child profiles choices
 
 The user asked to begin the next slice and named 03. Slices 03 and 03b were already built and committed, so the lead ran 04, the next one in order. The lead made these choices before and during the build.

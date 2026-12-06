@@ -75,6 +75,8 @@ Sprout items use one short sentence, at most 3 choices, numbers to 10, sequences
 | `/` | Public | Kidza-style home: `pipquiz-main.png`, what the site is, four steps (sign in, pick a child, play ten minutes, color a star), activity cards |
 | `/register`, `/login` | Public | Email, password, parent confirmation on register |
 | `/verify` | Public | The page the emailed link opens. A button confirms the address. Works signed in or signed out. |
+| `/recover` | Signed out | Asks for a reset link by email. |
+| `/reset-password` | Public | The page the reset link opens. A form sets a new password. Works signed in or signed out. |
 | `/contact` | Public | A message to `support@mg.pipquiz.com`, with the visitor’s address as Reply-To. Linked from the footer. |
 | `/account` | Parent | Display name, the confirm-your-email notice until the address is confirmed, children, calm mode, sound, show-family-stars, password change, delete account |
 | `/hub` | Parent session, active child | Today’s two activities, the full activity grid, stars, link to switch child |
@@ -291,10 +293,12 @@ Errors use problem details: `title`, `status`, `detail`. Validation failures are
 | GET | `/api/auth/me` | | `{ id, email, displayName, plan, emailVerified }` |
 | POST | `/api/auth/verify` | `{ token }` | 204 and the address is confirmed. No session needed, and no cookie is set. 400 if the token is unknown, used, or older than 24 hours. |
 | POST | `/api/auth/verify/resend` | | 204 and a new link is mailed. 204 and no mail if already confirmed. 429 inside 60 seconds of the last link, or with five live links. 503 if the mail could not be sent. |
+| POST | `/api/auth/recover` | `{ email }` | 204 whether or not the address has an account. A known address is mailed `{Email:PublicBaseUrl}/reset-password?token=…`, which works for 1 hour. A second request for the same address inside 60 seconds sends nothing. 429 when this caller has submitted 3 different addresses in the last minute: recovery is paused for that caller for 5 minutes. 400 for a bad address. 503 if the mail could not be sent. |
+| POST | `/api/auth/recover/reset` | `{ token, newPassword }` | 204, sets the password, signs this browser in, and confirms the email if it was not already. 400 if the token is unknown, used, or older than 1 hour, or if the new password is the wrong length. |
 | DELETE | `/api/account` | `{ password }` | 204 after delete |
 | POST | `/api/account/password` | `{ currentPassword, newPassword }` | 204. 401 if the current password is wrong. |
 | PATCH | `/api/account` | `{ showFamilyStars }` | 200 `{ showFamilyStars }` |
-| POST | `/api/contact` | `{ email, message, name? }` | 204 after one mail to `support@mg.pipquiz.com`. 400 for a bad address, an empty message, a message over 2,000 characters, or a name over 80. 503 if the mail could not be sent. Shares the auth rate limit. |
+| POST | `/api/contact` | `{ email, message, name?, copyToSelf? }` | 204 after one mail to `support@mg.pipquiz.com`. When `copyToSelf` is true, that same message is also blind-copied to `email`, unless `email` is the support address. 400 for a bad address, an empty message, a message over 2,000 characters, or a name over 80. 503 if the mail could not be sent. Shares the auth rate limit. |
 | GET | `/api/children` | | `{ children: [{ id, displayName, ageBand, calmMode, soundOn, active }] }` in creation order. `active` marks the child in a valid `pq_child`. |
 | POST | `/api/children` | `{ displayName, ageBand }` | 201 child. Max 6 children. 403 until the parent’s email is confirmed. |
 | PATCH | `/api/children/{id}` | `{ displayName?, ageBand?, calmMode?, soundOn? }` | 200 child. 400 if no field is given. 403 for another household’s child, 404 for an id that exists nowhere (the same for delete and select). |
