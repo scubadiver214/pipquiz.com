@@ -4,6 +4,12 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-06 — Reset asks the parent to type the password twice
+
+The form on `/reset-password` has a second field, “Confirm password”. Save stays on the page when the two values differ and shows “Those passwords do not match.” The API still receives `{ token, newPassword }` only. The second value never leaves the browser.
+
+Rejected: checking the match on the server. That would change the reset contract for a typo the page can already catch.
+
 ## 2026-12-06 — Password recovery pauses per caller
 
 A parent who forgot the password asks at `/recover`. If the address has an account, the API mails one link, `{Email:PublicBaseUrl}/reset-password?token=…`, good for one hour. The page that opens does nothing until the parent chooses a new password and submits, so a mail scanner cannot reset the account. The answer is 204 whether or not the address exists.

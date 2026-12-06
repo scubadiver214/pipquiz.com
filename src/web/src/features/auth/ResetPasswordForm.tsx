@@ -11,12 +11,16 @@ import AuthFormShell from "./AuthFormShell";
 import FormAlert from "./FormAlert";
 import { leaveTo } from "./leaveTo";
 
+const mismatchMessage = "Those passwords do not match.";
+
 /**
  * The form on `/reset-password`. Opening the link changes nothing. The parent chooses
- * a password and the form posts the token, so a mail scanner cannot reset the account.
+ * a password, types it again, and the form posts the token, so a mail scanner cannot
+ * reset the account. The second field is checked here; the API still takes one password.
  */
 export default function ResetPasswordForm({ token }: { token: string | null }) {
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -24,6 +28,10 @@ export default function ResetPasswordForm({ token }: { token: string | null }) {
     event.preventDefault();
     if (!token || pending) return;
     setError(null);
+    if (password !== confirmPassword) {
+      setError(mismatchMessage);
+      return;
+    }
     setPending(true);
     try {
       await resetPassword({ token, newPassword: password });
@@ -64,6 +72,20 @@ export default function ResetPasswordForm({ token }: { token: string | null }) {
           margin="normal"
           disabled={pending}
           helperText="10 to 72 characters."
+        />
+        <TextField
+          label="Confirm password"
+          name="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+          required
+          fullWidth
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          margin="normal"
+          disabled={pending}
+          error={error === mismatchMessage}
+          helperText="Type the same password again."
         />
         <FormAlert message={error} />
         <Button type="submit" variant="contained" color="primary" fullWidth disabled={pending} sx={{ mt: 3 }}>

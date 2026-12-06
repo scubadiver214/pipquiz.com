@@ -344,6 +344,13 @@ Verification, run by the lead on 2026-12-06:
 | `pnpm typecheck` and `pnpm lint` in `src/web` | Exit 0 |
 | Browser on the Aspire web origin | Log in shows “Forgot your password?”. `/recover` for a throwaway account shows “Check your email”. Mailpit held a link to `/reset-password`. Saving a new password opened `/account` as that parent, and the address was confirmed. The throwaway account was then deleted |
 
+2026-12-06: the form asks for the password twice. A mismatch shows “Those passwords do not match.” and does not post. Matching values still post `{ token, newPassword }`.
+
+| Command or check | Result |
+| --- | --- |
+| `pnpm typecheck` in `src/web` | Exit 0 |
+| Browser at `http://localhost:3000/reset-password?token=browser-check` | Two different passwords showed the mismatch message and the dev log had no POST. The same password in both fields posted `POST /api/auth/recover/reset`. That request was 503 because the API was not running for this check |
+
 On Railway, deploy `migrations` before the API. The `password_resets` table has to exist first.
 
 ## Phase 4 — Child profiles
