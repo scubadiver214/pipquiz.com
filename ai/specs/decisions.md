@@ -4,6 +4,12 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-06 — Changing a password starts with a login
+
+On `/account`, “Change your password” asks for the current password and logs in with the account email before it shows a new-password field. The login call is `POST /api/auth/login`. Only after that succeeds does the page send `POST /api/account/password` with that same password and the new one. The current password stays in memory for that second call and is cleared when the new password is saved, or when the change comes back 401. A reload starts at the login step again.
+
+Rejected: showing both fields at once, which is what the card did before. Rejected: sending the parent to `/login` and back. They stay on the account page.
+
 ## 2026-12-06 — Home and contact follow the session
 
 The marketing layout reads the session and passes `signedIn` into the shell. A parent with a session sees “Account” (`/account`) and “Go to hub” (`/hub`). With no cookie, or a cookie the API rejects, the bar says “Log in” and “Start playing”. These pages stay public. They do not redirect.

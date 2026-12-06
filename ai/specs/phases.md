@@ -362,6 +362,17 @@ The home page and `/contact` share the marketing layout. It now reads the sessio
 | `pnpm typecheck` in `src/web` | Exit 0 |
 | Browser on the Aspire web origin | Signed out, `/` showed “Log in”. After registering, `/` and `/contact` showed “Account”. Deleting that account returned to `/` and the bar said “Log in” again |
 
+## Password change asks for a login first — 2026-12-06
+
+On `/account`, the password card shows only a password field and “Log in”. A wrong password stays on that step and says “The email or password did not match.” The right password replaces that form with the new-password field. Saving it says “Password updated.” and the login step comes back.
+
+| Command or check | Result |
+| --- | --- |
+| `pnpm typecheck` and `pnpm lint` in `src/web` | Exit 0 |
+| Browser at `http://localhost:49881/account` | Registered a throwaway account. The card had no new-password field. A wrong password showed the login error. The account password revealed “Choose a new password.” Saving `new-password-10` showed “Password updated.” and the login step. Logging out, the old password was 401 and the new one opened `/account`. The throwaway account was then deleted |
+
+After the check: `aspire stop --apphost apphost.cs`.
+
 ## Phase 4 — Child profiles
 
 Slice [04](prompts/04-child-profiles.md).

@@ -13,6 +13,7 @@ import {
   changeParentPassword,
   deleteParentAccount,
   fetchMe,
+  loginParent,
   logoutParent,
   type Parent,
 } from "./api";
@@ -84,7 +85,7 @@ export default function AccountSecurity({
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
           Change your password
         </Typography>
-        <ChangePasswordSection />
+        <ChangePasswordSection email={parent.email} />
       </Paper>
 
       <Paper
@@ -145,16 +146,36 @@ function LogOutSection() {
   );
 }
 
-function ChangePasswordSection() {
-  const [currentPassword, setCurrentPassword] = useState("");
+function ChangePasswordSection({ email }: { email: string }) {
+  const [password, setPassword] = useState("");
+  // Held only in memory after a successful login on this card, so the change call can
+  // still send the current password. Cleared when the new password is saved.
+  const [confirmedPassword, setConfirmedPassword] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      await loginParent({ email, password });
+      setConfirmedPassword(password);
+      setPassword("");
+    } catch (caught) {
+      setError(caught instanceof AuthApiError ? caught.message : "Could not log in. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function handleChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || confirmedPassword === null) return;
     setError(null);
     setNotice(null);
 
@@ -166,56 +187,86 @@ function ChangePasswordSection() {
 
     setPending(true);
     try {
-      await changeParentPassword({ currentPassword, newPassword });
-      setCurrentPassword("");
+      await changeParentPassword({ currentPassword: confirmedPassword, newPassword });
+      setConfirmedPassword(null);
       setNewPassword("");
       setNotice("Password updated.");
     } catch (caught) {
-      setError(caught instanceof AuthApiError ? caught.message : "Could not change the password.");
+      const message =
+        caught instanceof AuthApiError ? caught.message : "Could not change the password.";
+      // A 401 means the password just used to log in no longer matches. Ask again.
+      if (caught instanceof AuthApiError && caught.status === 401) {
+        setConfirmedPassword(null);
+      }
+      setError(message);
     } finally {
       setPending(false);
     }
   }
 
-  return (
-    <Box component="form" method="post" onSubmit={handleSubmit} noValidate>
-      <TextField
-        label="Current password"
-        name="currentPassword"
-        type="password"
-        autoComplete="current-password"
-        required
-        fullWidth
-        value={currentPassword}
-        onChange={(event) => setCurrentPassword(event.target.value)}
-        margin="normal"
-        disabled={pending}
-      />
-      <TextField
-        label="New password"
-        name="newPassword"
-        type="password"
-        autoComplete="new-password"
-        required
-        fullWidth
-        value={newPassword}
-        onChange={(event) => setNewPassword(event.target.value)}
-        helperText="10 to 72 characters. Other browsers that are logged in will be logged out."
-        margin="normal"
-        disabled={pending}
-      />
-
-      <FormAlert message={error} />
-      {notice ? (
-        <Box role="status" aria-live="polite" sx={{ mt: 1, color: "secondary.main", fontSize: "0.9375rem" }}>
-          {notice}
+  if (confirmedPassword === null) {
+    return (
+      <>
+        <Typography sx={{ color: "text.secondary", mb: 2 }}>
+          Log in with your password before you choose a new one.
+        </Typography>
+        <Box component="form" method="post" onSubmit={handleLogin} noValidate>
+          <TextField
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            fullWidth
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            margin="normal"
+            disabled={pending}
+          />
+          <FormAlert message={error} />
+          {notice ? (
+            <Box
+              role="status"
+              aria-live="polite"
+              sx={{ mt: 1, color: "secondary.main", fontSize: "0.9375rem" }}
+            >
+              {notice}
+            </Box>
+          ) : null}
+          <Button type="submit" variant="contained" color="primary" disabled={pending} sx={{ mt: 3 }}>
+            {pending ? "Logging in…" : "Log in"}
+          </Button>
         </Box>
-      ) : null}
+      </>
+    );
+  }
 
-      <Button type="submit" variant="contained" color="primary" disabled={pending} sx={{ mt: 3 }}>
-        {pending ? "Saving…" : "Change password"}
-      </Button>
-    </Box>
+  return (
+    <>
+      <Typography sx={{ color: "text.secondary", mb: 2 }}>
+        Choose a new password. Other browsers that are logged in will be logged out.
+      </Typography>
+      <Box component="form" method="post" onSubmit={handleChange} noValidate>
+        <TextField
+          label="New password"
+          name="newPassword"
+          type="password"
+          autoComplete="new-password"
+          required
+          fullWidth
+          autoFocus
+          value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)}
+          helperText="10 to 72 characters."
+          margin="normal"
+          disabled={pending}
+        />
+        <FormAlert message={error} />
+        <Button type="submit" variant="contained" color="primary" disabled={pending} sx={{ mt: 3 }}>
+          {pending ? "Saving…" : "Change password"}
+        </Button>
+      </Box>
+    </>
   );
 }
 
