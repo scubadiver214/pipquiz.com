@@ -324,6 +324,8 @@ Copy checkbox, checked on 2026-12-06:
 
 The stack was stopped after that check.
 
+2026-12-06: the checkbox and its label share one center line, and the row lines up with the fields and the Send button. Checked in the browser at `http://localhost:3000/contact`: the box and the words both sit at the same vertical midpoint.
+
 ## Password recovery — 2026-12-06
 
 Not a numbered slice. A parent who forgot the password can ask for a link and set a new one.

@@ -109,13 +109,19 @@ export default function ContactForm() {
         />
 
         <FormControlLabel
-          sx={{ mt: 1, alignItems: "flex-start" }}
+          sx={{
+            mt: 1,
+            ml: 0,
+            alignItems: "center",
+            "& .MuiFormControlLabel-label": { lineHeight: 1 },
+          }}
           control={
             <Checkbox
               name="copyToSelf"
               checked={copyToSelf}
               onChange={(event) => setCopyToSelf(event.target.checked)}
               disabled={pending}
+              sx={{ p: "4px", mr: "4px" }}
             />
           }
           label="Send a copy of this message to me"
