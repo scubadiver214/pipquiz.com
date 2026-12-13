@@ -64,6 +64,7 @@ async function proxy(request: NextRequest, context: RouteContext) {
       headers,
       body: hasRequestBody ? await request.arrayBuffer() : undefined,
       redirect: "manual",
+      signal: request.signal,
     });
   } catch {
     return problem(502, "API unavailable", "The API did not answer.");

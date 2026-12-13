@@ -1,3 +1,6 @@
+import PipPreferencesCard from "@/features/pip/PipPreferencesCard";
+import PipHistoryCard from "@/features/pip/PipHistoryCard";
+import Scoreboard from "@/features/progress/Scoreboard";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AccountSecurity from "@/features/auth/AccountSecurity";
@@ -32,6 +35,9 @@ export default async function AccountPage() {
         initialChildren={initialChildren}
         parentEmailVerified={parent.emailVerified}
       />
+      <Scoreboard summary />
+      <PipPreferencesCard />
+      <PipHistoryCard />
     </AccountSecurity>
   );
 }

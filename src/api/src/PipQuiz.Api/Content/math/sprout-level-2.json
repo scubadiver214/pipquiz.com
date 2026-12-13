@@ -1,0 +1,89 @@
+{
+  "activityId": "math",
+  "ageBand": "sprout",
+  "level": 2,
+  "title": "Pirate Math",
+  "items": [
+    {
+      "id": "math-sprout-2-1",
+      "renderer": "choose-one",
+      "prompt": "Count the coins.",
+      "hint": "Try counting out loud, one dot at a time.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "8"
+          },
+          {
+            "id": "b",
+            "label": "7"
+          },
+          {
+            "id": "c",
+            "label": "6"
+          }
+        ],
+        "count": 7,
+        "change": 0
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "math-sprout-2-2",
+      "renderer": "choose-one",
+      "prompt": "Count the coins.",
+      "hint": "Try counting out loud, one dot at a time.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "9"
+          },
+          {
+            "id": "b",
+            "label": "8"
+          },
+          {
+            "id": "c",
+            "label": "10"
+          }
+        ],
+        "count": 9,
+        "change": 0
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "math-sprout-2-3",
+      "renderer": "choose-one",
+      "prompt": "Count the coins.",
+      "hint": "Try counting out loud, one dot at a time.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "9"
+          },
+          {
+            "id": "b",
+            "label": "8"
+          },
+          {
+            "id": "c",
+            "label": "10"
+          }
+        ],
+        "count": 10,
+        "change": 0
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    }
+  ]
+}

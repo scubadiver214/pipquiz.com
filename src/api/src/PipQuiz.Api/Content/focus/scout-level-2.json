@@ -1,0 +1,44 @@
+{
+  "activityId": "focus",
+  "ageBand": "scout",
+  "level": 2,
+  "title": "Focus Find",
+  "items": [
+    {
+      "id": "focus-scout-2-1",
+      "renderer": "grid-find",
+      "prompt": "Find the star with a filled center.",
+      "hint": "Compare the middle of each star.",
+      "config": {
+        "cells": ["star-dim", "moon", "star-dim", "moon", "star-dim", "moon", "star", "moon", "star-dim"]
+      },
+      "answer": {
+        "index": 6
+      }
+    },
+    {
+      "id": "focus-scout-2-2",
+      "renderer": "grid-find",
+      "prompt": "Find the spiral shell among the tide-pool shapes.",
+      "hint": "Follow the shell that curls inward.",
+      "config": {
+        "cells": ["coral", "fish", "coral", "fish", "spiral", "coral", "coral", "fish", "coral"]
+      },
+      "answer": {
+        "index": 4
+      }
+    },
+    {
+      "id": "focus-scout-2-3",
+      "renderer": "grid-find",
+      "prompt": "Find the seedling with two leaves.",
+      "hint": "Look for a pair of leaves on one stem.",
+      "config": {
+        "cells": ["leaf", "maple", "seedling", "maple", "leaf", "maple", "leaf", "maple", "leaf"]
+      },
+      "answer": {
+        "index": 2
+      }
+    }
+  ]
+}

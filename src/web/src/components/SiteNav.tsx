@@ -3,9 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Link from "@mui/material/Link";
+import Link, { type LinkProps } from "@mui/material/Link";
+import NextLink from "next/link";
 import Icon from "@/components/Icon";
 import PillButton from "@/components/PillButton";
+
+export function SiteLink({ href, ...props }: LinkProps & { href: string }) {
+  return <Link component={NextLink} href={href} {...props} />;
+}
 
 type NavLink = { href: string; label: string };
 
@@ -93,7 +98,7 @@ export default function SiteNav({ links, cta }: SiteNavProps) {
       >
         {links.map((link) => (
           <Box component="li" key={link.href} sx={{ width: { xs: "100%", md: "auto" } }}>
-            <Link
+            <SiteLink
               href={link.href}
               onClick={close}
               underline="none"
@@ -110,7 +115,7 @@ export default function SiteNav({ links, cta }: SiteNavProps) {
               }}
             >
               {link.label}
-            </Link>
+            </SiteLink>
           </Box>
         ))}
         <Box component="li" sx={{ width: { xs: "100%", md: "auto" }, pt: { xs: 1, md: 0 } }}>

@@ -78,7 +78,7 @@ Sprout items use one short sentence, at most 3 choices, numbers to 10, sequences
 | `/recover` | Signed out | Asks for a reset link by email. |
 | `/reset-password` | Public | The page the reset link opens. A form sets a new password. Works signed in or signed out. |
 | `/contact` | Public | A message to `support@mg.pipquiz.com`, with the visitor’s address as Reply-To. Linked from the footer. |
-| `/account` | Parent | Display name, the confirm-your-email notice until the address is confirmed, children, calm mode, sound, show-family-stars, password change, delete account |
+| `/account` | Parent | Display name, the confirm-your-email notice until the address is confirmed, children, calm mode, sound, Pip preferences, Pip transcripts, show-family-stars, password change, delete account |
 | `/hub` | Parent session, active child | Today’s two activities, the full activity grid, stars, link to switch child |
 | `/play/[skill]` | Active child | One activity, one item on screen, Break, Speak |
 | `/scoreboard` | Household | This household’s children, or only the active child when family stars are hidden. Stars and badges. |
@@ -92,7 +92,7 @@ A parent registers, adds Alex (Sprout) and Sam (Scout), selects Alex, finishes t
 
 The star on a finished level is the rule in [decisions.md](decisions.md): 3, 2, or 1 from misses and hints, best score kept. Unlocks use the sum of `best_stars`. A replay adds only the improvement.
 
-Avatar Studio is open when both are true. The constant is `Rewards:AvatarStudioStars = 24`.
+Avatar Studio opens when both requirements are met. The constant is `Rewards:AvatarStudioStars = 24`.
 
 - The sum of best stars is at least 24.
 - `math`, `memory`, and `kindness` each have one level with `best_stars` of at least 1.
@@ -147,7 +147,7 @@ AppHost resource names: `postgres`, database `pipquiz`, `migrations`, `api` on a
 
 Hosting is Railway. Do not deploy the repo root with Railpack, and do not deploy the Aspire AppHost. Production runs three Docker images (migrations, API, web) plus managed Postgres. Connection string env key remains `ConnectionStrings__pipquiz`, built in key-value form from Railway’s `PG*` variables (Npgsql rejects `DATABASE_URL`). The API’s config file is `src/api/railway.api.toml`, not `railway.toml`, because Railway loads a `railway.toml` for every service that shares the root. The API binds to `PORT` when it is set. The runbook is `deploy/railway.md`.
 
-Web scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`. `output: "standalone"`. `reactStrictMode: true`.
+Web scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`. `output: "standalone"`. `reactStrictMode: true`.
 
 ### Web folders
 
@@ -262,7 +262,7 @@ FluentMigrator classes, timestamp prefix `yyyyMMddHHmm`. Names below are the con
 `daily_plans`
 
 - `child_id`, `plan_date date` pk
-- `activity_ids text[]` length 2
+- `activity_ids text[]` holds two distinct published activities, or one when only one is available for the age band. An empty catalog yields an empty plan in the hub.
 - `completed bool`
 
 `unlocks`
@@ -273,7 +273,7 @@ FluentMigrator classes, timestamp prefix `yyyyMMddHHmm`. Names below are the con
 - `granted_at timestamptz`
 - primary key (`child_id`, `kind`, `code`)
 
-Deleting a household deletes its children and their rows. Foreign keys use `ON DELETE CASCADE`: households to email verifications and to children; children to sessions, progress, daily plans, and unlocks; sessions to attempts. Index `children.household_id` and `sessions.child_id`. The 10-day certificate is not in this schema.
+Deleting a household deletes its children and their rows. Foreign keys use `ON DELETE CASCADE`: households to email verifications and to children; children to sessions, progress, daily plans, unlocks, and the Pip tables in section 11; sessions to attempts; Pip conversations to Pip messages. Index `children.household_id` and `sessions.child_id`. The 10-day certificate is not in this schema.
 
 `daily_plans` is created by slice 06. `unlocks` is created by slice 15, empty of grants. Slice 16 is the only writer of grant rows. Slice 05 does not create either table. Until `unlocks` exists, hub reads treat badges as an empty list.
 
@@ -314,6 +314,8 @@ Errors use problem details: `title`, `status`, `detail`. Validation failures are
 | GET | `/api/avatar` | | `{ studioUnlocked, stars, tracks, badges, cosmetics, partsCatalog, current }` |
 | PUT | `/api/avatar` | `{ face, hat, color, cape, sticker, glasses, template }` | 200, or 403 when a part is not earned or is studio-only and the studio is closed |
 
+Pip routes are in section 11. They are parent-session routes, scoped to a child in the household.
+
 Rate limits: auth routes 10/minute/IP, play writes 60/minute/IP, using ASP.NET Core `AddRateLimiter`. The auth limit is one bucket shared by register, login, password change, and account delete. Logout is not limited. The Next proxy forwards the caller IP. The API trusts that forwarded IP only from loopback, and takes the rightmost `X-Forwarded-For` entry. A public site needs a proxy in front of the Next server that appends the real address. Until then the header can be invented, which is the open row in [bugs.md](bugs.md).
 
 Email verification: register mails one link, `{Email:PublicBaseUrl}/verify?token=…`. The base URL is configuration and never comes from the request. The token is 32 random bytes, works once, and lasts 24 hours. The link opens a page, and a button on that page posts the token, so a mail scanner that follows the link confirms nothing. Mail goes out over Mailgun’s HTTP API when `Email:Mailgun:ApiKey` is set, because Railway blocks outbound SMTP on its cheaper plans, and over SMTP from `Email:Smtp` otherwise. Locally, under Aspire, that is Mailpit. Outside Development the API does not start without a way to send, `Email:From`, and `Email:PublicBaseUrl`.
@@ -324,7 +326,7 @@ Password: 10–72 characters. Email: trimmed, lowercased, must contain `@` and a
 
 The checkpoint is `item_index` and `node_id` on the unfinished session. `POST /api/play/sessions` resumes it. The last correct attempt of a level, in that same transaction, sets the session completed, writes `progress.best_stars` to the max of the old and new score, and then calls every `IRewardGranter`. `POST .../complete` does not award stars by itself.
 
-A hint uses the same `client_seq` space as attempts. The same seq and the same hint returns the stored hint. The same seq with a different body is 409. A hint increments `sessions.hints` once for that seq.
+A session start or resume returns the next available sequence number in the `X-Play-Next-Seq` response header. A hint uses the same `client_seq` space as attempts. The same seq and the same hint returns the stored hint. The same seq with a different body is 409. A hint increments `sessions.hints` once for that seq.
 
 The session service takes a `TimeProvider`. `item_shown_at` is set from that clock when an item is issued. Later slices must not replace it with `DateTime.UtcNow`.
 
@@ -451,8 +453,9 @@ Only the slice named here writes these paths. Shared files listed under slice 05
 | 17 Mascot | `web/src/components/Mascot.tsx` and `mascot/*.tsx` |
 | 18 A11y | CSS and labels on existing screens. No new product behavior. |
 | 19 Gate | tests and `web/e2e/**` only, plus fixes for failures those tests find |
+| 20–26 Pip companion | [prompts/20-pip-companion.md](prompts/20-pip-companion.md). `api/**/Pip/**`, the Pip migration, `web/src/features/pip/**`, `web/public/brand/pip-mascot.svg`, one `PipHost` in `(app)/layout.tsx`, the two account cards in `account/page.tsx`, and one `MapPipEndpoints()` line. The favicon file stays `pipquiz-pq.png`. |
 
-`Program.cs` endpoint list is edited by slices 01, 03, 04, 05, 06, and 16, and only to add that slice’s `Map*()` line. Slice 03 is the one exception: it also added `AddPipQuizAuth()` and `UsePipQuizAuth()`, which set up the session cookie, the forwarded header, and the rate limiter for every later slice. A route that needs a signed-in parent calls `RequireAuthorization()` and reads the household with `HttpContext.HouseholdId()`. The contact form added `MapContactEndpoints()`, and the Railway work added the `PORT` binding at the top. Slice 06 adds `MapProgressEndpoints()`. Slice 15 adds methods to that class and does not add a second line. Activity slices do not touch it.
+`Program.cs` endpoint list is edited by slices 01, 03, 04, 05, 06, 16, and 23, and only to add that slice’s `Map*()` line. Slice 03 is the one exception: it also added `AddPipQuizAuth()` and `UsePipQuizAuth()`, which set up the session cookie, the forwarded header, and the rate limiter for every later slice. Slice 05 also calls `builder.AddPlay()` before building the host to register the content catalog, scorers, reward hooks, and play write rate limit. A route that needs a signed-in parent calls `RequireAuthorization()` and reads the household with `HttpContext.HouseholdId()`. The contact form added `MapContactEndpoints()`, and the Railway work added the `PORT` binding at the top. Slice 06 adds `MapProgressEndpoints()`. Slice 15 adds methods to that class and does not add a second line. Activity slices do not touch it.
 
 ## 8. Tests
 
@@ -475,7 +478,7 @@ Record the command and the result in the slice’s phase notes. Do not claim a p
 | --- | --- |
 | Shipping the Kidza name or Nimora assets | The site logo is `assets/pipquiz-main.png`. Layout, type, icons, motion, and ornaments come from `assets/kidza`. Public pages do not say Kidza or Case-Themes. Demo photographs of people stay in the theme folder. |
 | Calling the site therapy | Footer and home copy say practice. No diagnosis field. No before/after medical claims. |
-| Public child data | No public board, no shareable child URL, no chat, no ads. |
+| Public child data | No public board, no shareable child URL, no chat between children, no ads. The Pip companion in section 11 is a scripted household-only character. |
 | Cookie proxy bug | Slice 03 tests login in the browser through the Next origin and checks that `/api/auth/me` stays 200 after refresh. |
 | Two agents, one file | Ownership table in section 7. Orchestrator rejects a diff outside the slice paths. |
 | Client-trusted scores | Attempts carry a response payload. Stars are computed in `Play/Scoring.cs`. |
@@ -486,3 +489,53 @@ Record the command and the result in the slice’s phase notes. Do not claim a p
 The person running the slice reads [prompts/00-orchestrator.md](prompts/00-orchestrator.md), then only the numbered prompt for that slice, plus this file and the newest entry in [decisions.md](decisions.md). They state the file list, then edit. They update [phases.md](phases.md) and [todos.md](todos.md) in the same session.
 
 The first run stops after slice 05 for review. Docker has to be running before slice 01, because Aspire and the database tests use it.
+
+## 11. Pip companion
+
+Specified on 2026-12-06. Slices 20–26 were completed locally on 2026-12-12. The slice prompt is [prompts/20-pip-companion.md](prompts/20-pip-companion.md).
+
+Pip is the pencil face in `assets/pip-mascot.svg` (viewBox 512×512), copied to `web/public/brand/pip-mascot.svg`. The favicon stays `pipquiz-pq.png`. The header logo stays `pipquiz-main.png`. Slice 17’s SVG face stays the small mood face beside a play card. `/play/**` does not mount Pip.
+
+Poses are CSS transforms of the whole SVG. Display size is 120px below 600px and 156px from 600px up.
+
+Speech is a bubble with a typewriter. The child answers with up to three quick replies or a text field of at most 280 characters. Pip’s sentences are catalog ids chosen on the server by `IPipReplySource`. The only implementation is `ScriptedPipReplySource`. The client never submits Pip’s text. A later model, if one is asked for, replaces that implementation on the server and does not add a browser key.
+
+`IPipEventSink` is the only writer of celebration events. The play transaction records one event per clear. The browser cannot create those rows.
+
+Preferences live on the child: enabled, random appearances, game recommendations, achievement celebrations, conversation history, animations (`full` or `reduced`), and frequency (`low`, `normal`, `high`). Defaults are on, `full`, and `normal`. History off stops new writes and leaves old rows. Enabled off removes the character and blocks new turns. The parent deletes rows from `/account`.
+
+Calm mode, reduced motion, and animations `reduced` use a still sticker. Calm mode also blocks unsolicited appearances. The launcher still opens Pip.
+
+Unsolicited gaps and dismiss holds are in the slice prompt. They live in `web/src/features/pip/pipConfig.ts` and `Pip/PipLimits.cs`. The server clock wins for `dismissed_until`.
+
+### Tables
+
+`pip_preferences` (one row per child), `pip_conversations`, `pip_messages`, `pip_events`. Child deletes cascade. Column lists, checks, and caps are in the slice prompt. Migration `202612061800_Pip`.
+
+### HTTP
+
+Parent session required. Child id in the path. Another household’s child is 403. An unknown child id is 404. A conversation or event that is not that child’s is 404.
+
+Live writes and event reads require the active child (`pq_child`). Preference reads and writes, transcript reads, and deletes are allowed for any child in the household.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/pip/children/{id}/preferences` | The row, creating defaults if needed |
+| PUT | `/api/pip/children/{id}/preferences` | The stored row |
+| POST | `/api/pip/children/{id}/dismiss` | 204, sets `dismissed_until` |
+| GET | `/api/pip/children/{id}/conversations?from&to` | Newest first |
+| GET | `/api/pip/children/{id}/conversations/{conversationId}` | One transcript |
+| DELETE | `/api/pip/children/{id}/conversations/{conversationId}` | 204 |
+| DELETE | `/api/pip/children/{id}/conversations` | 204, that child’s rows |
+| POST | `/api/pip/children/{id}/conversations` | `{ trigger }` then the first catalog line |
+| POST | `/api/pip/children/{id}/conversations/{conversationId}/messages` | `{ quickReplyId }` or `{ text }`, then Pip’s next line |
+| GET | `/api/pip/children/{id}/events` | Unconsumed events for the active child |
+| POST | `/api/pip/children/{id}/events/{eventId}/consume` | 204 |
+
+Conversation starts and message posts share a named `pip` rate limit of 30 a minute per caller IP. The policy is added without replacing the auth rejection handler. On Railway, until the shared-bucket defect in [bugs.md](bugs.md) is fixed, that limit is site-wide.
+
+Logs omit message text and child display names. An email or a phone-like number in typed text is stored as `[not kept]`.
+
+### Account
+
+`/account` gains two cards after the children card: Pip preferences, and My conversations with Pip. They are passed through the existing `AccountSecurity` children slot. `AccountSecurity.tsx` stays as it is. The transcript labels come from the trigger and the browser’s local time, not from a title column.

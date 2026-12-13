@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">PipQuiz mascot Pip</title><desc id="desc">A smiling purple pq pencil character with pink eraser and expressive eyes.</desc>
+<defs>
+ <linearGradient id="purple" x2=".25" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e85aff"/><stop offset=".48" stop-color="#b92cf4"/><stop offset="1" stop-color="#8b12d1"/></linearGradient>
+ <linearGradient id="eraserGradient" x2=".2" y2="1"><stop stop-color="#ff92c7"/><stop offset=".45" stop-color="#ff4c9d"/><stop offset="1" stop-color="#e91d72"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9ffff"/><stop offset=".28" stop-color="#a3a8b5"/><stop offset=".48" stop-color="#f2f6f9"/><stop offset=".67" stop-color="#9298a5"/><stop offset="1" stop-color="#dce3e9"/></linearGradient>
+ <linearGradient id="wood" x2=".8" y2="1"><stop stop-color="#fff2b5"/><stop offset="1" stop-color="#ffad35"/></linearGradient>
+ <linearGradient id="bodyGradient" x2="1" y2=".4"><stop stop-color="#e62da1"/><stop offset=".48" stop-color="#ff6b74"/><stop offset="1" stop-color="#e74732"/></linearGradient>
+ <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#1b062e"/><stop offset=".65" stop-color="#310c54"/><stop offset="1" stop-color="#a54be9"/></linearGradient>
+ <linearGradient id="lead" x2=".8" y2="1"><stop stop-color="#67259a"/><stop offset=".55" stop-color="#300a48"/><stop offset="1" stop-color="#200729"/></linearGradient>
+ <clipPath id="eyeLeftClip"><ellipse cx="183" cy="245" rx="43" ry="47"/></clipPath><clipPath id="eyeRightClip"><ellipse cx="329" cy="245" rx="43" ry="47"/></clipPath>
+</defs>
+<g id="pip" stroke-linejoin="round" stroke-linecap="round">
+ <g id="pencil-body" stroke="#28082f" stroke-width="10">
+  <path d="M126 144 Q256 112 386 144 L365 369 Q360 388 342 407 L259 485 Q256 488 253 485 L170 407 Q152 388 147 369Z" fill="url(#bodyGradient)"/>
+  <path d="M153 158 L185 150 L202 368 L173 386 L156 363Z" fill="#ff84bc" stroke="none" opacity=".62"/>
+  <path d="M335 150 L375 151 L352 370 L328 389 L314 363Z" fill="#bc203e" stroke="none" opacity=".55"/>
+  <g id="pencil-tip"><path d="M151 367 L180 378 L207 360 L244 379 L279 361 L312 380 L359 367 Q355 388 340 406 L256 485 L172 406 Q157 388 151 367Z" fill="url(#wood)" stroke="none"/>
+   <path d="M207 360 L244 379 L256 485 L192 410 L180 378Z" fill="#fff0b4" stroke="none"/><path d="M279 361 L312 380 L359 367 L340 406 L256 485Z" fill="#f49b28" stroke="none"/><path d="M174 386 L218 445" stroke="#fff8da" stroke-width="7" opacity=".9"/>
+   <path d="M216 448 Q256 416 296 448 L259 485 Q256 488 253 485Z" fill="url(#lead)" stroke-width="7"/><path d="M229 447 L247 472" stroke="#c078f5" stroke-width="6" opacity=".65"/>
+  </g>
+  <path d="M147 369 Q152 388 170 407 L253 485 Q256 488 259 485 L342 407 Q360 388 365 369" fill="none"/>
+ </g>
+ <g id="eraser"><path d="M113 130 L116 103 C121 51 170 27 250 27 C333 27 392 53 397 104 L399 131Z" fill="url(#eraserGradient)" stroke="#28082f" stroke-width="11"/><path d="M129 108 C137 57 190 42 253 42 C321 42 367 58 379 91" fill="none" stroke="#ffb1d5" stroke-width="7" opacity=".75"/><ellipse cx="174" cy="65" rx="29" ry="10" fill="#fff" transform="rotate(-23 174 65)"/><circle cx="143" cy="85" r="7" fill="#fff"/><circle cx="211" cy="48" r="4" fill="#fff"/></g>
+ <g id="ferrule"><path d="M106 132 Q256 75 406 132 L406 174 Q256 126 106 174Z" fill="url(#metal)" stroke="#28082f" stroke-width="10"/><path d="M119 139 Q256 90 393 139 M119 161 Q256 115 393 161" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/><path d="M148 126 L148 156 M184 115 L184 146" stroke="#fff" stroke-width="10" opacity=".48"/></g>
+ <g id="eyebrow-left"><path d="M140 155 Q165 126 195 145" fill="none" stroke="#300a42" stroke-width="12"/></g><g id="eyebrow-right"><path d="M317 145 Q347 126 372 155" fill="none" stroke="#300a42" stroke-width="12"/></g>
+ <g id="letter-p"><path d="M106 206 C106 177 126 168 144 186 C173 151 215 160 240 191 C263 219 268 261 249 295 C229 331 180 342 151 315 L151 368 C151 391 104 397 101 371Z" fill="url(#purple)" stroke="#28082f" stroke-width="11"/><path d="M110 346 L110 366 Q114 383 136 369 M153 302 Q199 334 235 291" fill="none" stroke="#800fb9" stroke-width="12" opacity=".55"/><path d="M119 205 Q125 191 136 190 M158 184 Q181 170 203 180" fill="none" stroke="#ffa6ff" stroke-width="7"/><circle cx="114" cy="220" r="4" fill="#ffbaff"/></g>
+ <g id="letter-q"><path d="M406 206 C406 177 386 168 368 186 C339 151 297 160 272 191 C249 219 244 261 263 295 C283 331 332 342 361 315 L361 368 C361 391 408 397 411 371Z" fill="url(#purple)" stroke="#28082f" stroke-width="11"/><path d="M402 346 L402 366 Q398 383 376 369 M359 302 Q313 334 277 291" fill="none" stroke="#800fb9" stroke-width="12" opacity=".55"/><path d="M276 207 Q291 181 319 178" fill="none" stroke="#ffa6ff" stroke-width="7"/><circle cx="270" cy="224" r="4" fill="#ffbaff"/></g>
+ <g id="eye-left"><ellipse cx="183" cy="245" rx="43" ry="47" fill="#fff" stroke="#28082f" stroke-width="5"/><g id="pupil-left" clip-path="url(#eyeLeftClip)"><ellipse cx="197" cy="254" rx="26" ry="32" fill="url(#iris)"/><ellipse cx="204" cy="240" rx="9" ry="10" fill="#fff"/><circle cx="185" cy="272" r="4.5" fill="#fff"/></g></g>
+ <g id="eye-right"><ellipse cx="329" cy="245" rx="43" ry="47" fill="#fff" stroke="#28082f" stroke-width="5"/><g id="pupil-right" clip-path="url(#eyeRightClip)"><ellipse cx="315" cy="254" rx="26" ry="32" fill="url(#iris)"/><ellipse cx="309" cy="240" rx="9" ry="10" fill="#fff"/><circle cx="325" cy="272" r="4.5" fill="#fff"/></g></g>
+ <g id="mouth"><path id="mouth-shape" d="M207 333 Q256 359 305 333 Q293 380 256 383 Q219 380 207 333Z" fill="#300827" stroke="#28082f" stroke-width="4"/><path id="tongue" d="M232 373 Q256 348 280 373 Q256 391 232 373Z" fill="#ff6e9a"/><path d="M200 338 Q204 330 214 330 M298 330 Q308 330 312 338" fill="none" stroke="#28082f" stroke-width="4"/></g>
+</g></svg>

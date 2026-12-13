@@ -1,5 +1,7 @@
 # PipQuiz source
 
+**Before upgrading an existing database**, review [Pip history retention](../ai/specs/pip-intelligent-animation/LEARNING.md). Once migration `202612130100` is applied, the updated API permanently removes expired chats and saved help at startup and hourly. The default is 30 days, including existing conversations.
+
 Run the complete local application from this directory:
 
 ```sh
@@ -28,6 +30,18 @@ pnpm lint
 pnpm test
 pnpm build
 ```
+
+## Local family demo
+
+Run `pnpm test:e2e` in `src/web` with Aspire running. Use the web and Mailpit HTTP addresses from `aspire describe` if the ports differ from the local defaults.
+
+```sh
+PIPQUIZ_WEB_URL=http://localhost:65117 PIPQUIZ_MAIL_URL=http://localhost:65118 pnpm test:e2e
+```
+
+The suite uses installed Chrome on macOS or a Playwright Chromium installation (`pnpm exec playwright install chromium`). It creates disposable households and uses local Mailpit links. Run it against a local development stack with a fresh minute of the shared auth and play limits. Five households use fifteen successful auth writes. Allow an extra minute for the fixture to retry after the shared rate limit.
+
+See [release checks](RELEASE.md) for the review path and outstanding launch work. The [Pip guide](../ai/specs/pip-intelligent-animation/IMPLEMENTATION.md) covers coaching, animations, optional model configuration and local verification.
 
 ## Production images (Railway)
 

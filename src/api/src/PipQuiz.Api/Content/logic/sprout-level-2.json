@@ -1,0 +1,83 @@
+{
+  "activityId": "logic",
+  "ageBand": "sprout",
+  "level": 2,
+  "title": "Logic Lagoon",
+  "items": [
+    {
+      "id": "logic-sprout-2-1",
+      "renderer": "choose-one",
+      "prompt": "sun, moon, sun, moon, sun, ?",
+      "hint": "Say the first two words again.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "sun"
+          },
+          {
+            "id": "b",
+            "label": "moon"
+          },
+          {
+            "id": "c",
+            "label": "rain"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "logic-sprout-2-2",
+      "renderer": "choose-one",
+      "prompt": "clap, tap, clap, tap, clap, ?",
+      "hint": "Say the first two words again.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "tap"
+          },
+          {
+            "id": "b",
+            "label": "hop"
+          },
+          {
+            "id": "c",
+            "label": "clap"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "logic-sprout-2-3",
+      "renderer": "choose-one",
+      "prompt": "fish, shell, fish, shell, fish, ?",
+      "hint": "Say the first two words again.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "crab"
+          },
+          {
+            "id": "b",
+            "label": "fish"
+          },
+          {
+            "id": "c",
+            "label": "shell"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    }
+  ]
+}

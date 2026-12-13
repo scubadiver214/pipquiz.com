@@ -1,0 +1,95 @@
+{
+  "activityId": "shapes",
+  "ageBand": "scout",
+  "level": 2,
+  "title": "Shape Shop",
+  "items": [
+    {
+      "id": "shapes-scout-2-1",
+      "renderer": "choose-one",
+      "prompt": "Pick the group with 3 shapes.",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle",
+            "count": 2
+          },
+          {
+            "id": "b",
+            "label": "triangle",
+            "count": 4
+          },
+          {
+            "id": "c",
+            "label": "square",
+            "count": 3
+          }
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    },
+    {
+      "id": "shapes-scout-2-2",
+      "renderer": "choose-one",
+      "prompt": "Pick the group with 4 shapes.",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle",
+            "count": 4
+          },
+          {
+            "id": "b",
+            "label": "triangle",
+            "count": 3
+          },
+          {
+            "id": "c",
+            "label": "square",
+            "count": 5
+          }
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "shapes-scout-2-3",
+      "renderer": "choose-one",
+      "prompt": "Pick the group with 5 shapes.",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle",
+            "count": 4
+          },
+          {
+            "id": "b",
+            "label": "triangle",
+            "count": 5
+          },
+          {
+            "id": "c",
+            "label": "square",
+            "count": 6
+          }
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    }
+  ]
+}

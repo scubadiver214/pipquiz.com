@@ -1,0 +1,95 @@
+{
+  "activityId": "kindness",
+  "ageBand": "sprout",
+  "level": 1,
+  "title": "Kindness Table",
+  "items": [
+    {
+      "id": "kindness-sprout-1-1",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "A friend offers you a roll.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Yes, thank you"
+          },
+          {
+            "id": "b",
+            "label": "Yes please"
+          },
+          {
+            "id": "c",
+            "label": "Give me that"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "kindness-sprout-1-2",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Grandma offers you soup.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Hurry up!"
+          },
+          {
+            "id": "b",
+            "label": "Yes ma’am"
+          },
+          {
+            "id": "c",
+            "label": "Yes, please"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "kindness-sprout-1-3",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Someone fills your cup.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Thanks!"
+          },
+          {
+            "id": "b",
+            "label": "More, now!"
+          },
+          {
+            "id": "c",
+            "label": "Thank you"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "c"
+        ]
+      }
+    }
+  ]
+}

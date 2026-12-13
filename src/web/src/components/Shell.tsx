@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import Link from "@mui/material/Link";
+import { SiteLink as Link } from "@/components/SiteNav";
 import Typography from "@mui/material/Typography";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
@@ -192,7 +192,7 @@ export default function Shell({ children, signedIn = false, headerSlot }: ShellP
               </span>
             </Typography>
             <Typography variant="body2" sx={{ color: "inherit", mt: 1 }}>
-              © 2026 PipQuiz. Parent accounts only. No ads, no chat, no public profiles.
+              © 2026 PipQuiz. Parent accounts only. No ads, no player-to-player chat, no public profiles.
             </Typography>
           </Box>
           <Box

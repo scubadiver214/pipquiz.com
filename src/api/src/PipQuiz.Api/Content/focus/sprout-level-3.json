@@ -1,0 +1,47 @@
+{
+  "activityId": "focus",
+  "ageBand": "sprout",
+  "level": 3,
+  "title": "Focus Find",
+  "items": [
+    {
+      "id": "focus-sprout-3-1",
+      "renderer": "grid-find",
+      "prompt": "Which sky picture changed?",
+      "hint": "Look across the rows, one at a time.",
+      "config": {
+        "before": ["star", "moon", "cloud", "moon", "cloud", "star", "star", "moon", "cloud"],
+        "cells": ["star", "moon", "cloud", "moon", "sun", "star", "star", "moon", "cloud"]
+      },
+      "answer": {
+        "index": 4
+      }
+    },
+    {
+      "id": "focus-sprout-3-2",
+      "renderer": "grid-find",
+      "prompt": "Which garden picture changed?",
+      "hint": "Remember the shapes you saw in the garden.",
+      "config": {
+        "before": ["leaf", "flower", "leaf", "flower", "leaf", "flower", "leaf", "flower", "leaf"],
+        "cells": ["leaf", "flower", "leaf", "flower", "leaf", "flower", "butterfly", "flower", "leaf"]
+      },
+      "answer": {
+        "index": 6
+      }
+    },
+    {
+      "id": "focus-sprout-3-3",
+      "renderer": "grid-find",
+      "prompt": "Which sea picture changed?",
+      "hint": "Picture each row as you first saw it.",
+      "config": {
+        "before": ["fish", "coral", "crab", "coral", "fish", "coral", "crab", "coral", "fish"],
+        "cells": ["fish", "coral", "fish", "coral", "fish", "coral", "crab", "coral", "fish"]
+      },
+      "answer": {
+        "index": 2
+      }
+    }
+  ]
+}

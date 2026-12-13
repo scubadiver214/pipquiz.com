@@ -1,0 +1,134 @@
+{
+  "activityId": "pencil",
+  "ageBand": "sprout",
+  "level": 3,
+  "title": "Pencil Path",
+  "items": [
+    {
+      "id": "pencil-sprout-3-1",
+      "renderer": "path-trace",
+      "prompt": "Follow the path.",
+      "hint": "Start at the dot and follow the line.",
+      "config": {
+        "points": [
+          [
+            18,
+            78
+          ],
+          [
+            50,
+            16
+          ],
+          [
+            82,
+            78
+          ]
+        ],
+        "closed": true
+      },
+      "answer": {
+        "points": [
+          [
+            18,
+            78
+          ],
+          [
+            50,
+            16
+          ],
+          [
+            82,
+            78
+          ]
+        ],
+        "closed": true,
+        "tolerance": 24,
+        "coverage": 0.7
+      }
+    },
+    {
+      "id": "pencil-sprout-3-2",
+      "renderer": "path-trace",
+      "prompt": "Follow the path.",
+      "hint": "Start at the dot and follow the line.",
+      "config": {
+        "points": [
+          [
+            82,
+            78
+          ],
+          [
+            50,
+            16
+          ],
+          [
+            18,
+            78
+          ]
+        ],
+        "closed": true
+      },
+      "answer": {
+        "points": [
+          [
+            82,
+            78
+          ],
+          [
+            50,
+            16
+          ],
+          [
+            18,
+            78
+          ]
+        ],
+        "closed": true,
+        "tolerance": 24,
+        "coverage": 0.7
+      }
+    },
+    {
+      "id": "pencil-sprout-3-3",
+      "renderer": "path-trace",
+      "prompt": "Follow the path.",
+      "hint": "Start at the dot and follow the line.",
+      "config": {
+        "points": [
+          [
+            18,
+            22
+          ],
+          [
+            50,
+            84
+          ],
+          [
+            82,
+            22
+          ]
+        ],
+        "closed": true
+      },
+      "answer": {
+        "points": [
+          [
+            18,
+            22
+          ],
+          [
+            50,
+            84
+          ],
+          [
+            82,
+            22
+          ]
+        ],
+        "closed": true,
+        "tolerance": 24,
+        "coverage": 0.7
+      }
+    }
+  ]
+}

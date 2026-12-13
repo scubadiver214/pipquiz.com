@@ -1,0 +1,68 @@
+{
+  "activityId": "memory",
+  "ageBand": "sprout",
+  "level": 2,
+  "title": "Memory Garden",
+  "items": [
+    {
+      "id": "memory-sprout-2-1",
+      "renderer": "sequence",
+      "prompt": "Watch the flowers. Tap them in order.",
+      "hint": "Watch again",
+      "config": {
+        "sequence": [
+          "green",
+          "red",
+          "yellow"
+        ]
+      },
+      "answer": {
+        "sequence": [
+          "green",
+          "red",
+          "yellow"
+        ]
+      }
+    },
+    {
+      "id": "memory-sprout-2-2",
+      "renderer": "sequence",
+      "prompt": "Watch the flowers. Tap them in order.",
+      "hint": "Watch again",
+      "config": {
+        "sequence": [
+          "yellow",
+          "blue",
+          "yellow"
+        ]
+      },
+      "answer": {
+        "sequence": [
+          "yellow",
+          "blue",
+          "yellow"
+        ]
+      }
+    },
+    {
+      "id": "memory-sprout-2-3",
+      "renderer": "sequence",
+      "prompt": "Watch the flowers. Tap them in order.",
+      "hint": "Watch again",
+      "config": {
+        "sequence": [
+          "yellow",
+          "red",
+          "blue"
+        ]
+      },
+      "answer": {
+        "sequence": [
+          "yellow",
+          "red",
+          "blue"
+        ]
+      }
+    }
+  ]
+}

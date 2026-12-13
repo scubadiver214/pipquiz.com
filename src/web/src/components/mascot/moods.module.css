@@ -1,0 +1,47 @@
+.idle {
+  animation: float 2.4s ease-in-out infinite;
+}
+.cheer {
+  animation:
+    hop 0.3s ease-out,
+    float 2.4s ease-in-out 0.3s infinite;
+}
+.think {
+  animation: tilt 0.25s ease-out forwards;
+}
+.oops {
+  animation:
+    shake 0.32s,
+    float 2.4s ease-in-out 0.32s infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes tilt {
+  to {
+    transform: rotate(8deg);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .idle,
+  .cheer,
+  .think,
+  .oops {
+    animation: none;
+  }
+}

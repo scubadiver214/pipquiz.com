@@ -34,7 +34,9 @@ Each activity is original, short, and one skill at a time.
 - **Courtesy.** Choose a respectful response at a shared table. Please, thank you, waiting, and listening. More than one polite answer can be right. The activities do not teach that one region's manners are required of every family.
 - **A story.** One short branching tale in which a choice and a counting question sit inside the same scene.
 
-A child who stays with it unlocks a simple studio for building an avatar from preset parts. That is a prize for persistence. There is no public ranking, no chat, and no purchase inside the child's screens.
+A child who stays with it unlocks a simple studio for building an avatar from preset parts. That is a prize for persistence. There is no public ranking or purchase inside the child’s screens.
+
+Pip is an optional scripted companion for each household. Children can choose a reply or type a short message. Pip responds with a line from a fixed collection. Children cannot chat with other players, and Pip uses no open model. A parent can disable Pip, turn off saving, or review and delete saved conversations.
 
 ## What the adult sees
 

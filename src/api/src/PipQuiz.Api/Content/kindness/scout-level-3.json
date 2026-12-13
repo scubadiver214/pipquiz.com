@@ -1,0 +1,110 @@
+{
+  "activityId": "kindness",
+  "ageBand": "scout",
+  "level": 3,
+  "title": "Kindness Table",
+  "items": [
+    {
+      "id": "kindness-scout-3-1",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Someone is telling a story.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Stop talking!"
+          },
+          {
+            "id": "b",
+            "label": "I’ll listen"
+          },
+          {
+            "id": "c",
+            "label": "What happened next?"
+          },
+          {
+            "id": "d",
+            "label": "I’d like to hear more"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "b",
+          "c",
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "kindness-scout-3-2",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "You need a break from the table.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "May I go?"
+          },
+          {
+            "id": "b",
+            "label": "Get out of my way!"
+          },
+          {
+            "id": "c",
+            "label": "Excuse me"
+          },
+          {
+            "id": "d",
+            "label": "Can I take a short break?"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "c",
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "kindness-scout-3-3",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "A friend asks how your day went.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Good, and yours?"
+          },
+          {
+            "id": "b",
+            "label": "Thanks for asking"
+          },
+          {
+            "id": "c",
+            "label": "Go away!"
+          },
+          {
+            "id": "d",
+            "label": "May I tell you later?"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b",
+          "d"
+        ]
+      }
+    }
+  ]
+}

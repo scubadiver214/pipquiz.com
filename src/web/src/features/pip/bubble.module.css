@@ -1,0 +1,184 @@
+.bubble {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--pq-paper, #fff);
+  color: var(--pq-ink, #211e30);
+  border: 2px solid #ded6f6;
+  box-shadow: 0 9px 26px #3924751c;
+  border-radius: 1.6rem 1.6rem 0.9rem 1.6rem;
+  transform-origin: 87% bottom;
+}
+.bubble:after {
+  content: "";
+  position: absolute;
+  right: calc(var(--size) / 2 - 9px);
+  bottom: -10px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border: solid #ded6f6;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+[data-side="left"] .bubble {
+  transform-origin: 13% bottom;
+  border-radius: 1.6rem 1.6rem 1.6rem 0.9rem;
+}
+[data-side="left"] .bubble:after {
+  left: calc(var(--size) / 2 - 9px);
+  right: auto;
+}
+.scroll {
+  max-height: min(64dvh, 38rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  scroll-padding-block: 5rem 1rem;
+}
+.content {
+  padding: 1rem;
+}
+.header,
+.bubble form {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 1.15rem;
+}
+.bubble button,
+.bubble a,
+.bubble input {
+  border-radius: 1rem;
+  font: inherit;
+  font-weight: 700;
+  border: 1px solid #cfc6e8;
+  padding: 0.45rem 0.65rem;
+  color: var(--pq-navy);
+  min-height: 44px;
+  background: white;
+  cursor: pointer;
+}
+.bubble a {
+  display: block;
+  margin-block: 0.5rem;
+}
+.header {
+  position: sticky;
+  z-index: 1;
+  top: -1rem;
+  margin: -1rem -1rem 0.5rem;
+  padding: 0.7rem 1rem;
+  background: #f5f2ff;
+  border-bottom: 1px solid #e6dff9;
+}
+.header button {
+  min-width: 44px;
+}
+.bubble input {
+  min-width: 0;
+  flex: 1;
+  font-weight: 400;
+  cursor: text;
+}
+.replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.65rem;
+}
+.replies button {
+  min-height: 64px;
+  background: #5942ce;
+  color: white;
+  flex: 1 1 auto;
+}
+.bubble button.hide {
+  width: 100%;
+  border: none;
+  margin-top: 0.6rem;
+  background: #fff4d6;
+  font-size: 0.95rem;
+}
+.line {
+  min-height: 2.8rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+  margin-block: 0.5rem;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.bubble small {
+  display: block;
+  font-size: 0.86rem;
+  color: #504576;
+}
+.bubble details {
+  margin-block: 0.5rem;
+}
+.bubble summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.7rem 0;
+}
+.bubble ol {
+  padding-inline-start: 1.25rem;
+}
+.bubble li {
+  margin-bottom: 0.5rem;
+}
+.content > button,
+.bubble form {
+  margin-top: 0.4rem;
+}
+.bubble .instant {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+.bubble .instant input {
+  flex: none;
+  width: 1.3rem;
+}
+.bubble button:focus-visible {
+  outline: 3px solid #5140ad;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-state="opening"] .bubble[data-still="false"] {
+    animation: expand var(--open) var(--spring) both;
+  }
+  [data-state="dismissing"] .bubble[data-still="false"] {
+    animation: shrink var(--close) ease-in both;
+    pointer-events: none;
+  }
+  .bubble[data-still="false"] .responses {
+    animation: appear var(--open) ease-out both;
+  }
+}
+@keyframes expand {
+  from {
+    transform: scale(0.72, 0.51);
+    opacity: 0;
+  }
+}
+@keyframes shrink {
+  to {
+    transform: scale(0.85, 0.6);
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}

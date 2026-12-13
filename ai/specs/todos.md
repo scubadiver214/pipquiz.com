@@ -1,20 +1,33 @@
 # PipQuiz — todos
 
-Open work. Finished planning is phase 0 in [phases.md](phases.md). Do not start a slice until the user asks to build.
+The numbered roadmap is ready for local review. See [phase checks](phases.md) and [release notes](../../src/RELEASE.md) for the remaining launch work.
+
+## Pip companion — completed 2026-12-12
+
+[Prompt 20](prompts/20-pip-companion.md) covers the character, server catalog, interactions, preferences, transcripts and checks.
+
+- [x] Slice 20 character foundation
+- [x] Slice 21 speech bubble
+- [x] Slice 22 engagement engine
+- [x] Slice 23 backend and persistence
+- [x] Slice 24 account preferences and transcripts
+- [x] Slice 25 contextual lines
+- [x] Slice 26 hardening, including the principal-brief sentence
+- [x] Load real stars and badges in `PipProgressSnapshot` and call `IPipEventSink` inside the level-clear transaction.
 
 The headings below are groups of slices. The phase numbers in [phases.md](phases.md) are the slice numbers.
 
 ## First run — platform, then review
 
-Sequential, this working tree. Stop after each slice. Do not start slice 06 until the user asks.
+The remaining work was authorized together for a single review.
 
 - [x] Contract repair on 2026-11-15: one reward rule, font embedding confirmed, resume the same item, session write rules, account-page ownership
-- [x] Slice 01 scaffold, 2026-11-26. Waiting for review.
-- [x] Slice 02 design shell, 2026-11-26. Waiting for review.
-- [x] Slice 03 parent auth, 2026-11-28. Waiting for review.
-- [x] Slice 03b email verification, 2026-11-28. Waiting for review.
-- [x] Slice 04 child profiles, 2026-12-03. Waiting for review.
-- [ ] Slice 05 play contract
+- [x] Slice 01 scaffold, 2026-11-26.
+- [x] Slice 02 design shell, 2026-11-26.
+- [x] Slice 03 parent auth, 2026-11-28.
+- [x] Slice 03b email verification, 2026-11-28.
+- [x] Slice 04 child profiles, 2026-12-03.
+- [x] Slice 05 play contract, 2026-12-12. Ready for review.
 
 ## Railway hosting (2026-11-28)
 
@@ -36,8 +49,8 @@ Sequential, this working tree. Stop after each slice. Do not start slice 06 unti
 - [ ] `gretas-game-api` pins the same Aspire 13.6.4 packages that had the advisory here. It is a separate product and was not touched.
 - [ ] Send one message through the real mail provider once it is chosen. TLS, a login, and delivery to a real inbox have only been run against Mailpit, which uses none of them.
 - [ ] The mail is sent inside the register request. A mail host that hangs makes register take 10 seconds. Move the send behind a queue if that ever shows up.
-- [ ] Look at `/verify` at phone width, and at the dead-link wording, which changed after the last browser look. Slice 18 covers both.
-- [ ] Slice 04 attaches `RequireVerifiedEmail()` to `POST /api/children` and tests the 403 on that route. Its prompt says so.
+- [x] Checked the verification page and the used-link message at 390px.
+- [x] Slice 04 attaches `RequireVerifiedEmail()` to `POST /api/children` and tests the 403 on that route. Its prompt says so.
 
 ## Left over from slice 03
 
@@ -51,17 +64,17 @@ Before a public launch. None of these blocks the local demo.
 
 For a later slice:
 
-- [ ] “Go to hub” in the signed-in header is a 404 until slice 06 builds `/hub`.
-- [ ] Press Enter in each form with a real keyboard. The browser automation’s Enter did not submit; a click did. Slice 18’s keyboard pass covers it.
+- [x] The signed-in header opens `/hub`, verified 2026-12-12.
+- [x] Chrome Enter checks passed on register, login, password confirmation and change, and account deletion.
 - [ ] The forms and `AccountSecurity` have no component test. The helpers do. The first-demo path is covered in slice 19.
 
 ## Left over from slice 02
 
 - [ ] Privacy page. The footer still says “coming before launch”. `/contact` exists (2026-12-03) and posts to `support@mg.pipquiz.com`. It is not on the live site until the next deploy, and Railway must be on the verified-domain SMTP login or the send never reaches the Mailgun route.
-- [ ] White text on the orange token is 3.28 to 1. That passes AA only for large text, so pills are 19px bold. Slice 18 checks every orange control, and child controls keep large bold text or get a darker orange.
+- [x] Orange primary controls and pill links use 19px bold text.
 - [ ] Web component tests. Vitest has no config for the `@/` path alias, so `Shell` and the home page have no unit test. Add `vitest.config.ts` with that alias in the first slice that needs a component test. Slice 03 did not need one: its tests cover plain functions and use relative imports.
 - [x] `/login` and `/register` return 404 until slice 03. Both exist now.
-- [ ] Calm mode. The shell turns motion off for `prefers-reduced-motion`. The per-child calm switch arrives with slices 04 and 05.
+- [x] Calm mode leaves a still launcher. No unsolicited conversation opened.
 
 ## The user decided before slice 02
 
@@ -87,35 +100,35 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 ## Left over from slice 04
 
 - [ ] On Railway, redeploy `migrations` before the API that has the children routes. The API answers 500 on `/api/children` until the `children` table exists.
-- [ ] Press Edit in the browser, and look again at the Children card with no children, after the two copy fixes. Slice 18 can take both.
+- [x] Verified the empty Children card and saved a profile edit with Enter.
 - [ ] Decide whether the parent should see calm mode and sound on each child’s card, not only inside Edit.
 
 ## Phase 3 — play contract
 
-- [ ] Session, attempt, star, and content scanner, slice [05](prompts/05-play-contract.md)
-- [ ] Hub and daily plan, slice [06](prompts/06-hub-daily.md)
+- [x] Session, attempt, star, and content scanner, slice [05](prompts/05-play-contract.md)
+- [x] Hub and daily plan, slice [06](prompts/06-hub-daily.md), 2026-12-12. Ready for review.
 
 ## Phase 4 — activities (parallel after phase 3)
 
-- [ ] Focus Find, slice [07](prompts/07-focus.md)
-- [ ] Memory Garden, slice [08](prompts/08-memory.md)
-- [ ] Logic Lagoon, slice [09](prompts/09-logic.md)
-- [ ] Pirate Math, slice [10](prompts/10-math.md)
-- [ ] Kindness Table, slice [11](prompts/11-kindness.md)
-- [ ] Story Dock, slice [12](prompts/12-story.md)
-- [ ] Pencil Path, Both Hands, Shape Shop, slice [13](prompts/13-pencil-hands-shapes.md)
-- [ ] Stop & Go, slice [14](prompts/14-stop-go.md)
-- [ ] Mascot reactions, slice [17](prompts/17-mascot-motion.md)
+- [x] Focus Find, slice [07](prompts/07-focus.md), 2026-12-12. Ready for review.
+- [x] Memory Garden, slice [08](prompts/08-memory.md)
+- [x] Logic Lagoon, slice [09](prompts/09-logic.md)
+- [x] Pirate Math, slice [10](prompts/10-math.md)
+- [x] Kindness Table, slice [11](prompts/11-kindness.md)
+- [x] Story Dock, slice [12](prompts/12-story.md)
+- [x] Pencil Path, Both Hands, Shape Shop, slice [13](prompts/13-pencil-hands-shapes.md)
+- [x] Stop & Go, slice [14](prompts/14-stop-go.md)
+- [x] Mascot reactions, slice [17](prompts/17-mascot-motion.md)
 
 ## Phase 5 — household loop
 
-- [ ] Scoreboard, badges, family-stars toggle, slice [15](prompts/15-scoreboard.md)
-- [ ] Avatar Studio, cosmetics, and badge grants, slice [16](prompts/16-avatar.md)
+- [x] Scoreboard, badges, family-stars toggle, slice [15](prompts/15-scoreboard.md)
+- [x] Avatar Studio, cosmetics, and badge grants, slice [16](prompts/16-avatar.md)
 
 ## Phase 6 — release gate
 
-- [ ] Responsive and accessibility pass, slice [18](prompts/18-a11y.md)
-- [ ] End-to-end demo and production gate, slice [19](prompts/19-e2e-gate.md)
+- [x] Responsive and accessibility pass, slice [18](prompts/18-a11y.md)
+- [x] End-to-end demo and production gate, slice [19](prompts/19-e2e-gate.md)
 
 ## After the MVP
 

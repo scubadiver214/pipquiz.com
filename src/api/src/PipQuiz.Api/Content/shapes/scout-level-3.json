@@ -1,0 +1,107 @@
+{
+  "activityId": "shapes",
+  "ageBand": "scout",
+  "level": 3,
+  "title": "Shape Shop",
+  "items": [
+    {
+      "id": "shapes-scout-3-1",
+      "renderer": "choose-one",
+      "prompt": "Which shape is different?",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "triangle"
+          },
+          {
+            "id": "c",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "triangle",
+          "circle",
+          "triangle",
+          "triangle",
+          "triangle"
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "shapes-scout-3-2",
+      "renderer": "choose-one",
+      "prompt": "Which shape is different?",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "triangle"
+          },
+          {
+            "id": "c",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "square",
+          "square",
+          "triangle",
+          "square",
+          "square"
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "shapes-scout-3-3",
+      "renderer": "choose-one",
+      "prompt": "Which shape is different?",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "triangle"
+          },
+          {
+            "id": "c",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "circle",
+          "circle",
+          "circle",
+          "square",
+          "circle"
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    }
+  ]
+}

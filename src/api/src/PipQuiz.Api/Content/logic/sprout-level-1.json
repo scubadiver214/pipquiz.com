@@ -1,0 +1,83 @@
+{
+  "activityId": "logic",
+  "ageBand": "sprout",
+  "level": 1,
+  "title": "Logic Lagoon",
+  "items": [
+    {
+      "id": "logic-sprout-1-1",
+      "renderer": "choose-one",
+      "prompt": "circle, square, circle, ?",
+      "hint": "Say the first two words again.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "square"
+          },
+          {
+            "id": "c",
+            "label": "star"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "logic-sprout-1-2",
+      "renderer": "choose-one",
+      "prompt": "red, blue, red, ?",
+      "hint": "Say the first two words again.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "blue"
+          },
+          {
+            "id": "b",
+            "label": "green"
+          },
+          {
+            "id": "c",
+            "label": "red"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "logic-sprout-1-3",
+      "renderer": "choose-one",
+      "prompt": "big, small, big, ?",
+      "hint": "Say the first two words again.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "tall"
+          },
+          {
+            "id": "b",
+            "label": "big"
+          },
+          {
+            "id": "c",
+            "label": "small"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    }
+  ]
+}

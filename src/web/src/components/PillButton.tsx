@@ -1,3 +1,6 @@
+"use client";
+
+import NextLink from "next/link";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -22,6 +25,7 @@ export default function PillButton({
 }: PillButtonProps) {
   return (
     <Button
+      component={NextLink}
       href={href}
       onClick={onClick}
       variant="contained"
@@ -56,7 +60,7 @@ export default function PillButton({
         pl: 3.75,
         pr: 1.25,
         minHeight: 56,
-        fontSize: "1.125rem",
+        fontSize: "1.1875rem",
         boxShadow: "0 14px 28px rgba(241, 95, 37, 0.28)",
         width: fullWidthBelowMd ? { xs: "100%", md: "auto" } : undefined,
         whiteSpace: "nowrap",

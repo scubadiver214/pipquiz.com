@@ -4,6 +4,64 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-06 — Pip’s lines live on the server
+
+Slice 23 stores preferences, transcripts, and celebration events per child. Pip’s sentences are catalog ids. A request cannot include the sentence Pip will say. With history off, the two turns still return lines and write no conversation or message rows. Recent starter ids are still updated.
+
+`builder.AddPip()` runs before the app is built so the `pip` rate-limit policy exists. It only adds that policy. The auth rejection handler stays as it was. `MapPipEndpoints()` is the route line.
+
+A chat with history off has no row to look up, so the second turn trusts the quick-reply id and does not require a stored conversation. With history on, a missing or finished chat is refused.
+
+## 2026-12-06 — Hiding Pip says why
+
+The corner control reads “Pip is here to help.” and “Hide for a quiet screen.” It still hides Pip until the next full page load. The words tell a child that Pip is a helper, and that hiding Pip is for a quieter screen.
+
+Rejected: “Not now”, which did not say what the button does.
+
+## 2026-12-06 — The on-screen Pip is `pip-mascot.svg`
+
+The corner character uses `assets/pip-mascot.svg`, copied to `web/public/brand/pip-mascot.svg`. The favicon stays `pipquiz-pq.png`. The header logo stays `pipquiz-main.png`. The SVG is loaded as an image, so its gradient ids stay inside that file.
+
+This replaces the companion file named in the `pipquiz-pq.png` entry below. That entry still describes the favicon.
+
+## 2026-12-06 — Slice 20 shows one Pip in the corner
+
+Built the character only. The host is a client child of the signed-in `QueryProvider`. It reads the existing `["children"]` query and renders when one child is active.
+
+The character button is named "Talk to Pip" and, in this slice, plays the wave again. "Not now" is a separate button. It hides Pip until the next full page load. That flag lives on the module, not in browser storage. A second host gets no claim, so it renders nothing. The claim is tested without rendering, because the web app has no DOM test renderer.
+
+The entrance runs inside a fixed frame with overflow hidden, so a peek or a bounce cannot widen the page. The idle bob is 4px, and the placement cap keeps that peak at or below 40% of the viewport height.
+
+Rejected: `next/image` for this picture. It would change the `src`. The file is already at `/brand/pipquiz-pq.png`.
+
+## 2026-12-06 — Pip’s picture is `pipquiz-pq.png`
+
+The on-screen character uses `assets/pipquiz-pq.png`, the 512×512 transparent pencil face. The web app already has that file at `web/public/brand/pipquiz-pq.png`, and the favicon uses it too. Slice 20 shows that same URL. It does not copy the file again and it does not write a second filename.
+
+The earlier sentence in the entry below that names `pip_screen_character.png` and a 67×98 sticker is void. That small file is not the companion. The header logo is still `pipquiz-main.png`.
+
+The motion marks beside the pencil are part of this picture. They travel with the whole image. Display size is 120px below 600px and 156px from 600px up, a square.
+
+## 2026-12-06 — Pip is a scripted companion on signed-in pages
+
+The user asked for Pip, the pencil sticker, as an interactive character: a corner presence, a typewriter bubble, short conversations, saved transcripts, and account settings. The plan is [prompts/20-pip-companion.md](prompts/20-pip-companion.md) and [plan.md](plan.md) section 11. No application code was written with that plan.
+
+The picture is `assets/pipquiz-pq.png`, already published at `web/public/brand/pipquiz-pq.png`. See the entry above. It is not redrawn and it is not the header logo. Motion is a CSS transform of the whole picture, because the eyes and arms are part of the one image. Slice 17’s SVG mood face stays the in-play side face when that slice is built. Pip does not mount on `/play/**`.
+
+Pip mounts once, in `(app)/layout.tsx`, and only while a child is selected. Login, marketing, and recover pages do not mount it. A parent reviews transcripts for any of their children. A live turn is stored only for the active child.
+
+Pip’s lines are catalog ids chosen by `IPipReplySource` on the server. `ScriptedPipReplySource` is the only implementation. The client sends a trigger, a quick-reply id, or the child’s text. It does not send Pip’s sentence. A model-backed source can replace the scripted one later, on the server, if the user asks. This feature does not add a model, a key, or a browser call.
+
+Celebrations wait for `IPipEventSink`, which play code can call after slice 05. The browser cannot insert those rows. Until play exists, the snapshot of stars and badges is empty, and the catalog does not invent a score.
+
+Preferences are one row per child. History off stops new transcript rows and keeps old ones. Enabled off removes the character. Calm mode forces a still sticker and blocks unsolicited appearances. The child can still open Pip.
+
+Typed text is capped at 280 characters. An email or a phone-like number is stored as `[not kept]`. Logs do not contain message text or the child’s name. Delete is a hard delete, and deleting the child cascades.
+
+This narrows the 2026-11-11 note that open chat is out of the MVP. Chat between children, a public thread, and an open model are still out. The companion is household-only and scripted. The principal brief is updated when the feature ships, not before.
+
+Rejected: animating the sticker by slicing the PNG; putting Pip on the play screen; letting the client choose Pip’s words; storing transcripts in the browser; a second mascot mount; an LLM in this feature; editing `AccountSecurity.tsx` to add the two account cards.
+
 ## 2026-12-06 — Changing a password starts with a login
 
 On `/account`, “Change your password” asks for the current password and logs in with the account email before it shows a new-password field. The login call is `POST /api/auth/login`. Only after that succeeds does the page send `POST /api/account/password` with that same password and the new one. The current password stays in memory for that second call and is cleared when the new password is saved, or when the change comes back 401. A reload starts at the login step again.

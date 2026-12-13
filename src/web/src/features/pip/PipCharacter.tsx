@@ -1,0 +1,112 @@
+"use client";
+
+import { useRef, type ReactNode, type CSSProperties } from "react";
+import PipAvatar, { type PipState } from "./PipAvatar";
+import type { Guide } from "./guidance";
+import { usePipPosition } from "./usePipPosition";
+import { pipConfig } from "./pipConfig";
+import { expression, springEase, duration, type Motion } from "./motion";
+import styles from "./pipMotion.module.css";
+
+type Props = {
+  children: ReactNode;
+  path: string;
+  motion: Motion;
+  pose: PipState;
+  guide?: Guide;
+  open: boolean;
+  reduced: boolean;
+  onTalk: () => void;
+  onDismissed: () => void;
+  moved: () => void;
+};
+const { placement, motion: timing } = pipConfig;
+
+export default function PipCharacter({
+  children,
+  path,
+  motion,
+  pose,
+  guide,
+  open,
+  reduced,
+  onTalk,
+  onDismissed,
+  moved,
+}: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  usePipPosition(root, path, open, reduced, moved);
+  const action = expression(motion, pose);
+  const hidden = motion.phase === "hidden" || (reduced && motion.exit);
+  const face: PipState = reduced
+    ? "idle"
+    : motion.phase === "conversation"
+      ? pose
+      : motion.phase === "curious"
+        ? "curious"
+        : motion.phase === "sleeping"
+          ? "resting"
+          : "idle";
+  return (
+    <div
+      ref={root}
+      className={styles.stage}
+      data-pip-stage=""
+      data-hub={path === "/hub"}
+      data-still={reduced}
+      data-state={action}
+      data-variation={motion.variation}
+      data-expanded={open || !!children}
+      style={
+        {
+          "--spring": springEase,
+          "--hop": timing.bounce + "px",
+          "--beats": timing.beats,
+          "--beat": timing.enter / timing.beats + "ms",
+          "--duration": duration(motion) + "ms",
+          "--open": timing.open + "ms",
+          "--close": timing.close + "ms",
+          "--compact": placement.compact + "px",
+          "--wide": placement.wide + "px",
+          "--bubble": placement.bubble + "px",
+        } as CSSProperties
+      }
+    >
+      <div className={styles.cluster} data-pose={reduced ? "idle" : action}>
+        <button
+          type="button"
+          data-pip-talk=""
+          aria-label="Talk to Pip"
+          aria-expanded={open}
+          className={hidden ? styles.launcher : styles.talk}
+          onClick={onTalk}
+        >
+          {hidden ? (
+            "Talk to Pip"
+          ) : (
+            <span className={styles.actor}>
+              <PipAvatar
+                state={face}
+                guide={guide}
+                wave={action === "wave" || (motion.phase === "exiting" && motion.variation === "goodbye")}
+                size={placement.wide}
+                reduced={reduced}
+              />
+            </span>
+          )}
+        </button>
+        {!open && !hidden && !motion.exit && (
+          <button
+            className={styles.dismiss}
+            type="button"
+            aria-label="Hide for a quiet screen"
+            onClick={onDismissed}
+          >
+            Hide
+          </button>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}

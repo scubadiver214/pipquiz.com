@@ -1,0 +1,87 @@
+{
+  "activityId": "logic",
+  "ageBand": "sprout",
+  "level": 3,
+  "title": "Logic Lagoon",
+  "items": [
+    {
+      "id": "logic-sprout-3-1",
+      "renderer": "grid-path",
+      "prompt": "Guide the boat to the star.",
+      "hint": "Move one square at a time. Go around the rocks.",
+      "config": {
+        "walls": [
+          1,
+          2
+        ],
+        "cols": 4,
+        "rows": 4,
+        "start": 0,
+        "goal": 15
+      },
+      "answer": {
+        "goal": 15,
+        "walls": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "logic-sprout-3-2",
+      "renderer": "grid-path",
+      "prompt": "Guide the boat to the star.",
+      "hint": "Move one square at a time. Go around the rocks.",
+      "config": {
+        "walls": [
+          4,
+          6,
+          10,
+          13
+        ],
+        "cols": 4,
+        "rows": 4,
+        "start": 0,
+        "goal": 15
+      },
+      "answer": {
+        "goal": 15,
+        "walls": [
+          4,
+          6,
+          10,
+          13
+        ]
+      }
+    },
+    {
+      "id": "logic-sprout-3-3",
+      "renderer": "grid-path",
+      "prompt": "Guide the boat to the star.",
+      "hint": "Move one square at a time. Go around the rocks.",
+      "config": {
+        "walls": [
+          1,
+          5,
+          7,
+          12,
+          14
+        ],
+        "cols": 4,
+        "rows": 4,
+        "start": 0,
+        "goal": 15
+      },
+      "answer": {
+        "goal": 15,
+        "walls": [
+          1,
+          5,
+          7,
+          12,
+          14
+        ]
+      }
+    }
+  ]
+}

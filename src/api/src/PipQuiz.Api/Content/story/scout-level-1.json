@@ -1,0 +1,231 @@
+{
+  "activityId": "story",
+  "ageBand": "scout",
+  "level": 1,
+  "title": "Story Dock",
+  "items": [
+    {
+      "id": "story-scout-1-1",
+      "renderer": "story",
+      "prompt": "Two warm oat cookies are cooling on Pip’s windowsill. There’s a knock at the door.",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "Pip baked two cookies.",
+        "textScout": "Two warm oat cookies are cooling on Pip’s windowsill. There’s a knock at the door.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Open the door"
+          },
+          {
+            "id": "b",
+            "label": "Look outside"
+          }
+        ],
+        "next": {
+          "a": "story-scout-1-3",
+          "b": "story-scout-1-2"
+        },
+        "illustration": "together"
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-2",
+      "renderer": "story",
+      "prompt": "Jo waves from the garden, carrying an empty plate.",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "It’s Jo!",
+        "textScout": "Jo waves from the garden, carrying an empty plate.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Welcome Jo in"
+          }
+        ],
+        "next": {
+          "a": "story-scout-1-3"
+        },
+        "illustration": "together"
+      },
+      "answer": {
+        "accepted": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-3",
+      "renderer": "story",
+      "prompt": "Jo has a glass of milk but no cookie. Pip sets both cookies on the table.",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "Jo has no cookie.",
+        "textScout": "Jo has a glass of milk but no cookie. Pip sets both cookies on the table.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Share one"
+          },
+          {
+            "id": "b",
+            "label": "Keep both"
+          }
+        ],
+        "next": {
+          "a": "story-scout-1-5"
+        },
+        "retry": "story-scout-1-4",
+        "illustration": "together"
+      },
+      "answer": {
+        "accepted": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-4",
+      "renderer": "story",
+      "prompt": "Jo looks down at the empty plate. Pip still has time to offer a cookie.",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "Jo looks sad. Try again?",
+        "textScout": "Jo looks down at the empty plate. Pip still has time to offer a cookie.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Offer one to Jo"
+          }
+        ],
+        "next": {
+          "a": "story-scout-1-5"
+        },
+        "illustration": "together"
+      },
+      "answer": {
+        "accepted": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-5",
+      "renderer": "story",
+      "prompt": "Pip started with two cookies and gave one to Jo. How many does Pip have left?",
+      "hint": "Count what Pip keeps.",
+      "config": {
+        "textSprout": "Two cookies. Give one. How many are left?",
+        "textScout": "Pip started with two cookies and gave one to Jo. How many does Pip have left?",
+        "choices": [
+          {
+            "id": "a",
+            "label": "2"
+          },
+          {
+            "id": "b",
+            "label": "1"
+          },
+          {
+            "id": "c",
+            "label": "0"
+          }
+        ],
+        "next": {
+          "b": "story-scout-1-6"
+        },
+        "illustration": "shared"
+      },
+      "answer": {
+        "accepted": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-6",
+      "renderer": "story",
+      "prompt": "Jo pours milk for Pip. What could Pip say at the table?",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "Jo passes the milk.",
+        "textScout": "Jo pours milk for Pip. What could Pip say at the table?",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Thank you!"
+          },
+          {
+            "id": "b",
+            "label": "Thanks, Jo!"
+          }
+        ],
+        "next": {
+          "a": "story-scout-1-7",
+          "b": "story-scout-1-7"
+        },
+        "illustration": "shared"
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-7",
+      "renderer": "story",
+      "prompt": "Two little star-shaped crumbs are left. Pip and Jo make a wish together.",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "Crumbs look like stars!",
+        "textScout": "Two little star-shaped crumbs are left. Pip and Jo make a wish together.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Make a wish"
+          }
+        ],
+        "next": {
+          "a": "story-scout-1-8"
+        },
+        "illustration": "stars"
+      },
+      "answer": {
+        "accepted": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "story-scout-1-8",
+      "renderer": "story",
+      "prompt": "Pip and Jo draw two stars for their next cookie recipe. The end.",
+      "hint": "Think about how both friends feel.",
+      "config": {
+        "textSprout": "Two friends. Two stars.",
+        "textScout": "Pip and Jo draw two stars for their next cookie recipe. The end.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Finish the story"
+          }
+        ],
+        "next": {},
+        "illustration": "stars"
+      },
+      "answer": {
+        "accepted": [
+          "a"
+        ]
+      }
+    }
+  ]
+}

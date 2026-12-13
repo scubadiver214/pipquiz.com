@@ -1,3 +1,5 @@
+import PipProvider from "@/features/pip/PipProvider";
+import QueryProvider from "@/components/QueryProvider";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import SiteThemeProvider from "@/components/SiteThemeProvider";
@@ -17,7 +19,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className={fontVariables}>
       <body>
-        <SiteThemeProvider>{children}</SiteThemeProvider>
+        <SiteThemeProvider>
+          <QueryProvider>
+            <PipProvider>{children}</PipProvider>
+          </QueryProvider>
+        </SiteThemeProvider>
       </body>
     </html>
   );

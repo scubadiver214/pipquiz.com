@@ -1,3 +1,4 @@
+import BonusSection from "@/features/bonus/BonusSection";
 import type { Metadata } from "next";
 import ActivityCards from "./_components/ActivityCards";
 import Facts from "./_components/Facts";
@@ -14,6 +15,7 @@ export default function HomePage() {
       <Hero />
       <Facts />
       <ActivityCards />
+      <BonusSection />
       <Steps />
     </>
   );

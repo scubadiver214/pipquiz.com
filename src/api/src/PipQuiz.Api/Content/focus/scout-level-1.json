@@ -1,0 +1,44 @@
+{
+  "activityId": "focus",
+  "ageBand": "scout",
+  "level": 1,
+  "title": "Focus Find",
+  "items": [
+    {
+      "id": "focus-scout-1-1",
+      "renderer": "grid-find",
+      "prompt": "Find the hollow star.",
+      "hint": "Look for a star with an empty middle.",
+      "config": {
+        "cells": ["star", "star", "star-dim", "star"]
+      },
+      "answer": {
+        "index": 2
+      }
+    },
+    {
+      "id": "focus-scout-1-2",
+      "renderer": "grid-find",
+      "prompt": "Find the spiral shell.",
+      "hint": "Look for a shape that curls inward.",
+      "config": {
+        "cells": ["spiral", "coral", "coral", "coral"]
+      },
+      "answer": {
+        "index": 0
+      }
+    },
+    {
+      "id": "focus-scout-1-3",
+      "renderer": "grid-find",
+      "prompt": "Find the maple leaf.",
+      "hint": "Look for the leaf with several pointed tips.",
+      "config": {
+        "cells": ["leaf", "leaf", "leaf", "maple"]
+      },
+      "answer": {
+        "index": 3
+      }
+    }
+  ]
+}

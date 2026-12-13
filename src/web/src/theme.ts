@@ -198,8 +198,8 @@ const theme = createTheme({
           borderRadius: tokens.pill,
           minHeight: 56,
           paddingInline: 30,
-          // 18px+ bold is WCAG large text, so white on the orange token passes AA.
-          fontSize: "1.125rem",
+          // 19px bold is WCAG large text, so white on the orange token passes AA.
+          fontSize: "1.1875rem",
           fontWeight: 700,
           lineHeight: 1.2,
           transition: `background-color .25s ${easeTemplate}, color .25s ${easeTemplate}, box-shadow .25s ${easeTemplate}`,

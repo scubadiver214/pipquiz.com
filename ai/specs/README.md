@@ -4,7 +4,7 @@ Educational play site for ages 4–10. Short activities that practice focus, mem
 
 The product front door is [../../README.md](../../README.md). This folder is the build contract.
 
-**Status: slices 01, 02, 03, 03b, and 04 are built, of 20.** `pipquiz.com/src` holds the scaffold (the Aspire host, Postgres, the migration runner, the API health check), the design shell with the public home page, parent auth (register, log in, log out, change password, delete the account), email verification from a mailed link, and child profiles with the active child. There is no activity yet. [phases.md](phases.md) has the progress.
+**All numbered slices through 26, including 03b, are built for local review.** Choose a child in Account, open the hub and try the ten activities. The household scoreboard, Avatar Studio and optional scripted Pip companion use the same profiles. [Phase checks](phases.md) and [release notes](../../src/RELEASE.md) cover verification and open launch work.
 
 ## Where this product lives
 
@@ -21,7 +21,7 @@ Plans, prompts, assets, the Kidza reference theme, and future source all stay un
 5. [bugs.md](bugs.md) — defects
 6. [../../deploy/railway.md](../../deploy/railway.md) — Railway Docker services (Aspire stays local)
 7. [prompts/00-orchestrator.md](prompts/00-orchestrator.md) — prompt that launches the build
-8. `prompts/01` through `prompts/19`, and `prompts/03b` — one prompt per slice, safe to hand to a separate agent
+8. `prompts/01` through `prompts/19`, `prompts/03b`, and [prompts/20-pip-companion.md](prompts/20-pip-companion.md) — one prompt per slice, safe to hand to a separate agent. Prompt 20 holds slices 20 through 26.
 9. [../briefs/elementary-principal.md](../briefs/elementary-principal.md) — the one-page note for a school leader. Public claims stay inside it.
 
 An earlier kit at `ai/PipQuiz_MVP_Plan/` was merged into this folder on 2026-11-15 and is not in the repo. Use this folder.

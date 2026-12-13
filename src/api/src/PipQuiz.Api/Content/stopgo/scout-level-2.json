@@ -1,0 +1,80 @@
+{
+  "activityId": "stopgo",
+  "ageBand": "scout",
+  "level": 2,
+  "title": "Stop and Go",
+  "items": [
+    {
+      "id": "stopgo-scout-2-1",
+      "renderer": "stop-go",
+      "prompt": "Tap the star.",
+      "hint": "Take your time. Read the instruction again.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "heart",
+            "word": "heart"
+          },
+          {
+            "shape": "star",
+            "word": "star"
+          }
+        ],
+        "instruction": "Tap the star.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "star"
+      }
+    },
+    {
+      "id": "stopgo-scout-2-2",
+      "renderer": "stop-go",
+      "prompt": "Wait. Keep still.",
+      "hint": "Let the picture rest.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "heart",
+            "word": "heart"
+          },
+          {
+            "shape": "star",
+            "word": "star"
+          }
+        ],
+        "instruction": "Wait. Keep still.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "wait",
+        "holdMs": 1000
+      }
+    },
+    {
+      "id": "stopgo-scout-2-3",
+      "renderer": "stop-go",
+      "prompt": "Tap the heart.",
+      "hint": "Take your time. Read the instruction again.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "heart",
+            "word": "heart"
+          },
+          {
+            "shape": "star",
+            "word": "star"
+          }
+        ],
+        "instruction": "Tap the heart.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "heart"
+      }
+    }
+  ]
+}

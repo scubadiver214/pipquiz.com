@@ -20,15 +20,54 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
                         → 13 Pencil/hands/shapes
                         → 14 Stop & Go         │
                         → 17 Mascot reactions ─┘
+                        → 20–26 Pip companion (after 4, can overlap 5; not on /play)
                         → 15 Scoreboard (after 6, can overlap 7–14)
                               → 16 Avatar Studio
                                     → 18 A11y pass
                                           → 19 E2E and production gate
 ```
 
-The first run is sequential in this working tree: slice 01, review, slice 02, review, slice 03, review, slice 03b, review, slice 04, review, slice 05, review. Slice 03b was added on 2026-11-28. Do not start slice 06 until the user asks. Slice 02 finishes before slice 03 because they share the tree.
+**Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
-After that review, slices 7–14 and 17 can run together after slice 5. Slice 6 starts after slice 5. Slice 15 waits until slice 6’s daily-plan rows exist and creates the empty `unlocks` table. Slice 16 waits until slice 15 and writes the grant rows. Slice 16 must not edit scoreboard files.
+## Pip companion
+
+[Prompt 20](prompts/20-pip-companion.md) covers slices 20–26. Earlier checks below describe the state when each foundation was built.
+
+- [x] Slice 20 — sticker, poses, one mount, placement
+
+Slice 20, 2026-12-06. The signed-in layout mounts one `PipHost`. It shows a child only when one is selected. Poses are CSS transforms of the whole picture. "Not now" hides Pip until the next full load. A clipping frame keeps the entrance inside the viewport. Later the same day the picture changed from the favicon PNG to `assets/pip-mascot.svg`, served at `/brand/pip-mascot.svg`. The favicon file was left as it was. The hide control then changed from “Not now” to “Pip is here to help. Hide for a quiet screen.”
+
+- [x] Slice 21 — bubble, typewriter, replies
+- [x] Slice 22 — when Pip may appear
+- [x] Slice 23 — tables, catalog, API
+
+Slice 23, 2026-12-06. Migration `202612061800` adds preferences, conversations, messages, and events. Pip’s lines come from a server catalog. The client cannot send the words Pip says. History off still returns lines and stores nothing. Another household’s child is 403. An unknown id is 404. Deleting a child cascades the Pip rows. `builder.AddPip()` registers the rate-limit policy before the app is built, and does not replace the auth rejection handler.
+
+Verification, run on 2026-12-06:
+
+| Command or check | Result |
+| --- | --- |
+| `dotnet test` in `src/api` | Passed 116, failed 0. That includes the 12 Pip tests |
+| Catalog line edited to include “wrong”, then `dotnet test --filter FullyQualifiedName~PipCatalogTests.The_catalog` | Failed: `goodbye uses a banned phrase.` The word was removed and the full suite passed |
+- [x] Slice 24 — account preferences and transcripts
+- [x] Slice 25 — contextual lines, still without invented scores
+- [x] Slice 26 — safety, keyboard, motion, and the principal brief
+
+Verification for slice 20, run on 2026-12-06:
+
+| Command or check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` in `src/web` | Exit 0. 6 files, 39 tests. After the bob inset, `placePip.test.ts` passed 7 |
+| `cmp` of `public/brand/pipquiz-pq.png` and `assets/pipquiz-pq.png` | Same bytes |
+| Browser, home, register, verify, and `/play/focus` | No "Talk to Pip". `/play/focus` is the 404 page |
+| Browser, `/account` with no child selected | No Pip |
+| Browser, Play as Alex | Pip at 156px, alt `Pip`, button name "Talk to Pip". Scroll width did not exceed the viewport at 390, 1280, or 1553. After the icon change, the same check showed `src` `/brand/pip-mascot.svg`. The favicon link stayed `/brand/pipquiz-pq.png` |
+| Click Talk to Pip | Pose was `wave`, then `idle` |
+| Not now, then home and back to account without a reload | Pip stayed gone. A reload brought Pip back |
+| A `data-pip-avoid` box in the corner | Pip moved up and the picture cleared the box |
+| `prefers-reduced-motion: reduce` | Computed animation name `none`, transform `none` |
+
+Calm mode was not switched on in the browser. It uses the same still path as reduced motion. The entrance pose finished before it was sampled. The throwaway account was deleted. Aspire was stopped.
 
 ## Phase 0 — Plan
 
@@ -422,57 +461,130 @@ After the checks: `aspire stop --apphost apphost.cs`. No containers are running.
 
 Slice [05](prompts/05-play-contract.md).
 
-- [ ] Sample activity round-trips: start, attempt, hint, complete
-- [ ] A refresh mid-level returns the same item
-- [ ] Stars are 3, 2, or 1, and a replay keeps the best
-- [ ] Answer keys are absent from the web bundle and from GET responses
-- [ ] A second household receives 403
+- [x] Sample activity supports start, attempt, hint, and complete
+- [x] A refresh mid-level returns the same item
+- [x] Stars are 3, 2, or 1, and a replay keeps the best
+- [x] Answer keys are absent from the web bundle and from GET responses
+- [x] A second household receives 403
+
+**Built 2026-12-12. Ready for review.** Run the local app, select a Sprout child on `/account`, and open `/play/sample`.
+
+Migration `202612120000` adds sessions, attempts, and progress. Each session keeps its original age band so editing the child cannot change an unfinished level. Each attempt or hint stores its response and result together. The session start response supplies the next sequence number in the `X-Play-Next-Seq` header so the browser can resume after refresh. The last correct response writes progress and runs the reward hooks in one transaction.
+
+| Check | Result |
+| --- | --- |
+| `dotnet test --no-restore -m:1` with PostgreSQL 17 | 128 passed. Includes concurrent starts and duplicate finishes, changed responses on a reused sequence, hint scoring, replay best stars, expiry, item timing, and cross-household access. |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` | Typecheck and lint passed, all 39 web tests passed, and the production build includes `/play/sample`. Loading the route in Next dev refreshed its cached route types for the standalone typecheck. |
+| Sample content check | Checked 99 web source and production JavaScript files for the sample item IDs and serialized answer keys. Zero matches. |
+| Production build in Chrome at 390px | Signed-out play redirected to login. With a Sprout selected, a hint and Break worked. The browser requested speech for the visible prompt only after Speak was pressed. Refresh returned to item two. The hinted run earned two stars and a clean replay earned three. The page fit the viewport. |
 
 ## Phase 6 — Hub and daily plan
 
-Slice [06](prompts/06-hub-daily.md). Parallel with phases 7–14 once phase 5 is merged.
+Slice [06](prompts/06-hub-daily.md). Built 2026-12-12 and ready for review.
 
-- [ ] Hub lists today’s two skills and the activity grid
-- [ ] The same child gets the same plan for the rest of that UTC date
-- [ ] Two skills on the plan are different
+- [x] The signed-in header opens `/hub`. A parent can choose or switch the player on `/account`.
+- [x] The API saves up to two distinct published activities for the active child's age band and UTC date. Reloads keep the saved selection.
+- [x] Each card links to play. The grid shows the child's best stars and levels cleared. The last planned clear marks the day complete in the same transaction as progress.
 
-## Phases 7–14 and 17 — Activities and mascot
+At slice 06, the local catalog had one Sprout activity, Count with Pip. Its daily plan had one card and Scout showed an empty state. Migration `202612120100` creates `daily_plans`. If a profile or catalog edit makes a saved activity unavailable, the hub only offers activities the child can still play.
 
-Parallel. Prompts 07 through 14 and 17. Each phase is done when:
+| Check | Result |
+| --- | --- |
+| `dotnet test --no-restore -m:1`, PostgreSQL 17 | 132 passed. A two-skill test catalog exercised concurrent opens, stable selection, completion on the second clear, and a fresh plan at UTC midnight. |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` | All passed. 39 web tests. The production build contains the dynamic `/hub` route. |
+| Production build in Chrome | Signed-out hub redirected to login. A parent without a selected child saw Choose a player. The signed-in header opened Alex's hub. At 390px the single daily card persisted on reload and fit the viewport. Completing the sample and returning through the menu showed three stars, one level cleared, and “Today is done.” Switching to a Scout showed the empty state. |
 
-- [ ] Both age bands, 3 levels, 3 items
-- [ ] Server tests cover one correct attempt and one miss
-- [ ] The play page works with touch and keyboard
-- [ ] Break does not advance the checkpoint
-- [ ] Speak reads the prompt only after a press
+## Phase 7 — Focus Find
+
+Slice [07](prompts/07-focus.md). Built 2026-12-12 and ready for review.
+
+- [x] Select either age band, open Focus Find from the hub, and choose a level. Each band has three levels of three items.
+- [x] Find the odd picture in a 2×2 board, search a 3×3 board, then study a board and press Ready to reveal one changed picture. Scout's final boards are 4×4.
+- [x] The server scores each tile and unlocks the next level. The hub records best stars and levels cleared.
+
+| Check | Result |
+| --- | --- |
+| `dotnet test --no-restore -m:1` with PostgreSQL 17 | 134 passed. The two age-band tests played all 18 published boards through the API, checked neighboring misses and correct picks, and verified the single changed picture in each final board. |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` | All passed. 39 web tests. The production build contains `/play/focus`. |
+| Chrome, Sprout at 390px | Tabbed from the hub link through level selection and used arrows and Enter to finish all three levels. Refresh and Break returned to the same prompt. Speak requested that prompt on press. The hinted run and two clean runs showed eight stars and three cleared levels on the hub. |
+| Chrome, Scout at 320px | Completed all three levels, including a touch selection on the last 4×4 board. Every playable board fit the viewport with tiles at least 64px square. The hub showed nine stars. |
+
+## Phases 8–14 and 17 — Activities and mascot
+
+Built and checked locally on 2026-12-12.
+
+- [x] Both bands have three levels of three items per regular activity. Story Dock has one eight-node branching story per band.
+- [x] Server tests cover one correct attempt and one miss
+- [x] The play page works with touch and keyboard
+- [x] Break does not advance the checkpoint
+- [x] Speak reads the prompt only after a press
 
 ## Phase 15 — Scoreboard
 
 Slice [15](prompts/15-scoreboard.md).
 
-- [ ] Board shows only this household
-- [ ] Hiding family stars leaves only the active child
-- [ ] Badges for this household show on the board
+- [x] Board shows only this household
+- [x] Hiding family stars leaves only the active child
+- [x] Badges for this household show on the board
 
 ## Phase 16 — Avatar Studio
 
 Slice [16](prompts/16-avatar.md).
 
-- [ ] Studio parts stay locked until 24 best stars and a cleared level in math, memory, and kindness
-- [ ] An earned cosmetic saves before the studio opens
-- [ ] A saved avatar reloads
+- [x] Studio parts stay locked until 24 best stars and a cleared level in math, memory, and kindness
+- [x] An earned cosmetic saves before the studio opens
+- [x] A saved avatar reloads
 
 ## Phase 18 — A11y and responsive
 
 Slice [18](prompts/18-a11y.md).
 
-- [ ] 320, 768, and 1280 checked on home, hub, and one play page
-- [ ] Keyboard completes a `choose-one` item
-- [ ] Reduced motion stops the bounce
+- [x] 320, 768, and 1280 checked on home, hub, and one play page
+- [x] Keyboard completes a `choose-one` item
+- [x] Reduced motion stops the bounce
 
 ## Phase 19 — Demo gate
 
 Slice [19](prompts/19-e2e-gate.md).
 
-- [ ] The first-demo script in plan.md section 2 runs in Playwright
-- [ ] Release notes state that public launch still needs a mail provider with DNS records for the verification email, password recovery, a data export, and a legal review
+- [x] The first-demo script in plan.md section 2 runs in Playwright
+- [x] Release notes state that public launch still needs a mail provider with DNS records for the verification email, password recovery, a data export, and a legal review
+
+## Combined verification · 2026-12-12
+
+| Slice | Checks and results |
+| --- | --- |
+| 08 | Memory Garden sequences match the answer keys. Swaps miss, a hint persists, and both bands finished after a retry. Chrome replayed the same sequence after a miss. |
+| 09 | Pattern answers, alternate legal routes, wraparound, wall and jump checks ran against the published levels. The third maze’s blocked start was fixed. |
+| 10–11 | Tests compute the coin total and check every authored choice. The Sprout phone layout completed Pirate Math. Sam’s Scout Kindness response received the kind coaching line. |
+| 12 | Both branches reached the end. Keeping both cookies counted one miss. The second chance led to the same counting node. |
+| 13–14 | Dense paths passed and a corner dot missed. Both Hands and Shape Shop checked the visible patterns, including the unique odd shape. Both Stop and Go hold thresholds and wrong taps were tested. At 390px Chrome finished all four routes using pointer, keyboard and timed waits. |
+| 15–16 | Two-household Postgres tests covered visibility and badge isolation, repeated grants, 2 and 3 stars for the hat, 23 and 24 stars with all three tracks and 24 without Kindness. Chrome saved the hat, refreshed, switched players and hid family stars. |
+| 17 | Captured all four reactions from the actual math card. No development route was added. Reduced motion disabled the animation. |
+| 18 | The viewport and keyboard results are below. |
+| 19 | `pnpm test:e2e` ran against local Aspire and Mailpit. All 3 scenarios passed in 13.4 seconds. The first used a parent registration, Alex and Sam, three real Focus answers, a reload, Kindness, the private board and the starter and studio save checks. |
+| 21–22 | Chrome opened the nonmodal greeting without moving focus, skipped typing, posted a quick reply, minimized with Escape, reopened by keyboard and submitted text with Enter. Three turns used three conversation writes. The engine schedules timeouts and event checks without polling. Fixed-clock tests cover the appearance states and cooldowns. |
+| 24–26 | Chrome tested 390px and 1280px, quiet dismissal, manual reopening during the hold, one sticker across navigation, a marked obstacle by the avatar save control, calm mode, reduced motion, disable, transcript expansion, delete one, clear all and reload. The API suite checked scope, redaction, logs, history off, rejected forged text, child deletion and starter variety. The principal brief describes the household-only script. |
+
+### Mascot screenshots
+
+| Idle | Think | Oops | Cheer |
+| --- | --- | --- | --- |
+| ![Idle](checks/mascot-idle.png) | ![Think](checks/mascot-think.png) | ![Oops](checks/mascot-oops.png) | ![Cheer](checks/mascot-cheer.png) |
+
+### Chrome layout checks
+
+| Width | Result |
+| --- | --- |
+| 320px | Home, account, hub, Focus and Math fit without sideways scroll. The narrow header used the menu button. Break and Ready returned to the activity. |
+| 768px | The same five screens fit. The check found accessible control names and at least 64px square play buttons. Speak requested the prompt only after a press. |
+| 1280px | The same screens fit. Tab moved between Math options and Enter submitted the focused answer. No mascot motion under reduced motion. |
+| 390px | All ten activities appeared in the browser checks. The verified empty child list, edit form, used verification link, login, change password and disposable account deletion were checked separately. Chrome submitted register, login, edit, change and delete forms with Enter. |
+
+### Commands
+
+- `dotnet build --no-restore -m:1 -v:q` succeeded with 0 warnings and 0 errors. `dotnet test --no-restore -m:1` in `src/api` passed 140, failed 0, skipped 0.
+- `dotnet test --no-build --no-restore -m:1 --filter FullyQualifiedName~Tests.Pip.` passed 13, failed 0.
+- `pnpm typecheck`, `pnpm lint` and `pnpm build` passed in `src/web`. `pnpm test` passed 45 tests in 9 files.
+- The local migrations log reported `202612120200: Unlocks migrated`. The earlier sample route remains available for checkpoints and contract tests, outside the ten daily activity choices.
+- A repeat demo directly after manual auth tests hit the shared per-minute quota. The disposable test household was removed. Cleanup now waits out a 429 once. The final full demo passed with normal server limits.

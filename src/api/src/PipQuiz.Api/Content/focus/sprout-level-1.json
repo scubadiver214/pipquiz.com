@@ -1,0 +1,44 @@
+{
+  "activityId": "focus",
+  "ageBand": "sprout",
+  "level": 1,
+  "title": "Focus Find",
+  "items": [
+    {
+      "id": "focus-sprout-1-1",
+      "renderer": "grid-find",
+      "prompt": "Find the sun.",
+      "hint": "Look for rays around a circle.",
+      "config": {
+        "cells": ["cloud", "sun", "cloud", "cloud"]
+      },
+      "answer": {
+        "index": 1
+      }
+    },
+    {
+      "id": "focus-sprout-1-2",
+      "renderer": "grid-find",
+      "prompt": "Find the fish.",
+      "hint": "Look for fins and a tail.",
+      "config": {
+        "cells": ["coral", "coral", "coral", "fish"]
+      },
+      "answer": {
+        "index": 3
+      }
+    },
+    {
+      "id": "focus-sprout-1-3",
+      "renderer": "grid-find",
+      "prompt": "Find the leaf.",
+      "hint": "Look for a stem and a pointed tip.",
+      "config": {
+        "cells": ["leaf", "flower", "flower", "flower"]
+      },
+      "answer": {
+        "index": 0
+      }
+    }
+  ]
+}

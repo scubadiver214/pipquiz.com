@@ -1,0 +1,110 @@
+{
+  "activityId": "kindness",
+  "ageBand": "scout",
+  "level": 2,
+  "title": "Kindness Table",
+  "items": [
+    {
+      "id": "kindness-scout-2-1",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Two friends reach for the last pear.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Let’s share"
+          },
+          {
+            "id": "b",
+            "label": "Mine!"
+          },
+          {
+            "id": "c",
+            "label": "You go first"
+          },
+          {
+            "id": "d",
+            "label": "Would you like half?"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "c",
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "kindness-scout-2-2",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "The rice is across the table.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Rice, please?"
+          },
+          {
+            "id": "b",
+            "label": "I can wait"
+          },
+          {
+            "id": "c",
+            "label": "Move your plate!"
+          },
+          {
+            "id": "d",
+            "label": "Could you pass the rice?"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b",
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "kindness-scout-2-3",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Your brother is using the spoon.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "I’ll wait"
+          },
+          {
+            "id": "b",
+            "label": "Me next, please"
+          },
+          {
+            "id": "c",
+            "label": "May I have a turn after you?"
+          },
+          {
+            "id": "d",
+            "label": "I’ll grab it!"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    }
+  ]
+}

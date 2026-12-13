@@ -1,0 +1,95 @@
+{
+  "activityId": "kindness",
+  "ageBand": "sprout",
+  "level": 3,
+  "title": "Kindness Table",
+  "items": [
+    {
+      "id": "kindness-sprout-3-1",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Someone is telling a story.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "I’ll listen"
+          },
+          {
+            "id": "b",
+            "label": "What happened next?"
+          },
+          {
+            "id": "c",
+            "label": "Stop talking!"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "kindness-sprout-3-2",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "You need a break from the table.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Get out of my way!"
+          },
+          {
+            "id": "b",
+            "label": "May I go?"
+          },
+          {
+            "id": "c",
+            "label": "Excuse me"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "kindness-sprout-3-3",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "A friend asks how your day went.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Good, and yours?"
+          },
+          {
+            "id": "b",
+            "label": "Go away!"
+          },
+          {
+            "id": "c",
+            "label": "Thanks for asking"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "c"
+        ]
+      }
+    }
+  ]
+}

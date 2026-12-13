@@ -1,0 +1,81 @@
+.card {
+  width: min(calc(100% - 2rem), 42rem);
+  margin: clamp(2rem, 7vw, 5rem) auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  border-radius: var(--pq-radius-card);
+  background: var(--pq-paper);
+  box-shadow: 0 12px 36px rgb(56 84 105 / 9%);
+  text-align: center;
+}
+.card h1 {
+  margin: 0;
+  font: 700 clamp(1.75rem, 5vw, 2.75rem)/1.15 var(--font-quicksand);
+}
+.card p { font-size: 1.2rem; }
+.pictures, .stars { margin: 1.5rem 0; font-size: clamp(2.5rem, 8vw, 4rem); }
+.stars { color: #bd620e; }
+.choices, .controls { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; align-items: center; }
+.card button, .controls a {
+  min-width: var(--pq-touch);
+  min-height: var(--pq-touch);
+  padding: .75rem 1.2rem;
+  border: 2px solid var(--pq-navy);
+  border-radius: var(--pq-radius-pill);
+  background: white;
+  color: var(--pq-navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.controls a { display: inline-flex; align-items: center; }
+.choices button { font-size: 1.6rem; background: var(--pq-purple); border-color: var(--pq-purple); color: white; }
+.card button:disabled { opacity: .65; cursor: wait; }
+.coaching { min-height: 1.5em; color: var(--pq-muted); }
+
+/* Keep a child's work in its own column while help is opening or changing. */
+@media (min-width: 600px) {
+  .card[data-pip-play]:has(> [data-pip-coach]) {
+    --pip-line: clamp(5rem, min(13vw, 13dvh), 9rem);
+    display: grid;
+    width: min(100%, 66rem);
+    grid-template-columns: minmax(0, 1fr) min(47%, 30rem, calc(100% - 19rem));
+    align-items: start;
+    column-gap: .5rem;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .card[data-pip-play]:has(> [data-pip-coach]) .problem {
+    grid-area: 1 / 1;
+    min-width: 0;
+    border-radius: var(--pq-radius-card);
+    background: var(--pq-paper);
+    padding: .5rem clamp(.5rem, 1.5vw, 1rem) 1.25rem;
+    box-shadow: 0 12px 36px rgb(56 84 105 / 9%);
+  }
+  .card[data-pip-play]:has(> [data-pip-coach]) .problem h1 {
+    min-height: var(--pip-line);
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+    padding: .75rem .5rem;
+  }
+  .card .controls {
+    gap: .5rem;
+  }
+  .card .controls button {
+    padding-inline: clamp(.5rem, 1.5vw, 1.2rem);
+  }
+  .card .coaching {
+    margin-block: .5rem;
+  }
+}
+@media (min-width: 600px) and (max-width: 720px) {
+  /* Use part of the shell gutter so the four-column picture grid still fits. */
+  .card[data-pip-play]:has(> [data-pip-coach]) {
+    --pip-line: 4.75rem;
+    width: calc(100% + 1.5rem);
+    margin-inline: -.75rem;
+  }
+}

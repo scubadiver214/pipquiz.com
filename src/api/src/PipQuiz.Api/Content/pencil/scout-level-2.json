@@ -1,0 +1,206 @@
+{
+  "activityId": "pencil",
+  "ageBand": "scout",
+  "level": 2,
+  "title": "Pencil Path",
+  "items": [
+    {
+      "id": "pencil-scout-2-1",
+      "renderer": "path-trace",
+      "prompt": "Follow the path.",
+      "hint": "Start at the dot and follow the line.",
+      "config": {
+        "points": [
+          [
+            9,
+            77
+          ],
+          [
+            26,
+            21
+          ],
+          [
+            42,
+            75
+          ],
+          [
+            58,
+            24
+          ],
+          [
+            74,
+            77
+          ],
+          [
+            91,
+            21
+          ]
+        ],
+        "closed": false
+      },
+      "answer": {
+        "points": [
+          [
+            9,
+            77
+          ],
+          [
+            26,
+            21
+          ],
+          [
+            42,
+            75
+          ],
+          [
+            58,
+            24
+          ],
+          [
+            74,
+            77
+          ],
+          [
+            91,
+            21
+          ]
+        ],
+        "closed": false,
+        "tolerance": 24,
+        "coverage": 0.7
+      }
+    },
+    {
+      "id": "pencil-scout-2-2",
+      "renderer": "path-trace",
+      "prompt": "Follow the path.",
+      "hint": "Start at the dot and follow the line.",
+      "config": {
+        "points": [
+          [
+            91,
+            77
+          ],
+          [
+            74,
+            21
+          ],
+          [
+            58,
+            75
+          ],
+          [
+            42,
+            24
+          ],
+          [
+            26,
+            77
+          ],
+          [
+            9,
+            21
+          ]
+        ],
+        "closed": false
+      },
+      "answer": {
+        "points": [
+          [
+            91,
+            77
+          ],
+          [
+            74,
+            21
+          ],
+          [
+            58,
+            75
+          ],
+          [
+            42,
+            24
+          ],
+          [
+            26,
+            77
+          ],
+          [
+            9,
+            21
+          ]
+        ],
+        "closed": false,
+        "tolerance": 24,
+        "coverage": 0.7
+      }
+    },
+    {
+      "id": "pencil-scout-2-3",
+      "renderer": "path-trace",
+      "prompt": "Follow the path.",
+      "hint": "Start at the dot and follow the line.",
+      "config": {
+        "points": [
+          [
+            9,
+            23
+          ],
+          [
+            26,
+            79
+          ],
+          [
+            42,
+            25
+          ],
+          [
+            58,
+            76
+          ],
+          [
+            74,
+            23
+          ],
+          [
+            91,
+            79
+          ]
+        ],
+        "closed": false
+      },
+      "answer": {
+        "points": [
+          [
+            9,
+            23
+          ],
+          [
+            26,
+            79
+          ],
+          [
+            42,
+            25
+          ],
+          [
+            58,
+            76
+          ],
+          [
+            74,
+            23
+          ],
+          [
+            91,
+            79
+          ]
+        ],
+        "closed": false,
+        "tolerance": 24,
+        "coverage": 0.7
+      }
+    }
+  ]
+}

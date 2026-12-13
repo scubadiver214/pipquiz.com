@@ -1,0 +1,148 @@
+.board {
+  margin: 1.25rem auto;
+}
+.board button:focus-visible {
+  outline: 3px solid #42339b;
+  outline-offset: 3px;
+}
+.board button:not(:disabled):hover {
+  background: #f3f0ff;
+}
+.options {
+  display: grid;
+  margin: 1rem auto;
+  max-width: 24rem;
+  gap: 0.65rem;
+}
+.options button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.25rem;
+}
+.options button span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.coins,
+.actions,
+.flowers,
+.hands,
+.signals {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.coins {
+  font-size: 1.8rem;
+}
+.coins i {
+  display: block;
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 4px solid #cd7415;
+  background: #ffd23f;
+  box-shadow: inset 0 0 0 3px #ffe994;
+  border-radius: 50%;
+}
+.coins i[data-crossed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: -25%;
+  width: 150%;
+  height: 4px;
+  background: #33255a;
+  transform: rotate(-45deg);
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.board .hands button {
+  min-height: 8rem;
+  flex: 1 1 12rem;
+  font-size: 1.45rem;
+  background: #e6f6fe;
+}
+.board .hands button + button {
+  background: #fff2bc;
+}
+.board .signals button {
+  padding: 0;
+  width: min(45%, 11rem);
+  border: 2px solid transparent;
+  border-radius: 1rem;
+}
+.signals svg {
+  display: block;
+  width: 100%;
+}
+.flower {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-transform: capitalize;
+}
+.flower i {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 2px solid var(--pq-navy);
+}
+.flowers {
+  padding: 0.8rem 0.25rem;
+  gap: 1rem;
+  background: #e3f7e5;
+  border-radius: 1.25rem;
+  margin-block: 1rem;
+}
+.board .flowers button {
+  padding: 0.7rem;
+  width: 6.1rem;
+  height: 6.1rem;
+  border-radius: 42% 24% 42% 24%;
+  box-shadow: 0 4px 0 #9acdae;
+}
+.maze,
+.trace {
+  width: min(100%, 21rem);
+  display: grid;
+  margin: auto;
+  touch-action: none;
+  user-select: none;
+}
+.maze {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.maze span {
+  background: #d6f2ff;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 0.65rem;
+  font-size: 1.65rem;
+}
+.maze span[data-visited="true"] {
+  background: #b6e8d5;
+}
+.trace {
+  background: #f9f7ff;
+  border-radius: 1rem;
+  cursor: crosshair;
+}
+@media (max-width: 400px) {
+  .board .actions button {
+    padding: 0.5rem;
+  }
+}

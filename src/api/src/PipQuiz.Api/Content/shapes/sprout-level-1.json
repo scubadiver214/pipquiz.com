@@ -1,0 +1,95 @@
+{
+  "activityId": "shapes",
+  "ageBand": "sprout",
+  "level": 1,
+  "title": "Shape Shop",
+  "items": [
+    {
+      "id": "shapes-sprout-1-1",
+      "renderer": "choose-one",
+      "prompt": "Match the shadow.",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "triangle"
+          },
+          {
+            "id": "c",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "triangle"
+        ],
+        "shadow": true
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "shapes-sprout-1-2",
+      "renderer": "choose-one",
+      "prompt": "Match the shadow.",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "triangle"
+          },
+          {
+            "id": "c",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "square"
+        ],
+        "shadow": true
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    },
+    {
+      "id": "shapes-sprout-1-3",
+      "renderer": "choose-one",
+      "prompt": "Match the shadow.",
+      "hint": "Look at the edges and corners.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "circle"
+          },
+          {
+            "id": "b",
+            "label": "triangle"
+          },
+          {
+            "id": "c",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "circle"
+        ],
+        "shadow": true
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "activityId": "hands",
+  "ageBand": "sprout",
+  "level": 3,
+  "title": "Both Hands",
+  "items": [
+    {
+      "id": "hands-sprout-3-1",
+      "renderer": "dual-tap",
+      "prompt": "Tap the sides in order.",
+      "hint": "Read from the first side to the last.",
+      "config": {
+        "pattern": [
+          "left",
+          "right",
+          "left"
+        ]
+      },
+      "answer": {
+        "taps": [
+          "left",
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "id": "hands-sprout-3-2",
+      "renderer": "dual-tap",
+      "prompt": "Tap the sides in order.",
+      "hint": "Read from the first side to the last.",
+      "config": {
+        "pattern": [
+          "left",
+          "left",
+          "right"
+        ]
+      },
+      "answer": {
+        "taps": [
+          "left",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "id": "hands-sprout-3-3",
+      "renderer": "dual-tap",
+      "prompt": "Tap the sides in order.",
+      "hint": "Read from the first side to the last.",
+      "config": {
+        "pattern": [
+          "right",
+          "left",
+          "right"
+        ]
+      },
+      "answer": {
+        "taps": [
+          "right",
+          "left",
+          "right"
+        ]
+      }
+    }
+  ]
+}

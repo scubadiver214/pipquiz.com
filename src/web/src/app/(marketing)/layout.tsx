@@ -1,3 +1,4 @@
+import { PipDock } from "@/features/pip/PipProvider";
 import type { ReactNode } from "react";
 import Shell from "@/components/Shell";
 import { getParent } from "@/features/auth/session";
@@ -8,5 +9,10 @@ import { getParent } from "@/features/auth/session";
  */
 export default async function MarketingLayout({ children }: Readonly<{ children: ReactNode }>) {
   const parent = await getParent();
-  return <Shell signedIn={parent !== null}>{children}</Shell>;
+  return (
+    <Shell signedIn={parent !== null}>
+      {parent && <PipDock />}
+      {children}
+    </Shell>
+  );
 }

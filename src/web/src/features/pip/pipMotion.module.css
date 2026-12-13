@@ -1,0 +1,373 @@
+.stage {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sign: 1;
+  --size: var(--wide);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  width: max-content;
+  max-width: 100%;
+  padding: 12px;
+  margin-left: auto;
+  isolation: isolate;
+  color: #29215b;
+  text-align: left;
+  line-height: 1.45;
+  font-size: 1rem;
+}
+.stage[hidden] {
+  display: none;
+}
+.stage[data-side="left"] {
+  align-items: flex-start;
+  margin: 0 auto 0 0;
+  --sign: -1;
+}
+.stage[data-placement="floating"] {
+  position: fixed;
+  z-index: 4;
+  margin: 0;
+}
+.stage[data-expanded="true"] {
+  width: min(calc(var(--bubble) + 24px), 100%);
+  gap: 0.65rem;
+}
+.stage[data-placement="inline"][data-expanded="true"] {
+  margin-inline: auto;
+}
+.stage[data-placement="inline"] {
+  --size: var(--compact);
+}
+.cluster {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.25rem;
+}
+.stage[data-side="left"] .cluster {
+  flex-direction: row;
+}
+.talk,
+.dismiss,
+.launcher {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: #493480;
+}
+.dismiss,
+.launcher {
+  background: #fff;
+  border: 1px solid #e3dcfb;
+  padding: 0.5rem 0.9rem;
+  min-height: 44px;
+  box-shadow: 0 3px 10px #36207014;
+  border-radius: 2rem;
+}
+.dismiss {
+  font-size: 0.9rem;
+}
+.launcher::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #744ed4;
+  margin-right: 0.5rem;
+}
+.talk {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  background: none;
+  border-radius: 45%;
+}
+.talk:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 1px;
+  width: 48%;
+  height: 6%;
+  border-radius: 50%;
+  background: #47307924;
+  filter: blur(2px);
+}
+.talk:has([data-guiding])::after {
+  opacity: 0;
+}
+.actor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+}
+.actor > span {
+  max-width: 100%;
+  max-height: 100%;
+}
+.actor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stage button:focus-visible {
+  outline: 3px solid #5942ce;
+  outline-offset: 3px;
+}
+.stage[data-state="peeking"] .actor {
+  animation: peek var(--duration) ease-out both;
+}
+.stage[data-state="entering"] .actor {
+  animation: pop var(--duration) var(--spring) both;
+}
+.stage[data-state="entering"][data-variation="peek"] .actor {
+  animation-name: emerge;
+}
+.stage[data-state="entering"][data-variation="climb"] .actor {
+  animation: climb var(--duration) ease-out both;
+}
+.stage[data-state="entering"][data-variation="drop"] .actor {
+  animation-name: drop;
+}
+.stage[data-state="entering"][data-variation="slide"] .actor {
+  animation-name: slide;
+}
+.stage[data-state="bouncing"] .actor {
+  animation: hops var(--beat) ease-in-out var(--beats);
+}
+.stage[data-state="bouncing"] .talk {
+  animation: arrive var(--duration) ease-out;
+}
+.stage[data-state="entering"] .actor [data-part="eraser"],
+.stage[data-state="bouncing"] .actor [data-part="eraser"] {
+  animation: follow var(--duration) ease-out;
+}
+.stage[data-state="exiting"] .actor {
+  animation: retreat var(--duration) ease-in both;
+}
+.stage[data-state="exiting"][data-variation="sink"] .actor {
+  animation-name: sink;
+}
+.stage[data-state="exiting"][data-variation="goodbye"] .actor {
+  animation-name: goodbye;
+}
+.stage[data-state="repositioning"] .actor {
+  animation: hops var(--duration) ease-in-out;
+}
+.stage[data-state="sleeping"] .actor {
+  transform: translateY(4%) rotate(11deg);
+  transition: transform 0.75s ease-in-out;
+}
+.stage[data-state="blink"] .actor [data-part^="eye-"],
+.stage[data-state="speaking"] .actor [data-part^="eye-"] {
+  animation: blink 240ms ease-in-out;
+}
+.stage[data-state="speaking"] .actor [data-part^="eye-"] {
+  animation-delay: 830ms;
+}
+.stage[data-state="speaking"] .actor [data-part^="pupil-"],
+.stage[data-state="listening"] .actor [data-part^="pupil-"] {
+  transform: translate(calc(-11% * var(--sign)), -15%);
+}
+.stage[data-state="thinking"] .actor {
+  animation: nod 370ms ease-out;
+}
+.stage[data-state="nod"] .actor {
+  animation: nod var(--duration) ease-in-out;
+}
+.stage[data-state="wave"] .actor {
+  animation: wave var(--duration) ease-in-out;
+}
+.stage[data-state="sway"] .actor {
+  animation: sway var(--duration) ease-in-out;
+}
+.stage[data-state="tilt"] .actor {
+  animation: tilt var(--duration) ease-in-out;
+}
+.stage[data-state="glance"] .actor [data-part^="pupil-"] {
+  animation: glance var(--duration) ease-in-out;
+}
+.stage[data-state="curious"] .actor {
+  animation: wave var(--duration) ease-in-out;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.35, 0.2);
+    opacity: 0;
+  }
+}
+@keyframes peek {
+  from {
+    transform: translateX(calc(24% * var(--sign))) scale(0.64);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(calc(10% * var(--sign))) rotate(calc(-14deg * var(--sign))) scale(0.83);
+  }
+}
+@keyframes emerge {
+  from {
+    transform: translateX(calc(10% * var(--sign))) rotate(calc(-14deg * var(--sign))) scale(0.83);
+  }
+}
+@keyframes climb {
+  0% {
+    transform: translateY(16%) scale(0.4);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(-6%) rotate(8deg);
+  }
+  68% {
+    transform: translateY(2%) scale(1.06, 0.92);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-18%) scale(0.64, 1.16);
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(calc(22% * var(--sign))) rotate(14deg) scale(0.68);
+    opacity: 0;
+  }
+}
+@keyframes hops {
+  16%,
+  88% {
+    transform: scale(1.06, 0.92);
+  }
+  52% {
+    transform: translateY(calc(-1 * var(--hop))) scale(0.94, 1.05);
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateX(calc(18% * var(--sign)));
+    opacity: 0;
+  }
+}
+@keyframes follow {
+  24%,
+  70% {
+    transform: translateY(10%) scaleY(0.89);
+  }
+  49% {
+    transform: translateY(-6%) scaleY(1.06);
+  }
+}
+@keyframes retreat {
+  20% {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: translateX(calc(22% * var(--sign))) scale(0.55);
+    opacity: 0;
+  }
+}
+@keyframes sink {
+  30% {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: translateY(12%) scale(0.4, 0.25);
+    opacity: 0;
+  }
+}
+@keyframes goodbye {
+  22% {
+    transform: rotate(13deg);
+  }
+  45% {
+    transform: rotate(-12deg);
+  }
+  72% {
+    transform: translateY(-8%);
+  }
+  to {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes wave {
+  30% {
+    transform: rotate(9deg);
+  }
+  65% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: translateY(4%) scale(1.02, 0.91);
+  }
+}
+@keyframes sway {
+  30% {
+    transform: rotate(4deg);
+  }
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes tilt {
+  45%,
+  65% {
+    transform: rotate(calc(-10deg * var(--sign)));
+  }
+}
+@keyframes glance {
+  40%,
+  72% {
+    transform: translateX(calc(-15% * var(--sign)));
+  }
+}
+.stage[data-still="true"] *,
+.stage[data-still="true"] {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* When the margins are too narrow for a floating lesson, make the hub a
+   two-column layout. Both columns keep their own controls reachable. */
+@media (min-width: 1100px) {
+  main:has(> [data-pip-dock] .stage[data-hub="true"][data-placement="inline"][data-expanded="true"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 376px;
+    align-items: start;
+    gap: 1rem;
+  }
+  [data-pip-dock]:has(.stage[data-hub="true"][data-placement="inline"][data-expanded="true"]) {
+    grid-area: 1 / 2;
+    position: sticky;
+    top: 1rem;
+    margin-top: 3rem;
+  }
+  .stage[data-placement="inline"][data-expanded="true"] {
+    --size: var(--wide);
+  }
+}

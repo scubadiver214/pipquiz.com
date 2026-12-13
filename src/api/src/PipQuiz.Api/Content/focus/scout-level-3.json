@@ -1,0 +1,47 @@
+{
+  "activityId": "focus",
+  "ageBand": "scout",
+  "level": 3,
+  "title": "Focus Find",
+  "items": [
+    {
+      "id": "focus-scout-3-1",
+      "renderer": "grid-find",
+      "prompt": "Which star changed its center?",
+      "hint": "Remember where the hollow stars sit.",
+      "config": {
+        "before": ["star", "star-dim", "moon", "star", "moon", "star", "star-dim", "moon", "star-dim", "moon", "star", "star", "moon", "star", "star-dim", "moon"],
+        "cells": ["star", "star-dim", "moon", "star", "moon", "star", "star-dim", "moon", "star-dim", "moon", "star-dim", "star", "moon", "star", "star-dim", "moon"]
+      },
+      "answer": {
+        "index": 10
+      }
+    },
+    {
+      "id": "focus-scout-3-2",
+      "renderer": "grid-find",
+      "prompt": "Which tide-pool picture changed?",
+      "hint": "Compare the shapes row by row.",
+      "config": {
+        "before": ["fish", "coral", "spiral", "crab", "coral", "spiral", "fish", "coral", "spiral", "crab", "coral", "fish", "coral", "fish", "crab", "spiral"],
+        "cells": ["fish", "spiral", "spiral", "crab", "coral", "spiral", "fish", "coral", "spiral", "crab", "coral", "fish", "coral", "fish", "crab", "spiral"]
+      },
+      "answer": {
+        "index": 1
+      }
+    },
+    {
+      "id": "focus-scout-3-3",
+      "renderer": "grid-find",
+      "prompt": "Which leaf picture changed?",
+      "hint": "Look at the tips on each leaf.",
+      "config": {
+        "before": ["leaf", "maple", "seedling", "maple", "seedling", "leaf", "maple", "leaf", "maple", "seedling", "leaf", "seedling", "leaf", "maple", "seedling", "leaf"],
+        "cells": ["leaf", "maple", "seedling", "maple", "seedling", "leaf", "maple", "leaf", "maple", "seedling", "leaf", "seedling", "leaf", "leaf", "seedling", "leaf"]
+      },
+      "answer": {
+        "index": 13
+      }
+    }
+  ]
+}

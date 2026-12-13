@@ -1,0 +1,387 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Child } from "../children/api";
+import { arithmetic, coachingLimits, helpSteps, intervention, type Offer } from "./coaching";
+import type { Assistance, GameChannel, GameContext, Help } from "./gameEvents";
+import { pipApi, preferences, type Preferences } from "./pipApi";
+import PipAvatar, { type PipState } from "./PipAvatar";
+import ReadAloud from "./lessons/ReadAloud";
+import PipLine from "./PipLine";
+import { useReducedMotion } from "./useReducedMotion";
+import { pipSound } from "./pipSound";
+import { useSchedules } from "./PipProvider";
+import { record } from "./interaction";
+import { pipConfig } from "./pipConfig";
+import { pick } from "./motion";
+import { busyPage } from "./usePipPosition";
+import styles from "./coach.module.css";
+
+const Lesson = dynamic(() => import("./lessons/Lesson"));
+type Props = {
+  child: Pick<Child, "id" | "ageBand" | "calmMode" | "soundOn">;
+  channel: GameChannel;
+  busy: boolean;
+  mood: "idle" | "cheer" | "think" | "oops";
+  hint: () => Promise<boolean>;
+  pause: () => void;
+};
+const prompts: Record<Offer, string> = {
+  encourage: "That’s a tricky one. Take your time. Would you like a clue?",
+  slow: "Let’s slow down and look at one part at a time. Want a clue?",
+  clue: "Let’s try a new way. Would you like a clue?",
+  visual: "Want to see how it works, one step at a time?",
+  check: "Want a little help, or more time to think?",
+  break: "How about a stretch and a little brain break?",
+  celebrate: "You kept going and figured it out. Nice work!",
+  friendly: "Here’s a riddle. What has hands but can’t clap?",
+};
+const alternatives: Partial<Record<Offer, string>> = {
+  encourage: "Want to try a little clue together?",
+  slow: "There’s time to think. Shall we look at one part?",
+  clue: "Want a little hint to get started?",
+  visual: "Shall we count it out together?",
+  check: "I’m here if you’d like a hand.",
+  celebrate: "You finished the level! Nice work.",
+  break: "Time to stretch? You can pause here.",
+};
+
+export default function GameCoach(props: Props) {
+  const { child, channel } = props;
+  const reduced = useReducedMotion();
+  const { data: prefs } = useQuery(preferences(child.id));
+  const game = useSyncExternalStore(channel.subscribe, channel.snapshot, channel.snapshot);
+  if (!prefs?.enabled || !game.question || game.phase === "exited") return null;
+  return (
+    <CoachPanel
+      key={[
+        child.id,
+        game.sessionId,
+        game.question.id,
+        game.phase,
+        prefs.educationalHints,
+        prefs.instructionalAnimations,
+        prefs.preset,
+        prefs.randomAppearances,
+      ].join("-")}
+      {...props}
+      prefs={prefs}
+      game={game}
+      still={reduced || child.calmMode || prefs.animations === "reduced"}
+    />
+  );
+}
+
+function CoachPanel({
+  child,
+  channel,
+  busy,
+  mood,
+  hint,
+  pause,
+  prefs,
+  game,
+  still,
+}: Props & {
+  prefs: Preferences;
+  game: GameContext;
+  still: boolean;
+}) {
+  const sessions = useSchedules();
+  const [line, setLine] = useState("");
+  const [engaged, setEngaged] = useState(false);
+  const [offer, setOffer] = useState<Offer | "manual" | null>(null);
+  const [step, setStep] = useState(-1);
+  const [showLesson, setLesson] = useState(false);
+  const [answer, setAnswer] = useState(false);
+  const [spoken, setSpoken] = useState("");
+  const [quiet, setQuiet] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const client = useQueryClient();
+  const playing = game.phase === "playing";
+  const canHelp = playing && prefs.educationalHints;
+  const math = canHelp && prefs.instructionalAnimations ? arithmetic(game) : null;
+  const steps = helpSteps(game, child.ageBand === "scout");
+  const visualFirst = math && (prefs.preferredHelp === "visual" || game.misses >= coachingLimits.visualAt);
+  const suggested = visualFirst ? "visual" : "clue";
+  const canSpeak = prefs.narration && child.soundOn;
+
+  function remember(action: Assistance) {
+    channel.interact(action);
+    if (!prefs.persistHistory || !game.sessionId) return;
+    // Best effort. A history outage cannot block a child's turn or affect scoring.
+    void pipApi(child.id, "assistance", "POST", {
+      sessionId: game.sessionId,
+      itemId: game.question?.id,
+      ...action,
+    }).catch(() => undefined);
+  }
+
+  const check = useEffectEvent(() => {
+    if (busyPage() || busy || quiet || offer) return;
+    const schedule = sessions(child.id);
+    const now = Date.now();
+    const decision = intervention(game, prefs, schedule, still, now);
+    if (!decision) return;
+    record(schedule, now, coachingLimits.gapMs[prefs.frequency], "appeared");
+    if (decision === "break") schedule.breakShown = true;
+    const alternative = alternatives[decision];
+    schedule.lastLine = alternative
+      ? pick([prompts[decision], alternative], schedule.lastLine)
+      : prompts[decision];
+    setLine(schedule.lastLine);
+    if (decision !== "break" && canHelp) remember({ kind: suggested, stage: "offered" });
+    setOffer(decision);
+  });
+  useEffect(() => {
+    if (busy || offer || quiet) return;
+    const run = setTimeout(check, 0);
+    return () => clearTimeout(run);
+  }, [game, busy, offer, quiet, prefs, still]);
+
+  useEffect(() => {
+    if (!playing || game.timed || offer || quiet || !prefs.randomAppearances || still) return;
+    let idle: ReturnType<typeof setTimeout>;
+    let rest: ReturnType<typeof setTimeout>;
+    let lastActive = Date.now();
+    const arm = () => {
+      clearTimeout(idle);
+      clearTimeout(rest);
+      if (document.hidden) return;
+      const now = Date.now();
+      const slow = Math.max(lastActive + 10_000, game.presented + coachingLimits.slowMs);
+      idle = setTimeout(
+        () => channel.signal("USER_IDLE"),
+        Math.max(0, Math.min(slow, lastActive + coachingLimits.idleMs) - now),
+      );
+      if (prefs.breakReminders && !sessions(child.id).breakShown) {
+        rest = setTimeout(
+          () => channel.signal("SESSION_DURATION_THRESHOLD"),
+          Math.max(10_100, game.started + coachingLimits.breakMs - now),
+        );
+      }
+    };
+    function activity() {
+      if (Date.now() - lastActive < 500) return;
+      lastActive = Date.now();
+      channel.signal("USER_ACTIVE");
+      arm();
+    }
+    arm();
+    window.addEventListener("keydown", activity);
+    window.addEventListener("pointerdown", activity);
+    document.addEventListener("visibilitychange", activity);
+    return () => {
+      clearTimeout(idle);
+      clearTimeout(rest);
+      window.removeEventListener("keydown", activity);
+      window.removeEventListener("pointerdown", activity);
+      document.removeEventListener("visibilitychange", activity);
+    };
+  }, [
+    channel,
+    playing,
+    game.timed,
+    game.presented,
+    game.started,
+    offer,
+    quiet,
+    prefs,
+    sessions,
+    child.id,
+    still,
+  ]);
+
+  const ignore = useEffectEvent(() => {
+    setOffer(null);
+    setQuiet(true);
+  });
+  useEffect(() => {
+    if (!offer || offer === "manual" || engaged || step >= 0) return;
+    const timer = setTimeout(ignore, offer === "celebrate" ? 4800 : pipConfig.leave);
+    return () => clearTimeout(timer);
+  }, [offer, engaged, step]);
+  function close(dismiss = false) {
+    if (canHelp && step < 0 && offer !== "break") remember({ kind: suggested, stage: "declined" });
+    setOffer(null);
+    setSpoken("");
+    setQuiet(true);
+    setStep(-1);
+    setLesson(false);
+    setAnswer(false);
+    record(
+      sessions(child.id),
+      Date.now(),
+      coachingLimits.gapMs[prefs.frequency],
+      dismiss ? "declined" : "manual",
+    );
+    if (dismiss) {
+      void pipApi(child.id, "dismiss", "POST")
+        .then(() => client.invalidateQueries({ queryKey: preferences(child.id).queryKey }))
+        .catch(() => undefined);
+    }
+    launcher.current?.focus({ preventScroll: true });
+  }
+  async function accept(kind: Help) {
+    if (busy || !canHelp) return;
+    if (!game.hints && !(await hint())) return;
+    if (channel.snapshot().question?.id !== game.question?.id || channel.snapshot().phase !== "playing")
+      return;
+    remember({ kind, stage: "accepted" });
+    setStep(kind === "visual" ? 1 : 0);
+    setLesson(kind === "visual");
+  }
+  function message() {
+    if (step >= 0) return steps[step];
+    if (answer) return "A clock!";
+    // Upgrade an existing offer in place. Never open another bubble on top of it.
+    if (offer === "slow" || offer === "encourage") {
+      if (game.misses >= coachingLimits.visualAt && math) return prompts.visual;
+      if (game.misses >= coachingLimits.clueAt) return prompts.clue;
+    }
+    if (offer && offer !== "manual") return line;
+    if (game.phase === "paused") return "Take all the time you need.";
+    if (game.phase === "complete") return "You finished the level! What was your favorite part?";
+    if (!canHelp) return "Take your time. You can pause whenever you like.";
+    if (game.level > 1) return "A new challenge! Let’s take it one part at a time.";
+    return game.objective + ". Want to try it together?";
+  }
+  const text = message();
+  function pose(): PipState {
+    if (game.phase === "paused") return "resting";
+    if (game.phase === "complete" && prefs.achievementCelebrations) return "celebrating";
+    if (showLesson) return "teaching";
+    if (busy || (mood === "oops" && text !== spoken)) return "thinking";
+    if (game.activity === "pencil" && mood === "think") return "writing";
+    return text === spoken ? "listening" : "talking";
+  }
+  return (
+    <aside
+      className={styles.coach}
+      data-pip-coach=""
+      data-expanded={!!offer}
+      data-mood={mood}
+      aria-label="Pip’s help"
+      onKeyDown={(e) => {
+        if (offer && e.key === "Escape") close();
+      }}
+    >
+      <button
+        type="button"
+        className={styles.launch}
+        ref={launcher}
+        aria-expanded={!!offer}
+        aria-label={offer ? "Minimize Pip" : "Ask Pip"}
+        onClick={() => {
+          if (offer) return close();
+          if (prefs.sound && child.soundOn) pipSound();
+          setOffer("manual");
+        }}
+      >
+        {offer && (
+          <span className={styles.character}>
+            <PipAvatar
+              state={pose()}
+              size={68}
+              reduced={still}
+              guide={
+                game.timed || busy || !prefs.instructionalAnimations || !canHelp
+                  ? undefined
+                  : showLesson
+                    ? "lesson"
+                    : offer === "manual" && step < 0
+                      ? "clue"
+                      : undefined
+              }
+            />
+          </span>
+        )}
+        {!offer && (
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 4h16q2 0 2 2v10q0 2-2 2h-8l-6 4v-4H4q-2 0-2-2V6q0-2 2-2Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            {[7, 12, 17].map((x) => (
+              <circle key={x} cx={x} cy="11" r="1.3" fill="currentColor" />
+            ))}
+          </svg>
+        )}
+        {offer ? <span className={styles.minimize}>Minimize Pip</span> : "Ask Pip"}
+      </button>
+      {offer && (
+        <div className={styles.identity}>
+          <strong>Pip</strong> Computer learning buddy
+        </div>
+      )}
+      {offer && (
+        <div
+          className={styles.panel}
+          data-still={still}
+          onFocus={() => setEngaged(true)}
+          onPointerDown={() => setEngaged(true)}
+          onClick={(event) => {
+            if (!(event.target as Element).closest("button,input,select,a"))
+              event.currentTarget.querySelector<HTMLButtonElement>("[data-skip]")?.click();
+          }}
+        >
+          <PipLine key={text} text={text} reduced={still} onFinish={() => setSpoken(text)} />
+          {showLesson && math && <Lesson spec={math} reduced={still} narration={canSpeak} />}
+          {(still || text === spoken) && (
+            <div className={styles.actions}>
+              {canHelp && offer !== "break" && (
+                <>
+                  {step < 0 && (
+                    <button
+                      data-pip-point={!visualFirst ? "clue" : undefined}
+                      disabled={busy}
+                      onClick={() => void accept("clue")}
+                    >
+                      Give me a clue
+                    </button>
+                  )}
+                  {step >= 0 && step < steps.length - 1 && (
+                    <button
+                      onClick={() => {
+                        setStep(step + 1);
+                        if (step === 2) setLesson(false);
+                      }}
+                    >
+                      {step === 0 ? "Guide me" : step === 1 ? "Step by step" : "A different example"}
+                    </button>
+                  )}
+                  {math && !showLesson && (
+                    <button
+                      data-pip-point={visualFirst ? "clue" : undefined}
+                      className={visualFirst ? styles.first : undefined}
+                      disabled={busy}
+                      onClick={() => void accept("visual")}
+                    >
+                      Show me how
+                    </button>
+                  )}
+                </>
+              )}
+              {offer === "friendly" && !answer && <button onClick={() => setAnswer(true)}>Tell me!</button>}
+              {playing && (
+                <button disabled={busy} onClick={pause}>
+                  Take a break
+                </button>
+              )}
+              {canSpeak && <ReadAloud key={text} text={text} />}
+              <button onClick={() => close()}>{playing ? "Let me try" : "Thanks, Pip"}</button>
+              <button onClick={() => close(true)}>Maybe later</button>
+            </div>
+          )}
+          {canHelp && game.sessionId && step < 0 && !game.hints && offer !== "break" && (
+            <small>A clue or a lesson uses one game hint.</small>
+          )}
+        </div>
+      )}
+    </aside>
+  );
+}

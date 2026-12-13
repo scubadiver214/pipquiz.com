@@ -8,7 +8,9 @@ PipQuiz is an educational activity. It does not diagnose ADHD or any other condi
 
 ## Status
 
-The product is designed and the build has started. Slices 01, 02, 03, 03b, and 04 are in `src/`: the local host, the database, the migration runner, an API health check, the public home page in the site’s design, parent sign-in with an account page, email verification from a mailed link, and child profiles. There is no activity yet. Plans, prompts, brand art, and the visual reference live in this directory. `src/README.md` has the run command. Progress is in [ai/specs/phases.md](ai/specs/phases.md).
+All numbered slices through 26 are ready for local review. Choose a child on `/account`, then open `/hub` for the daily pair and all ten activities. Sprout and Scout each have 27 regular levels plus the branching story “Pip and the Extra Cookie.” The hub also opens the family scoreboard and Avatar Studio. A parent can adjust Pip or review saved conversations in Account.
+
+See [local setup](src/README.md), [verification](ai/specs/phases.md), and [public launch requirements](src/RELEASE.md).
 
 ## Mission
 
@@ -51,12 +53,34 @@ Every play screen has a Break button and a Speak button. A parent can turn on ca
 | Story | Follow one short branching picture story. Choices only |
 | Pencil control | Trace a thick path on the screen |
 | Both hands | Repeat a left and right pattern on two large buttons |
-| Shapes and color | Match a shadow, sort a color, or count shapes |
+| Shapes and color | Match a shadow, count shapes, or spot the odd shape |
 | Stop and go | Tap when the instruction says tap, and wait when it says wait |
+
+## Bonus games
+
+**Pips Math Puzzle** is available on the homepage, in the hub and at
+`/bonus/pips-math-puzzle`. A guest can play without signing up. Find a sum or
+product in each group, then use those answers to solve the Pip Finale. Tiny Pips
+starts with dots and small sums. Multiplication starts at Brainy Pips.
+
+Practice is untimed. A count-up clock is optional. Bonus stars stay on the device
+and have no effect on daily activities, family stars or avatar unlocks. Each selected
+child has a separate device save. Guests on the same browser share a guest save.
+Use **My progress → Clear progress** to remove the current save and its settings.
+
+See the [math puzzle rules and verification](docs/pips-math-puzzle/implementation-plan.md).
+
+**Pip’s Pattern Lab** opens at `/bonus/pattern-lab` from those same two places.
+Turn and arrange two to eight tiles to match a target. Each completed tier unlocks
+the next. Hints, pause, undo and an optional clock are available. Guest progress
+stays in the browser. A selected child’s puzzle, preferences and personal bests
+save to their profile, and badges appear on the hub and family scoreboard.
+
+See [Pattern Lab controls, saves and checks](docs/pattern-lab/README.md).
 
 ## Tech stack
 
-These are the targets for PipQuiz’s own projects. The scaffold installs the web, API, data, and local-host rows. Auth arrived with slice 03. Playwright arrives with its slice. Installed versions are recorded in [ai/specs/decisions.md](ai/specs/decisions.md).
+Playwright runs the family demo against the local Aspire stack. Installed versions are recorded in [ai/specs/decisions.md](ai/specs/decisions.md).
 
 | Layer | Choice |
 | --- | --- |
@@ -68,14 +92,14 @@ These are the targets for PipQuiz’s own projects. The scaffold installs the we
 | API | .NET 10 Minimal API |
 | Data access | Dapper and FluentMigrator |
 | Auth | Parent email and password. Cookie session. `PasswordHasher` from Identity.Core. Email confirmed from a mailed link |
-| Mail | SMTP through MailKit. Mailpit catches it locally. The provider for a public site is not chosen |
+| Mail | Mailpit captures local mail. Mailgun is selected for production |
 | Database | PostgreSQL 17, database name `pipquiz` |
 | Local host | Aspire 17 (`src/apphost.cs`) |
 | API tests | xUnit and Testcontainers |
 
-The API grades every answer, writes stars, and decides unlocks. The browser renders the prompt the API returns. Answer keys stay on the server.
+For the ten regular activities, the API grades every answer, writes stars, and decides unlocks. The browser renders the prompt the API returns. Answer keys stay on the server.
 
-A child is a profile on the parent’s household: a display name and an age band. There is no child password and no public child profile. The product has no chat and no advertising.
+A child is a profile in the parent’s household with a display name and an age band. There is no child password or public child profile. Pip offers local coaching, interactive lessons and scripted conversation. Typed messages, microphone access and optional server-side AI start off. See the [Pip implementation and review guide](ai/specs/pip-intelligent-animation/IMPLEMENTATION.md) for parent controls, history retention and release checks. There is no messaging between players and no advertising.
 
 ## Repository
 
@@ -88,12 +112,12 @@ pipquiz.com/
   deploy/railway.md  Railway service layout and variables
   assets/            brand art; pipquiz-main.png is the site logo, pipquiz-pq.png is the favicon
   assets/kidza/      purchased Kidza theme, the design template
-  assets/kakooma/    later game idea notes (Pips Math Puzzle)
-  assets/uzzle/      later game idea notes (Pip’s Pattern Lab)
+  assets/kakooma/    original plan for Pips Math Puzzle
+  assets/uzzle/      original plan for Pip’s Pattern Lab
   ai/PLAN.md         short pointer into ai/specs/
   ai/briefs/         notes for people outside the build (includes initial.md)
   ai/specs/          architecture, phases, decisions, and slice prompts
-  src/               application code; slices 01, 02, 03, 03b, and 04 so far
+  src/               application code
     apphost.cs       Aspire host (local only): Postgres, migrations, API, web
     api/             .NET solution + Dockerfiles for Railway
     web/             Next.js app + Dockerfile for Railway

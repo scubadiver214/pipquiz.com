@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using PipQuiz.Api.Email;
 
 namespace PipQuiz.Api.Tests.Fixtures;
@@ -30,6 +31,9 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
 
     /// <summary>The recording sender this factory's API wrote to. One per factory.</summary>
     public RecordingEmailSender Email { get; } = new();
+
+    /// <summary>Set before the first client is created to capture log lines for that host.</summary>
+    public ConcurrentQueue<string>? Logs { get; set; }
 
     public PipQuizApiFactory(
         string connectionString,
@@ -83,6 +87,11 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton(_clock);
             }
+
+            if (Logs is not null)
+            {
+                services.AddSingleton<ILoggerProvider>(new ListLogProvider(Logs));
+            }
         });
     }
 
@@ -104,6 +113,33 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
         });
         client.DefaultRequestHeaders.Add(TestRemoteIpStartupFilter.HeaderName, callerIp);
         return client;
+    }
+}
+
+/// <summary>Keeps every formatted log line so a test can show a message body never landed there.</summary>
+file sealed class ListLogProvider(ConcurrentQueue<string> lines) : ILoggerProvider
+{
+    public ILogger CreateLogger(string categoryName) => new ListLog(lines);
+
+    public void Dispose()
+    {
+    }
+
+    private sealed class ListLog(ConcurrentQueue<string> lines) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            lines.Enqueue(formatter(state, exception));
+        }
     }
 }
 

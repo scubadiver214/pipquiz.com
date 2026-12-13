@@ -1,0 +1,74 @@
+{
+  "activityId": "hands",
+  "ageBand": "scout",
+  "level": 3,
+  "title": "Both Hands",
+  "items": [
+    {
+      "id": "hands-scout-3-1",
+      "renderer": "dual-tap",
+      "prompt": "Tap the sides in order.",
+      "hint": "Read from the first side to the last.",
+      "config": {
+        "pattern": [
+          "left",
+          "right",
+          "left",
+          "left"
+        ]
+      },
+      "answer": {
+        "taps": [
+          "left",
+          "right",
+          "left",
+          "left"
+        ]
+      }
+    },
+    {
+      "id": "hands-scout-3-2",
+      "renderer": "dual-tap",
+      "prompt": "Tap the sides in order.",
+      "hint": "Read from the first side to the last.",
+      "config": {
+        "pattern": [
+          "left",
+          "left",
+          "right",
+          "left"
+        ]
+      },
+      "answer": {
+        "taps": [
+          "left",
+          "left",
+          "right",
+          "left"
+        ]
+      }
+    },
+    {
+      "id": "hands-scout-3-3",
+      "renderer": "dual-tap",
+      "prompt": "Tap the sides in order.",
+      "hint": "Read from the first side to the last.",
+      "config": {
+        "pattern": [
+          "right",
+          "left",
+          "right",
+          "right"
+        ]
+      },
+      "answer": {
+        "taps": [
+          "right",
+          "left",
+          "right",
+          "right"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+.coach {
+  margin: 0 auto .75rem;
+  text-align: center;
+  width: min(100%, 34rem);
+  color: var(--pq-navy);
+}
+.coach button {
+  font: inherit;
+  font-weight: 700;
+  border-radius: 2rem;
+  color: var(--pq-navy);
+  background: white;
+  min-height: 64px;
+  min-width: 64px;
+  padding: .5rem 1rem;
+  border: 2px solid #d8d2f6;
+  cursor: pointer;
+}
+.coach .launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  background: #f3efff;
+  border-color: transparent;
+  padding: 0 1rem 0 .4rem;
+}
+.coach .launch[aria-expanded="false"] { padding-left: 1rem; }
+.coach button:focus-visible { outline: 3px solid #44359b; outline-offset: 3px; }
+.coach button:hover { border-color: var(--pq-purple); }
+.panel {
+  margin-top: .65rem;
+  padding: clamp(.625rem, 2vw, 1.1rem);
+  background: #f8f6ff;
+  border: 2px solid #e0d9fa;
+  border-radius: 1.5rem;
+}
+.panel strong, .panel small { font-size: .95rem; color: #514375; }
+.panel small { display: block; margin-top: .7rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.actions button:first-child, .actions .first { color: white; background: #5641b9; border-color: #5641b9; }
+.actions .first { order: -1; }
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-still="false"] { animation: appear .22s ease-out; transform-origin: top; }
+}
+@media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+  [data-pip-play] > .coach:has(.panel[data-still="false"]) .character {
+    animation: arrive .28s ease-out;
+  }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateX(14%) scale(.88); }
+}
+@keyframes appear { from { opacity: 0; transform: scale(.96); } }
+.character {
+  display: block;
+  width: 68px;
+  height: 68px;
+}
+.character > span {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.identity {
+  margin-top: .65rem;
+  font-size: .95rem;
+  color: #514375;
+  line-height: 1.2;
+}
+.identity strong { display: block; font-size: 1.2rem; }
+@media (min-width: 600px) {
+  /* The empty strip between the problem and the help panel belongs to Pip.
+     No game or help controls can intersect his path to a demonstration. */
+  [data-pip-play] > .coach {
+    --pip-lane: var(--pip-line, clamp(5rem, 13vw, 9rem));
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding-top: calc(.5rem + (var(--pip-lane) - 64px) / 2);
+    align-self: start;
+  }
+  .coach .launch { min-width: 64px; min-height: 64px; }
+  .coach .launch[aria-expanded="false"] {
+    color: #5033ad;
+    gap: .6rem;
+    font-size: 1.15rem;
+    border-color: #ded5ff;
+    background: white;
+    box-shadow: 0 4px 0 #ded5ff;
+    padding-inline: 1.25rem;
+  }
+  [data-pip-play] > .coach[data-expanded="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 0 0 var(--pip-lane);
+  }
+  [data-pip-play] > .coach .identity {
+    grid-area: 1 / 1;
+    text-align: left;
+    margin: 0;
+    padding-left: .4rem;
+    overflow-wrap: anywhere;
+  }
+  [data-pip-play] > .coach .character {
+    position: absolute;
+    top: .5rem;
+    left: 0;
+    width: var(--pip-lane);
+    height: var(--pip-lane);
+  }
+  .character > span {
+    min-width: 100%;
+    min-height: 100%;
+  }
+  [data-pip-play] > .coach .launch[aria-expanded="true"] {
+    transform: none;
+    padding-inline: 1rem;
+    border-color: #ded5ff;
+    background: white;
+  }
+  .coach .panel {
+    container-type: inline-size;
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-top: 0;
+    padding: clamp(.5rem, 1vw, 1rem);
+    background: #f8f6ff;
+    border-color: #ded5ff;
+    box-shadow: 0 8px 20px #3528690d;
+  }
+  .panel > p {
+    font-size: 1.13rem;
+    line-height: 1.35;
+    margin-block: 0 .5rem;
+  }
+  .coach .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+    margin-top: .6rem;
+  }
+  .coach .actions button {
+    justify-content: center;
+    padding: .4rem .25rem;
+    overflow-wrap: anywhere;
+    min-height: 64px;
+    line-height: 1.15;
+    border-radius: 1.1rem;
+  }
+  .coach .actions button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .coach .actions button:first-child,
+  .coach .actions .first {
+    background: #5641b9;
+    border-color: #5641b9;
+    color: white;
+  }
+}
+@media (min-width: 600px) and (max-width: 959px) {
+  [data-pip-play] > .coach .launch[aria-expanded="true"] {
+    width: 64px;
+    padding: 0;
+  }
+  [data-pip-play] > .coach .minimize {
+    font-size: 0;
+    width: 1.35rem;
+    height: 4px;
+    border-radius: 1rem;
+    background: #5641b9;
+  }
+  .coach .actions { gap: .4rem; }
+}

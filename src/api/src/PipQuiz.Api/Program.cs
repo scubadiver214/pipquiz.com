@@ -1,7 +1,12 @@
 using Dapper;
 using PipQuiz.Api.Auth;
+using PipQuiz.Api.Avatar;
 using PipQuiz.Api.Children;
 using PipQuiz.Api.Contact;
+using PipQuiz.Api.PatternLab;
+using PipQuiz.Api.Pip;
+using PipQuiz.Api.Play;
+using PipQuiz.Api.Progress;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +22,10 @@ builder.AddServiceDefaults();
 builder.AddNpgsqlDataSource("pipquiz");
 builder.Services.AddProblemDetails();
 builder.AddPipQuizAuth();
+// The rate-limit policy has to be registered before the app is built. MapPipEndpoints
+// only attaches routes. AddPip does not replace the auth rejection handler.
+builder.AddPip();
+builder.AddPlay();
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
@@ -39,6 +48,11 @@ app.MapDefaultEndpoints();
 app.MapAuthEndpoints();
 app.MapContactEndpoints();
 app.MapChildrenEndpoints();
+app.MapPipEndpoints();
+app.MapPlayEndpoints();
+app.MapPatternLab();
+app.MapProgressEndpoints();
+app.MapAvatarEndpoints();
 
 app.Run();
 

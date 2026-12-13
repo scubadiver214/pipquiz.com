@@ -1,0 +1,95 @@
+{
+  "activityId": "kindness",
+  "ageBand": "sprout",
+  "level": 2,
+  "title": "Kindness Table",
+  "items": [
+    {
+      "id": "kindness-sprout-2-1",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Two friends reach for the last pear.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Let’s share"
+          },
+          {
+            "id": "b",
+            "label": "You go first"
+          },
+          {
+            "id": "c",
+            "label": "Mine!"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "kindness-sprout-2-2",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "The rice is across the table.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "Move your plate!"
+          },
+          {
+            "id": "b",
+            "label": "Rice, please?"
+          },
+          {
+            "id": "c",
+            "label": "I can wait"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "kindness-sprout-2-3",
+      "renderer": "manners",
+      "prompt": "What could you say?",
+      "hint": "Look for a kind way to ask or listen.",
+      "config": {
+        "scene": "Your brother is using the spoon.",
+        "choices": [
+          {
+            "id": "a",
+            "label": "I’ll wait"
+          },
+          {
+            "id": "b",
+            "label": "I’ll grab it!"
+          },
+          {
+            "id": "c",
+            "label": "Me next, please"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "a",
+          "c"
+        ]
+      }
+    }
+  ]
+}

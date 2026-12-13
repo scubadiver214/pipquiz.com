@@ -1,0 +1,158 @@
+.page {
+  width: min(calc(100% - 2rem), 44rem);
+  margin: 2rem auto 5rem;
+}
+.card {
+  border-radius: var(--pq-radius-card);
+  background: var(--pq-paper);
+  padding: clamp(1rem, 4vw, 2rem);
+  box-shadow: 0 8px 24px rgb(56 84 105 / 8%);
+  overflow-wrap: anywhere;
+}
+.page .card {
+  margin: 1.25rem 0;
+}
+.card h2,
+.page h1 {
+  font-family: var(--font-quicksand);
+  margin: 0 0 0.75rem;
+  line-height: 1.12;
+}
+.card h2 {
+  font-size: 1.55rem;
+}
+.page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+.card a,
+.page a,
+.hero a {
+  color: var(--pq-navy);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+}
+.card button,
+.page button,
+.card select,
+.card input:not([type="checkbox"]) {
+  background: white;
+  color: var(--pq-navy);
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 1rem;
+  border: 1px solid #c8c4d6;
+}
+.card button,
+.page button {
+  cursor: pointer;
+  font-weight: 700;
+}
+.card button:disabled,
+.page button:disabled {
+  cursor: default;
+  background: #eeedf3;
+  color: #585967;
+}
+.card button[aria-pressed="true"] {
+  outline: 3px solid var(--pq-navy);
+  outline-offset: 2px;
+}
+.card button.primary {
+  background: #5942ce;
+  color: white;
+  min-height: 56px;
+  padding-inline: 1.5rem;
+}
+.hero,
+.row,
+.parts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+.hero {
+  margin-block: 1.75rem;
+  gap: 1.25rem;
+  background: #fff1c9;
+  border-radius: var(--pq-radius-card);
+  padding: 1rem 1.5rem;
+}
+.hero > div {
+  flex: 1 1 14rem;
+}
+.hero p {
+  margin: 0.25rem 0;
+}
+.row {
+  justify-content: space-between;
+  margin-block: 0.75rem;
+  min-height: 2.75rem;
+}
+.parts {
+  margin-block: 0.75rem 1.5rem;
+}
+.parts small {
+  display: block;
+}
+.badge {
+  padding: 0.35rem 0.65rem;
+  background: #eae6ff;
+  color: #403188;
+  border-radius: 2rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.page fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.page legend {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.preview {
+  text-align: center;
+  background: #f1edff;
+  border-radius: 1rem;
+  margin-bottom: 1rem;
+}
+.card input[type="checkbox"],
+.page input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: #5942ce;
+}
+.card label {
+  font-weight: 600;
+}
+.card details {
+  border-top: 1px solid #dedbea;
+  padding-block: 1rem;
+}
+.card summary {
+  cursor: pointer;
+}
+.transcript {
+  padding: 0;
+  list-style: none;
+}
+.transcript li {
+  margin: 0.5rem 0 0.5rem 15%;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: #fff1c9;
+}
+.transcript .pip {
+  margin: 0.5rem 15% 0.5rem 0;
+  background: #ece9ff;
+}
+.pip img {
+  vertical-align: middle;
+}

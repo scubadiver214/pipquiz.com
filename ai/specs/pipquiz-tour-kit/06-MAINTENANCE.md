@@ -1,0 +1,5 @@
+# Video maintenance and deployment
+
+When a product feature changes, consult the manifest evidence references to identify affected chapters. Update feature inventory, narration and demo fixtures; regenerate changed narration/captions and composition; render affected chapter; rebuild master; derive all timestamps from actual frames; run validation and E2E tests; publish versioned video, poster, caption and manifest assets together. Keep prior version for rollback. Verify deployed UI and media in staging before release.
+
+Document exact repository-specific commands for setup, seed data, capture, narration, individual rendering, full assembly, encoding, captions, poster, timing checks and publishing. Document prerequisites, tool versions, licensing, credential setup, artifact storage, expected outputs, CI runner requirements and cost constraints. Never commit secrets or real user data. Record source commit, video version, manifest hash, asset checksums and approval. Update only changed chapters where feasible, but regenerate shared timing and master outputs every time durations change.

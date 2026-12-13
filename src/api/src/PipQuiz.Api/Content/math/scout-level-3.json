@@ -1,0 +1,101 @@
+{
+  "activityId": "math",
+  "ageBand": "scout",
+  "level": 3,
+  "title": "Pirate Math",
+  "items": [
+    {
+      "id": "math-scout-3-1",
+      "renderer": "choose-one",
+      "prompt": "8 + 5 = ? How many coins?",
+      "hint": "Try counting out loud, one dot at a time.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "14"
+          },
+          {
+            "id": "b",
+            "label": "13"
+          },
+          {
+            "id": "c",
+            "label": "12"
+          },
+          {
+            "id": "d",
+            "label": "15"
+          }
+        ],
+        "count": 8,
+        "change": 5
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "math-scout-3-2",
+      "renderer": "choose-one",
+      "prompt": "9 + 9 = ? How many coins?",
+      "hint": "Try counting out loud, one dot at a time.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "18"
+          },
+          {
+            "id": "b",
+            "label": "17"
+          },
+          {
+            "id": "c",
+            "label": "19"
+          },
+          {
+            "id": "d",
+            "label": "20"
+          }
+        ],
+        "count": 9,
+        "change": 9
+      },
+      "answer": {
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "math-scout-3-3",
+      "renderer": "choose-one",
+      "prompt": "12 + 8 = ? How many coins?",
+      "hint": "Try counting out loud, one dot at a time.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "19"
+          },
+          {
+            "id": "b",
+            "label": "18"
+          },
+          {
+            "id": "c",
+            "label": "20"
+          },
+          {
+            "id": "d",
+            "label": "17"
+          }
+        ],
+        "count": 12,
+        "change": 8
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    }
+  ]
+}
