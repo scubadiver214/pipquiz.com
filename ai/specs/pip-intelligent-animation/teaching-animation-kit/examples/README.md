@@ -1,0 +1,2 @@
+# Example lesson
+make-ten.json is illustrative contract data, not production code. Codex must align it with the agreed schema and build deterministic validation. Correct answers are fixture values, not an authorization mechanism; server grading must derive them independently. Do not expose answer keys in independent assessment payloads. The client may receive answers for guided teaching where needed, but never use them as authoritative score evidence.

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import FooterLinks from "@/components/FooterLinks";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
 import { createGameEvents } from "../pip/gameEvents";
@@ -293,6 +294,7 @@ function Session({ storageKey, player, signedIn }: Props) {
             ← {signedIn ? "Back to hub" : "All activities"}
           </Link>
           <span>Bonus progress stays on this device.</span>
+          <FooterLinks />
         </footer>
       )}
     </div>

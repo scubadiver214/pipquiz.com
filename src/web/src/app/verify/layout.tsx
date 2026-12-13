@@ -11,5 +11,5 @@ import { getParent } from "@/features/auth/session";
  */
 export default async function VerifyLayout({ children }: { children: ReactNode }) {
   const parent = await getParent();
-  return <Shell signedIn={parent !== null}>{children}</Shell>;
+  return <Shell signedIn={parent !== null} emailVerified={parent?.emailVerified}>{children}</Shell>;
 }

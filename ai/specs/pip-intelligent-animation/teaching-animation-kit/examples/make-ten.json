@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "lessonId": "make-ten-8-5",
+  "strategy": "make_ten",
+  "problem": {
+    "operation": "add",
+    "operands": [
+      8,
+      5
+    ]
+  },
+  "steps": [
+    {
+      "id": "show",
+      "speech": "We have eight apples and five more.",
+      "emotion": "happy",
+      "animation": "point",
+      "visual": {
+        "type": "objects",
+        "groups": [
+          8,
+          5
+        ]
+      }
+    },
+    {
+      "id": "fill",
+      "speech": "How many more do we need to make ten?",
+      "emotion": "curious",
+      "animation": "thinking",
+      "visual": {
+        "type": "ten_frame",
+        "filled": 8,
+        "available": 5
+      },
+      "interaction": {
+        "type": "choice",
+        "options": [
+          1,
+          2,
+          3
+        ],
+        "correctAnswer": 2,
+        "onIncorrect": "retry_with_hint",
+        "hint": "Count the empty spaces."
+      }
+    },
+    {
+      "id": "move",
+      "speech": "Two more makes ten. Three are left over.",
+      "emotion": "happy",
+      "animation": "draw",
+      "visual": {
+        "type": "ten_frame",
+        "filled": 10,
+        "remaining": 3
+      }
+    },
+    {
+      "id": "sum",
+      "speech": "What is ten plus three?",
+      "emotion": "curious",
+      "animation": "point",
+      "visual": {
+        "type": "equation",
+        "expression": "10 + 3"
+      },
+      "interaction": {
+        "type": "number",
+        "correctAnswer": 13,
+        "onIncorrect": "retry_with_hint",
+        "hint": "Count three more from ten."
+      }
+    },
+    {
+      "id": "done",
+      "speech": "You made ten first. Great strategy!",
+      "emotion": "happy",
+      "animation": "celebrate",
+      "visual": {
+        "type": "equation",
+        "expression": "8 + 5 = 13"
+      }
+    }
+  ],
+  "transfer": {
+    "operation": "add",
+    "operands": [
+      7,
+      5
+    ],
+    "expectedAnswer": 12,
+    "assistanceLevel": 0
+  }
+}

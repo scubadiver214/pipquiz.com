@@ -811,3 +811,28 @@ for (const separate of [false, true]) {
     await expect(page.getByLabel("Parent password")).toBeVisible();
   });
 }
+
+test("a family can go from the tour to locked reports or a game without changing players", async ({
+  page,
+  family,
+}) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Play today’s games" })).toHaveAttribute("href", "/hub");
+  await main.getByRole("button", { name: "Watch the Tour" }).click();
+  const dialog = page.getByRole("dialog", { name: "PipQuiz tour" });
+  await expect(dialog.getByRole("link", { name: "Go to hub" })).toHaveAttribute("href", "/hub");
+  await dialog.getByRole("link", { name: "Parent Dashboard" }).click();
+  await expect(page.getByLabel("Parent password")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Learning calendar" })).toHaveCount(0);
+  await page.goto("/account");
+  await main.getByRole("link", { name: "Go to hub" }).click();
+  await expect(page.getByRole("heading", { name: /Today for Alex/ })).toBeVisible();
+  await expect(page.locator('a[href="/play/shapes"]').first()).toBeVisible();
+  await page.goto("/play/shapes?level=1");
+  await expect(page.getByRole("heading", { name: "Match the shadow." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Watch the Tour", includeHidden: true })).toHaveCount(0);
+  const response = await page.request.get("/api/children");
+  const data = await response.json();
+  expect(data.children.find((child: { active: boolean }) => child.active).id).toBe(family.alex);
+});

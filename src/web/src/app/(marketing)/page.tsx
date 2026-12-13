@@ -1,4 +1,6 @@
 import BonusSection from "@/features/bonus/BonusSection";
+import { getParent } from "@/features/auth/session";
+import { getChildren } from "@/features/children/server";
 import type { Metadata } from "next";
 import ActivityCards from "./_components/ActivityCards";
 import Facts from "./_components/Facts";
@@ -9,14 +11,20 @@ export const metadata: Metadata = {
   title: "PipQuiz: short games that help kids practice focus",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const parent = await getParent();
+  const family = parent?.emailVerified ? await getChildren() : null;
+  const playing = family?.children.some((child) => child.active) ?? false;
+  const audience = !parent ? "guest" : !parent.emailVerified ? "parent" : playing ? "verified" : "setup";
+  const start = !parent ? "/register" : playing ? "/hub" : "/account";
+
   return (
     <>
-      <Hero />
+      <Hero audience={audience} playing={playing} />
       <Facts />
-      <ActivityCards />
+      <Steps start={start} />
+      <ActivityCards start={start} />
       <BonusSection />
-      <Steps />
     </>
   );
 }

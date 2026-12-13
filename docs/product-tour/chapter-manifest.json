@@ -1,0 +1,112 @@
+{
+  "version": "v1",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "chapters": [
+    {
+      "id": "welcome", "title": "Welcome to PipQuiz",
+      "description": "Try a puzzle today or save a family’s progress.",
+      "evidence": ["app/(marketing)/page.tsx", "features/bonus/BonusSection.tsx"],
+      "cues": [
+        ["hello", "Hi, I’m Pip!", "Hi! I’m Pip, the pencil with the big orange glasses. Welcome to PipQuiz!"],
+        ["home", "One small challenge", "Here we practice paying attention, remembering things, and trying again."],
+        ["bonus", "Try it as a guest", "Want to try a game right away? Open Pattern Lab."],
+        ["pattern", "Match the picture", "Turn the tiles to match the picture. Guest progress stays in this browser."]
+      ]
+    },
+    {
+      "id": "games", "title": "Find your first game",
+      "description": "Set up a child profile and pick a ready level.",
+      "evidence": ["features/children/ChildrenSection.tsx", "app/(app)/hub/page.tsx", "features/play/ActivityPage.tsx"],
+      "cues": [
+        ["register", "A grown-up starts", "For games with saved stars, a grown-up creates an account and confirms their email."],
+        ["add", "Add a child", "In Account, add a name and choose an age group."],
+        ["band", "Choose an age group", "Sprout is for ages four to six. Scout is for seven to ten."],
+        ["select", "Play as Alex", "Here’s our pretend player, Alex. Choose Play as Alex, then go to the hub."],
+        ["today", "Today’s picks", "The hub suggests two activities for today."],
+        ["catalog", "All activities", "Or look under All activities. Let’s open Shape Shop."],
+        ["level", "Start at level one", "Choose the first level, Match the shadow."]
+      ]
+    },
+    {
+      "id": "gameplay", "title": "Let’s play Shape Shop",
+      "description": "Make a guess, try again and finish a level.",
+      "evidence": ["Content/shapes/sprout-level-1.json", "features/play/Game.tsx", "features/play/PlayCard.tsx"],
+      "cues": [
+        ["shape", "Look at the shadow", "See that gray shadow? Which orange shape would fit right on top of it?"],
+        ["guess", "Make a guess", "Let’s try the circle. What do you think?"],
+        ["miss", "Try another way", "Oops! That didn’t fit. We get another try."],
+        ["corners", "Count the corners", "Let’s count the corners on the shadow together. One, two, three."],
+        ["triangle", "Three corners", "A triangle has three corners. Tap the triangle."],
+        ["square", "Four equal sides", "Now we have four equal sides and four square corners. That’s the square!"],
+        ["circle", "No corners", "And this one has no corners at all. Now the circle fits!"],
+        ["result", "You kept going!", "Level complete! We earned two stars. What helped you find the match?"]
+      ]
+    },
+    {
+      "id": "pip", "title": "Ask Pip for help",
+      "description": "Count coins with a clue, a lesson and a break.",
+      "evidence": ["Content/math/sprout-level-1.json", "features/pip/GameCoach.tsx", "features/pip/lessons/Lesson.tsx"],
+      "cues": [
+        ["coins", "Pirate Math", "On another day, Alex tries Pirate Math. How many coins can you see?"],
+        ["ask", "Ask Pip", "With coaching on, tap Ask Pip. Choose Give me a clue."],
+        ["clue", "One at a time", "Try saying one number for each coin you touch."],
+        ["lesson", "Show me how", "For a counting lesson, pick Show me how."],
+        ["demo", "Count along", "Follow the steps. Then choose Let me try."],
+        ["two", "Your turn", "One, two. Tap two!"],
+        ["break", "Take a breath", "Need a moment? Tap Break. Press Ready when you want to come back."]
+      ]
+    },
+    {
+      "id": "rewards", "title": "Stars and badges",
+      "description": "See how a personal best and a badge are earned.",
+      "evidence": ["Play/Scoring.cs", "Play/PlaySessions.cs", "Play/Rewards/UnlockGranter.cs", "features/progress/Rewards.tsx"],
+      "cues": [
+        ["four", "Count four", "Let’s finish counting. Four coins in this group."],
+        ["five", "One more makes five", "And one more here makes five!"],
+        ["mathresult", "Two more stars", "We used a hint and got all three questions right. That earns two stars."],
+        ["total", "Four stars in all", "Two for shapes, plus two for math. That makes four."],
+        ["badge", "First Math", "Back in the hub, Alex has a First Math badge, too."],
+        ["best", "Keep your best", "Play a level again whenever you like. Only your best stars for that level count."],
+        ["studio", "Dress your avatar", "The hub shows what’s left to open Avatar Studio."]
+      ]
+    },
+    {
+      "id": "progress", "title": "Follow your progress",
+      "description": "Connect a child’s turns with the family report.",
+      "evidence": ["Reports/ProgressReport.cs", "features/reports/Dashboard.tsx", "features/reports/Insights.tsx"],
+      "cues": [
+        ["entry", "Account → View progress", "Grown-ups, open Account and choose View progress under Parent Dashboard."],
+        ["lock", "Parent access", "Enter your parent password to view reports."],
+        ["filters", "Profile and period", "Choose Alex and the last thirty days to see both games."],
+        ["stats", "Six puzzles solved", "Alex solved three puzzles in each game. That’s six altogether."],
+        ["habits", "Six out of seven", "The first guess counts too. Six correct answers out of seven gives us eighty-six percent accuracy."],
+        ["calendar", "Notice the practice", "The calendar shows when Alex played. Ask which puzzle felt easier the second time."]
+      ]
+    },
+    {
+      "id": "parents", "title": "Weekly reports for parents",
+      "description": "Choose what to practice and control optional emails.",
+      "evidence": ["Reports/WeeklyMail.cs", "Reports/ReportEndpoints.cs", "features/reports/Settings.tsx"],
+      "cues": [
+        ["skills", "Skills practiced", "Choose a skill to see the games behind it. Pick one to practice together."],
+        ["weekly", "Weekly email settings", "Want a summary? Open Weekly email settings. Emails start off."],
+        ["enable", "Choose a schedule", "Check the box, then choose a day, time, and time zone."],
+        ["save", "Save preferences", "Select the profiles to include, and save your preferences."],
+        ["preview", "Preview report", "Preview report shows the last seven full days. Here’s Alex’s math session."],
+        ["disable", "You’re in control", "To stop the emails, clear the box and save again."]
+      ]
+    },
+    {
+      "id": "closing", "title": "Your turn!",
+      "description": "Start with one puzzle or the hub’s daily pair.",
+      "evidence": ["features/bonus/BonusSection.tsx", "app/(app)/hub/page.tsx"],
+      "cues": [
+        ["bonus", "Try a puzzle", "Ready for your turn? Try a bonus puzzle, or ask a grown-up to set up your profile."],
+        ["today", "Pick one game", "Pick one game in the hub and see what you notice."],
+        ["bye", "See you soon!", "I’ll see you there!"]
+      ]
+    }
+  ]
+}

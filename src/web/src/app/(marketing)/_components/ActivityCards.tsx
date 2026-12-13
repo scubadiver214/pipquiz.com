@@ -26,7 +26,7 @@ const ACCENTS = [
   { tint: "rgba(56, 84, 105, 0.12)", color: "var(--pq-navy)" },
 ] as const;
 
-export default function ActivityCards() {
+export default function ActivityCards({ start }: { start: string }) {
   return (
     <Box
       component="section"
@@ -38,7 +38,7 @@ export default function ActivityCards() {
         id="activities-title"
         tag="Activities"
         title="Ten small games, one skill each"
-        intro="Every activity is short, calm, and made for one clear task. Sign up to try them with your child."
+        intro="Each activity gives kids one clear task. Choose a game to practice together."
       />
       <Box
         component="ul"
@@ -63,7 +63,7 @@ export default function ActivityCards() {
       >
         {ACTIVITIES.map((activity, index) => (
           <li key={activity.id} className="pq-reveal">
-            <ActivityCard activity={activity} accent={ACCENTS[index % ACCENTS.length]} />
+            <ActivityCard start={start} activity={activity} accent={ACCENTS[index % ACCENTS.length]} />
           </li>
         ))}
       </Box>
@@ -72,15 +72,17 @@ export default function ActivityCards() {
 }
 
 function ActivityCard({
+  start,
   activity,
   accent,
 }: {
+  start: string;
   activity: Activity;
   accent: (typeof ACCENTS)[number];
 }) {
   return (
     <Link
-      href="/register"
+      href={start === "/hub" ? `/play/${activity.id}` : start}
       underline="none"
       data-activity={activity.id}
       sx={{
@@ -162,7 +164,7 @@ function ActivityCard({
           <Box component="span" sx={{ color: "primary.main", lineHeight: 0 }} aria-hidden="true">
             <Icon name="longArrowRight" size={16} />
           </Box>
-          Sign up to try
+          {start === "/hub" ? "Choose a level" : start === "/account" ? "Choose a player" : "Sign up to try"}
         </Box>
       </Box>
     </Link>

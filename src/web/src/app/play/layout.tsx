@@ -7,7 +7,7 @@ import ActiveChild from "@/features/children/ActiveChild";
 export default async function PlayLayout({ children }: { children: ReactNode }) {
   if (!(await getParent())) redirect("/login");
   return (
-    <Shell signedIn headerSlot={<ActiveChild />}>
+    <Shell signedIn hideTour headerSlot={<ActiveChild />}>
       {children}
     </Shell>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
@@ -93,8 +94,8 @@ export default function ChildCard({
         {mode === "view" ? (
           <Box sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 1 }}>
             {child.active ? (
-              <Button variant="outlined" color="primary" disabled sx={pillSx}>
-                Playing
+              <Button component={Link} href="/hub" variant="contained" color="primary" sx={pillSx}>
+                Go to hub
               </Button>
             ) : (
               <Button

@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import TourButton from "@/features/tour/TourButton";
+import type { Audience } from "@/features/tour/Tour";
 import CloudWave from "@/components/CloudWave";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
@@ -10,7 +12,10 @@ import { ornament, starSx } from "./ornament";
 
 const delay = (ms: number) => ({ "--pq-delay": `${ms}ms` }) as CSSProperties;
 
-export default function Hero() {
+export default function Hero({ audience, playing }: { audience: Audience; playing: boolean }) {
+  const guest = audience === "guest";
+  const href = guest ? "/bonus/pattern-lab" : playing ? "/hub" : "/account";
+  const action = guest ? "Try Pattern Lab" : playing ? "Play today’s games" : "Set up a player";
   return (
     <Box
       component="section"
@@ -72,71 +77,42 @@ export default function Hero() {
               maxWidth: 620,
             }}
           >
-            Short games that help kids practice focus
+            Practice focus, one game at a time
           </Typography>
           <Typography
             className="pq-enter-left"
             style={delay(200)}
             sx={{ color: "text.secondary", mt: 2.75, maxWidth: 500, fontSize: { xs: "1.0625rem", md: "1.1875rem" } }}
           >
-            Ten small activities, about ten minutes a day. A parent signs in, picks a child, and each
-            finished level colors in a star.
+            Spot a change, remember a pattern or count coins with Pip. Short games give kids
+            time to try again and help parents see what to practice next.
           </Typography>
           <Box
             className="pq-enter-up"
             style={delay(320)}
             sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2.5, mt: 4 }}
           >
-            <PillButton href="/register">Start playing</PillButton>
-            <Link
-              href="#how-it-works"
-              underline="none"
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 1.75,
-                minHeight: 56,
-                color: "text.primary",
-                fontWeight: 700,
-                fontSize: "1.0625rem",
-                "&:hover .pq-hero-ring, &:focus-visible .pq-hero-ring": {
-                  transform: "scale(1.05)",
-                },
-              }}
-            >
-              <Box
-                component="span"
-                className="pq-hero-ring"
-                aria-hidden="true"
-                sx={{
-                  position: "relative",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 52,
-                  height: 52,
-                  borderRadius: "50%",
-                  bgcolor: "secondary.main",
-                  color: "#FFFFFF",
-                  boxShadow: "0 10px 24px rgba(103, 84, 233, 0.3)",
-                  transition: "transform .25s var(--pq-ease)",
-                  "&::after": {
-                    content: '""',
-                    position: "absolute",
-                    inset: 0,
-                    borderRadius: "50%",
-                    border: "1px solid",
-                    borderColor: "secondary.main",
-                    animation: "pq-pulse-border 2.5s ease-out infinite",
-                    zIndex: -1,
-                  },
-                }}
-              >
-                <Icon name="arrowRight" size={16} style={{ transform: "rotate(90deg)" }} />
-              </Box>
-              How it works
-            </Link>
+            <PillButton href={href}>{action}</PillButton>
+            <TourButton audience={audience} />
           </Box>
+          <Typography sx={{ mt: 2.5, maxWidth: 490, color: "text.secondary" }}>
+            {guest ? (
+              <>
+                Try a puzzle without signing up. To save stars and see progress,{" "}
+                <Link href="/register" sx={{ color: "#4e38c1", fontWeight: 700 }}>create a parent account</Link>.
+              </>
+            ) : playing ? (
+              <>
+                Pick a game in the hub or{" "}
+                <Link href="/account/reports" sx={{ color: "#4e38c1", fontWeight: 700 }}>view progress</Link>
+                {" "}with your parent password.
+              </>
+            ) : audience === "parent" ? (
+              "Confirm your email, then add a child in Account to start saving stars."
+            ) : (
+              "In Account, add a child or choose Play as next to a name to start saving stars."
+            )}
+          </Typography>
         </Box>
 
         <HeroArt />

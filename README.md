@@ -6,6 +6,14 @@ The goal is a better ten minutes: practice encouraging enough that a child comes
 
 PipQuiz is an educational activity. It does not diagnose ADHD or any other condition, and it is not a medical treatment. Families do not enter a diagnosis to use it. Gains inside an activity are not claimed to transfer to the classroom until that has been studied.
 
+## Start here
+
+Choose **Watch the Tour** on the homepage or in the menu for a narrated walkthrough with captions and a transcript. You can also [watch the film directly](src/web/public/tour/v1/tour.mp4).
+
+Try **Pattern Lab** as a guest to play right away. To save stars for a child, create a parent account, confirm your email and add a child in **Account**. Choose **Play as**, then **Go to hub**. Try **Shape Shop** under **All activities**. After a level, parents can open **Account → View progress** to see what was practiced and choose whether to receive weekly emails.
+
+[Tour chapter guide and regeneration instructions](docs/product-tour/README.md)
+
 ## Status
 
 All numbered slices through 26 are ready for local review. Choose a child on `/account`, then open `/hub` for the daily pair and all ten activities. Sprout and Scout each have 27 regular levels plus the branching story “Pip and the Extra Cookie.” The hub also opens the family scoreboard and Avatar Studio. A parent can adjust Pip or review saved conversations in Account.

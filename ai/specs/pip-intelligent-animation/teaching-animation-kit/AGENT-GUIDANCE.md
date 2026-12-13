@@ -1,0 +1,4 @@
+# Agent coordination
+Coordinator owns architecture, contracts, integration and status. Frontend agent owns mascot, lesson UI and accessibility. Backend agent owns contracts, authorization, persistence and provider interfaces. Pedagogy agent owns deterministic lesson templates, correctness and transfer questions. QA agent owns regression, accessibility, privacy and failure tests. Agents may research alternatives but must not independently change agreed interfaces. Use isolated branches/worktrees if available; coordinator integrates and runs full checks. Review each slice for security, child safety, performance and compatibility. Model selection is optional: use stronger reasoning for architecture and review, implementation-capable models for bounded tasks. No model names are required.
+
+Definition of done: acceptance tests pass, existing behavior preserved, no secrets or unapproved child data sent externally, documentation updated, failures surfaced honestly.

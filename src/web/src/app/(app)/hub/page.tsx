@@ -13,6 +13,9 @@ export default async function HubPage() {
     return (
       <section className={styles.hub}>
         <h1>Who’s playing today?</h1>
+        <p className={styles.intro}>
+          Add a child in Account and choose Play as to save stars. You can also try a bonus game below.
+        </p>
         <Link className={styles.switch} href="/account">Choose a player</Link>
         <BonusSection />
       </section>
@@ -26,7 +29,9 @@ export default async function HubPage() {
         <h1>Today for {hub.child.displayName}{complete && <span>Today is done.</span>}</h1>
         <Link className={styles.switch} href="/account"><Icon name="doubleUser" /> Switch player</Link>
       </div>
-      <p className={styles.intro}>About ten minutes. You can stop whenever you want.</p>
+      <p className={styles.intro}>{complete
+        ? "Nice work! Come back tomorrow for another pair, or pick a favorite below."
+        : "Pick either game to start, or choose from All activities below. You can stop after any level."}</p>
       {hub.plan.length === 0 ? (
         <p className={styles.empty}>There aren’t any activities for this age band yet.</p>
       ) : (

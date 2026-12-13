@@ -1,0 +1,8 @@
+{
+  "name": "pipquiz-tour-authoring",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

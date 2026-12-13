@@ -4,13 +4,13 @@ import Shell from "@/components/Shell";
 import { getParent } from "@/features/auth/session";
 
 /**
- * Home and contact. The top bar follows the session: "Account" when a parent is signed
+ * Public pages. The top bar follows the session: "Account" when a parent is signed
  * in, "Log in" when not. No redirect, so a signed-in parent can still read these pages.
  */
 export default async function MarketingLayout({ children }: Readonly<{ children: ReactNode }>) {
   const parent = await getParent();
   return (
-    <Shell signedIn={parent !== null}>
+    <Shell signedIn={parent !== null} emailVerified={parent?.emailVerified}>
       {parent && <PipDock />}
       {children}
     </Shell>

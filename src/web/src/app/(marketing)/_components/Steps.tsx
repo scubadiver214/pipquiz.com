@@ -2,16 +2,17 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Icon, { type IconName } from "@/components/Icon";
 import { ornament } from "./ornament";
+import PillButton from "@/components/PillButton";
 import SectionHeading from "./SectionHeading";
 
 const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
-  { icon: "user", title: "A parent signs in", text: "You own the account. Children never need a password." },
-  { icon: "boy", title: "Pick a child", text: "Choose who is playing, so stars land on the right chart." },
-  { icon: "time", title: "Play for ten minutes", text: "One short activity at a time, with a Break button always there." },
-  { icon: "star", title: "Color a star", text: "Each finished level colors in a star for that child." },
+  { icon: "user", title: "Set up the family", text: "A parent creates an account and confirms their email using the link we send." },
+  { icon: "boy", title: "Choose a player", text: "In Account, add a child’s name and age band. Select Play as next to their name." },
+  { icon: "time", title: "Try one level", text: "Go to the hub. Pick a game from today’s pair or find Shape Shop under All activities. Use Hint or Break whenever you need it." },
+  { icon: "star", title: "See what clicked", text: "The hub keeps the best stars for each level. In Account, choose View progress to see skills practiced and set up weekly emails." },
 ];
 
-export default function Steps() {
+export default function Steps({ start }: { start: string }) {
   return (
     <Box
       component="section"
@@ -22,7 +23,7 @@ export default function Steps() {
       <SectionHeading
         id="how-it-works-title"
         tag="How it works"
-        title="Four steps, about ten minutes"
+        title="From your first game to your first report"
       />
       <Box
         component="ol"
@@ -93,6 +94,11 @@ export default function Steps() {
             </Typography>
           </Box>
         ))}
+      </Box>
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+        <PillButton href={start}>
+          {start === "/register" ? "Create a parent account" : start === "/hub" ? "Open the hub" : "Choose a player"}
+        </PillButton>
       </Box>
     </Box>
   );

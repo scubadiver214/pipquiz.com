@@ -2,22 +2,27 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { SiteLink as Link } from "@/components/SiteNav";
 import Typography from "@mui/material/Typography";
+import FooterLinks from "@/components/FooterLinks";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
 import Scallop from "@/components/Scallop";
+import { getChildren } from "@/features/children/server";
 import SiteNav from "@/components/SiteNav";
 
 /**
  * Site chrome for every page.
  *
  * - `signedIn` (default `false`): the parent has a session. The top bar shows "Account" (`/account`)
- *   instead of "Log in" (`/login`), and the orange pill becomes "Go to hub" (`/hub`).
+ *   for a parent. The primary link follows email confirmation and player selection.
+ * - `hideTour`: keep the tour off game surfaces.
  * - `headerSlot`: optional content in the white header row, between the logo and the links.
  *   Meant for "Playing as {name}". Keep it short; it wraps below the row on small screens.
  */
 export type ShellProps = {
   children: ReactNode;
   signedIn?: boolean;
+  emailVerified?: boolean;
+  hideTour?: boolean;
   headerSlot?: ReactNode;
 };
 
@@ -33,13 +38,24 @@ const inner = {
   px: { xs: 2, sm: 3 },
 } as const;
 
-export default function Shell({ children, signedIn = false, headerSlot }: ShellProps) {
+export default async function Shell({
+  children,
+  signedIn = false,
+  emailVerified = false,
+  hideTour = false,
+  headerSlot,
+}: ShellProps) {
   const account = signedIn
     ? { href: "/account", label: "Account" }
     : { href: "/login", label: "Log in" };
-  const cta = signedIn
-    ? { href: "/hub", label: "Go to hub" }
-    : { href: "/register", label: "Start playing" };
+  const profiles = signedIn && emailVerified && !hideTour ? await getChildren() : null;
+  const playing = profiles?.children.some((child) => child.active) ?? false;
+  const audience = !signedIn ? "guest" : !emailVerified ? "parent" : playing ? "verified" : "setup";
+  const cta = !signedIn
+    ? { href: "/register", label: "Get started" }
+    : playing || hideTour
+      ? { href: "/hub", label: "Go to hub" }
+      : { href: "/account", label: emailVerified ? "Choose a player" : "Finish setup" };
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
@@ -139,7 +155,7 @@ export default function Shell({ children, signedIn = false, headerSlot }: ShellP
             display: "flex",
             alignItems: "center",
             flexWrap: { xs: "wrap", md: "nowrap" },
-            gap: { xs: 1.5, md: 4 },
+            gap: { xs: 1.5, md: 2, lg: 4 },
             py: { xs: 1.75, md: 2.25 },
           }}
         >
@@ -150,6 +166,8 @@ export default function Shell({ children, signedIn = false, headerSlot }: ShellP
             <Box
               sx={{
                 order: { xs: 3, md: 0 },
+                minWidth: 0,
+                overflowWrap: "anywhere",
                 width: { xs: "100%", md: "auto" },
                 color: "text.secondary",
                 fontWeight: 500,
@@ -158,8 +176,12 @@ export default function Shell({ children, signedIn = false, headerSlot }: ShellP
               {headerSlot}
             </Box>
           ) : null}
-          <Box sx={{ ml: "auto" }}>
-            <SiteNav links={NAV_LINKS} cta={cta} />
+          <Box sx={{ ml: "auto", flexShrink: 0 }}>
+            <SiteNav
+              links={NAV_LINKS}
+              cta={cta}
+              tour={hideTour ? undefined : audience}
+            />
           </Box>
         </Box>
       </Box>
@@ -195,21 +217,7 @@ export default function Shell({ children, signedIn = false, headerSlot }: ShellP
               © 2026 PipQuiz. Parent accounts only. No ads, no player-to-player chat, no public profiles.
             </Typography>
           </Box>
-          <Box
-            component="ul"
-            sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1, fontSize: "0.9375rem" }}
-          >
-            <Box component="li" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Icon name="checkCircle" size={16} />
-              Privacy notice: coming before launch
-            </Box>
-            <Box component="li" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Icon name="envelope" size={16} />
-              <Link href="/contact" color="inherit" underline="always">
-                Contact
-              </Link>
-            </Box>
-          </Box>
+          <FooterLinks />
         </Box>
       </Box>
     </Box>

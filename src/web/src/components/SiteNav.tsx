@@ -5,6 +5,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link, { type LinkProps } from "@mui/material/Link";
 import NextLink from "next/link";
+import TourButton from "@/features/tour/TourButton";
+import type { Audience } from "@/features/tour/Tour";
 import Icon from "@/components/Icon";
 import PillButton from "@/components/PillButton";
 
@@ -17,12 +19,13 @@ type NavLink = { href: string; label: string };
 type SiteNavProps = {
   links: readonly NavLink[];
   cta: NavLink;
+  tour?: Audience;
 };
 
 const MENU_ID = "site-menu";
 
 /** Header links. Inline from `md` up; below that a single "Menu" button opens the same list. */
-export default function SiteNav({ links, cta }: SiteNavProps) {
+export default function SiteNav({ links, cta, tour }: SiteNavProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -80,7 +83,7 @@ export default function SiteNav({ links, cta }: SiteNavProps) {
           m: 0,
           p: 0,
           alignItems: "center",
-          gap: { xs: 1, md: 4 },
+          gap: { xs: 1, md: 2, lg: 3 },
           display: { xs: open ? "flex" : "none", md: "flex" },
           flexDirection: { xs: "column", md: "row" },
           position: { xs: "absolute", md: "static" },
@@ -118,6 +121,11 @@ export default function SiteNav({ links, cta }: SiteNavProps) {
             </SiteLink>
           </Box>
         ))}
+        {tour && (
+          <Box component="li" sx={{ width: { xs: "100%", md: "auto" } }}>
+            <TourButton audience={tour} menu={{ close, buttonRef }} />
+          </Box>
+        )}
         <Box component="li" sx={{ width: { xs: "100%", md: "auto" }, pt: { xs: 1, md: 0 } }}>
           <PillButton href={cta.href} onClick={close} fullWidthBelowMd>
             {cta.label}

@@ -1,0 +1,3 @@
+# Ownership and interfaces
+
+The lead owns docs/product-tour, video, homepage guidance, review and delivery. Independent discovery A checked backend scoring and F fixtures. Design B checked UI and coaching. F owns the isolated test fixture alone. D owns Shell, SiteNav, layouts and features/tour player. The lead provides generated features/tour/chapters.json and public/tour/v1/{tour.mp4,poster.jpg,captions.vtt,chapters.vtt}, coordinating C rendering and E audio. G checks browser behavior independently. Use disjoint file ownership in the shared checkout. No production accounts or deployment operations. Report paths, checks and open risks to the lead.

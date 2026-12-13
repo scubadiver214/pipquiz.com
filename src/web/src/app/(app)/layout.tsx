@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Shell signedIn headerSlot={<ActiveChild />}>
+    <Shell signedIn emailVerified={parent.emailVerified} headerSlot={<ActiveChild />}>
       <PipDock />
       {children}
     </Shell>

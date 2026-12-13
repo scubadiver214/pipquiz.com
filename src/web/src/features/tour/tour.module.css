@@ -1,0 +1,282 @@
+:global(body):has(.tour[open]) {
+  overflow: hidden;
+}
+
+.tour {
+  --inset: clamp(14px, 2.5vw, 32px);
+  --accent: #4e38c1;
+  --tint: #f1efff;
+  width: min(1120px, 96vw);
+  max-width: none;
+  max-height: 95dvh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pq-radius-card);
+  background: var(--pq-paper);
+  color: var(--pq-ink);
+  box-shadow: 0 20px 80px #18132c47;
+  font: 500 1rem/1.4 var(--font-walsheim);
+  overscroll-behavior: contain;
+  scroll-padding-top: 80px;
+}
+
+.tour::backdrop {
+  background: rgb(31 23 64 / 70%);
+}
+
+.tour :is(h2, h3) {
+  font: 700 1.2rem/1.2 var(--font-quicksand);
+  margin: 0;
+}
+
+.tour h2 {
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.04em;
+}
+
+.tour :is(button, select, summary),
+.actions a {
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.tour :is(button, select),
+.actions a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--tint);
+}
+
+.tour button:disabled {
+  color: var(--pq-muted);
+  background: #f5f5f7;
+  cursor: default;
+}
+
+.tour :is(button:not(:disabled), select):hover,
+.actions a:hover {
+  background: #e6e2ff;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px var(--inset);
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+
+.heading span {
+  font-variant-numeric: tabular-nums;
+  color: var(--pq-muted);
+}
+
+.heading button {
+  margin-left: auto;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+  gap: 18px var(--inset);
+  padding: 0 var(--inset) var(--inset);
+}
+
+.fallback {
+  grid-column: 1 / -1;
+}
+
+.film video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  vertical-align: top;
+  background: var(--pq-ink);
+}
+
+.timeline {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 14px;
+}
+
+.timeline span,
+.timeline i {
+  height: 6px;
+  border-radius: 999px;
+  background: #e4e0fc;
+}
+
+.timeline i {
+  display: block;
+  background: var(--pq-purple);
+}
+
+.controls,
+.controls label,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls label {
+  margin-left: auto;
+}
+
+.controls select {
+  padding-right: 6px;
+}
+
+.tour .play,
+.actions a:first-child {
+  color: #fff;
+  background: var(--accent);
+  padding-inline: 20px;
+}
+
+.tour button.play:hover,
+.actions a:first-child:hover {
+  background: #352297;
+}
+
+.caption {
+  display: grid;
+  place-items: center;
+  min-height: 3.2em;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: #f7f5ff;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.controls button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+@media (max-width: 520px) {
+  .caption {
+    min-height: 4.6em;
+    font-size: 1rem;
+  }
+}
+
+.transcript summary {
+  padding-block: 10px;
+}
+
+.transcript a {
+  color: var(--accent);
+}
+
+.transcript section {
+  margin: 22px 0;
+  max-width: 70ch;
+  line-height: 1.6;
+}
+
+.transcript p {
+  margin: 8px 0;
+}
+
+.chapters ol {
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+
+.chapters button {
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  padding-inline: 10px;
+  background: transparent;
+  color: var(--pq-ink);
+  font-weight: 500;
+}
+
+.chapters button[aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: inset 4px 0 var(--pq-purple);
+}
+
+.chapters span {
+  font-size: .875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.chapters [aria-current] span {
+  background: var(--accent);
+  color: #fff;
+}
+
+.actions {
+  padding-top: 14px;
+  border-top: 1px solid #e8e5f0;
+  gap: 12px;
+}
+
+.actions a {
+  min-height: 48px;
+  text-decoration: none;
+}
+
+@media (max-width: 860px) {
+  .tour {
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heading {
+    gap: 8px;
+  }
+
+  .controls label {
+    margin-left: 0;
+  }
+
+  .controls button {
+    padding-inline: 12px;
+  }
+
+  .chapters button {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .actions a {
+    width: 100%;
+  }
+}
