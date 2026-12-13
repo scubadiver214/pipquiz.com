@@ -726,3 +726,88 @@ test.describe("Ask Pip on touch tablets", () => {
     }
   });
 });
+
+for (const separate of [false, true]) {
+  test("weekly reports · " + (separate ? "individual" : "household"), async ({ page, request, family }) => {
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    page.setDefaultTimeout(9000);
+    const me = await page.request.get("/api/auth/me");
+    const email = (await me.json()).email;
+    await page.goto("/play/math?level=1");
+    await button("Break").click();
+    await button("Ready").click();
+    for (const answer of ["2", "4", "5"]) {
+      const scored = page.waitForResponse(r => r.url().endsWith("/attempts"));
+      await button(answer).click();
+      expect((await scored).ok()).toBeTruthy();
+    }
+    await expect(page.getByText("Level complete!")).toBeVisible();
+    await page.goto("/account");
+    await page.getByRole("link", { name: /View progress/ }).click();
+    await page.getByLabel("Parent password").fill(family.password);
+    await button("View reports").click();
+    await expect(page.getByText(/3 answers · 3 correct/)).toBeVisible();
+    await expect(page.getByText(/1 break · 1 return/)).toBeVisible();
+    await page.getByRole("combobox", { name: "Profile", exact: true }).selectOption(family.sam);
+    await expect(page.getByText("No play recorded in this period")).toBeVisible();
+    await page.getByRole("combobox", { name: "Profile", exact: true }).selectOption(family.alex);
+    await page.getByRole("combobox", { name: "Period", exact: true }).selectOption("custom");
+    await expect(page.getByLabel("Through")).toBeVisible();
+    await expect(page.getByText(/3 answers · 3 correct/)).toBeVisible();
+    await page.getByRole("button", { name: /Mathematics/ }).click();
+    await page.locator("summary").filter({hasText:"Pirate Math"}).click();
+    await expect(page.getByText(/Best 3 stars/)).toBeVisible();
+    for (const width of [320,768,1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await fits(page);
+      if (process.env.PIPQUIZ_CHECK_DIR) await page.screenshot({
+        path: process.env.PIPQUIZ_CHECK_DIR + "/report-" + width + ".png", fullPage:true,
+      });
+    }
+    const optIn = page.getByLabel("Email me weekly progress reports");
+    await expect(optIn).not.toBeChecked();
+    await expect(button("Preview report")).toBeDisabled();
+    await expect(button("Send test email")).toBeDisabled();
+    await optIn.check();
+    if (separate) await page.getByRole("combobox", { name: "Format", exact: true }).selectOption("each");
+    await button("Save preferences").click();
+    await expect(page.getByText("Weekly reports are on.")).toBeVisible();
+    await button("Preview report").click();
+    await expect(page.getByText(/A quiet week/)).toHaveCount(separate ? 2 : 1);
+    await button("Send test email").click();
+    await expect(page.getByText(/Test delivery queued/)).toBeVisible();
+    let messages: {ID:string; Subject:string}[] = [];
+    await expect.poll(async () => {
+      const inbox = await request.get(mail + "/api/v1/search", {params: {query: "to:" + email}});
+      messages = (await inbox.json()).messages.filter((m: {Subject:string}) => m.Subject.includes("[Test]"));
+      return messages.length;
+    },{timeout: 30000}).toBe(separate ? 2 : 1);
+    const bodies = await Promise.all(messages.map(async m =>
+      (await (await request.get(mail + "/api/v1/message/" + m.ID)).json()).Text as string));
+    expect(bodies.join(" ")).toContain("Alex");
+    expect(bodies.join(" ")).toContain("Sam");
+    for (const text of bodies) {
+      expect(text.includes("Alex") && text.includes("Sam")).toBe(!separate);
+      expect(text).toContain("/account/reports?end=");
+    }
+    const dashboardPath = bodies[0].match(/\/account\/reports\?end=[^\s]+/)![0];
+    await page.goto(dashboardPath);
+    await page.getByLabel("Parent password").fill(family.password);
+    await button("View reports").click();
+    await expect(page.getByText("No play recorded in this period")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Profile", exact: true })).toHaveValue(
+      separate ? /^(?!selected$).+/ : "selected",
+    );
+    const link = bodies[0].match(/\/reports\/unsubscribe#[\w-]+/)![0];
+    await page.goto(link);
+    await button("Stop weekly reports").click();
+    await expect(page.getByText(/Unsubscribe request processed/)).toBeVisible();
+    await page.goto("/account/reports");
+    await page.getByLabel("Parent password").fill(family.password);
+    await button("View reports").click();
+    await expect(optIn).toBeVisible();
+    await expect(optIn).not.toBeChecked();
+    await button("Lock reports").click();
+    await expect(page.getByLabel("Parent password")).toBeVisible();
+  });
+}

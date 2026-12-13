@@ -329,5 +329,19 @@ Weekly report calculations should use the same aggregation logic as the Parent D
 
 Because PipQuiz serves children, privacy must be a foundational architectural consideration.
 
-Implement:
+### Parent access
 
+- Require a signed-in household, a verified address and a fresh password check to open reports. Keep the ten-minute access key in page memory. Bind it to the household and current password stamp. Lock on request, timeout or page exit. Never put it in a URL, cookie or browser storage.
+- Scope the list of children, reporting queries, selected profiles and email recipients to that household. Never rank siblings. Expose only summary data. Link back to the existing Account history for individual conversations.
+- Treat timing and interaction samples as estimates. Accept them only for the active child's session. Derive answers, stars, clears and help outcomes from server records. Never send response bodies, prompts, transcripts or raw input to reporting.
+- Show observable activity. Avoid medical interpretations, unsupported inferences and comparisons between children. Use recorded counts for practice suggestions. No external model is involved.
+
+### Storage, consent and deletion
+
+- Weekly email is off until a verified parent explicitly opts in. Scheduling, preview and test delivery use saved profiles. A test is an explicit one-time send to the verified address. It does not turn on recurring delivery.
+- Keep added timing samples and delivery metadata for up to 90 days with hourly cleanup. No report body is stored in the queue. The existing game history keeps its existing lifetime. Daily and weekly summaries are computed from the underlying records when requested.
+- Respect the per-child Pip history setting and its 7, 30 or 90 day limit. Exclude expired or disabled history. Clear associated Pip prompts and help records when the parent clears all history. Child deletion cascades through samples, subscriptions and individual mail jobs. Household deletion also removes settings and household jobs.
+- Recheck consent, profile selection, revision and verification immediately before dispatch. Never substitute a new profile for a removed one. A changed schedule cancels pending jobs. Once handed to the provider, an email cannot be withdrawn.
+- Open the unsubscribe link on a confirmation page. The opaque token travels in the URL fragment and is submitted only after confirmation. It authorizes stopping reports only. Re-enabling after opting out issues a new token.
+
+These are implementation decisions for local review. See the [checklist](TODO.md), [metrics and verification](IMPLEMENTATION.md) and [release requirements](../../../src/RELEASE.md).

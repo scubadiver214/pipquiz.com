@@ -336,6 +336,8 @@ internal static class PipStore
         await conn.ExecuteAsync(new CommandDefinition(
             """
             DELETE FROM pip_conversations WHERE child_id = @childId;
+            DELETE FROM report_samples r USING sessions s WHERE r.session_id=s.id
+                AND s.child_id=@childId AND r.kind IN ('suggest','encourage');
             DELETE FROM pip_assistance a USING sessions s WHERE a.session_id = s.id AND s.child_id = @childId;
             """,
             new { childId },

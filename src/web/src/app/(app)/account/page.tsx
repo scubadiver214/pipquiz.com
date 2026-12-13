@@ -1,3 +1,5 @@
+import Link from "next/link";
+import styles from "@/features/reports/reports.module.css";
 import PipPreferencesCard from "@/features/pip/PipPreferencesCard";
 import PipHistoryCard from "@/features/pip/PipHistoryCard";
 import Scoreboard from "@/features/progress/Scoreboard";
@@ -35,9 +37,17 @@ export default async function AccountPage() {
         initialChildren={initialChildren}
         parentEmailVerified={parent.emailVerified}
       />
+      {parent.emailVerified && (
+        <section className={styles.entry}>
+          <h2>Parent Dashboard</h2>
+          <p>Explore progress by game, see how Pip helped and plan what to practice next.</p>
+          <Link href="/account/reports">View progress →</Link>
+          <Link href="/account/reports#preferences">Notifications &amp; Progress Reports</Link>
+        </section>
+      )}
       <Scoreboard summary />
       <PipPreferencesCard />
-      <PipHistoryCard />
+      <div id="pip-history"><PipHistoryCard /></div>
     </AccountSecurity>
   );
 }

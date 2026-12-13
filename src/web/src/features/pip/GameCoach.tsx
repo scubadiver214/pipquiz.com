@@ -1,5 +1,6 @@
 "use client";
 
+import { recordSample } from "../reports/activity";
 import dynamic from "next/dynamic";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -133,6 +134,8 @@ function CoachPanel({
       : prompts[decision];
     setLine(schedule.lastLine);
     if (decision !== "break" && canHelp) remember({ kind: suggested, stage: "offered" });
+    if (prefs.persistHistory && game.sessionId && (decision === "break" || decision === "encourage"))
+      recordSample(game.sessionId, decision === "break" ? "suggest" : "encourage");
     setOffer(decision);
   });
   useEffect(() => {

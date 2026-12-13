@@ -7,6 +7,7 @@ using PipQuiz.Api.PatternLab;
 using PipQuiz.Api.Pip;
 using PipQuiz.Api.Play;
 using PipQuiz.Api.Progress;
+using PipQuiz.Api.Reports;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,7 @@ builder.AddPipQuizAuth();
 // only attaches routes. AddPip does not replace the auth rejection handler.
 builder.AddPip();
 builder.AddPlay();
+builder.AddReports();
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
@@ -53,6 +55,7 @@ app.MapPlayEndpoints();
 app.MapPatternLab();
 app.MapProgressEndpoints();
 app.MapAvatarEndpoints();
+app.MapReports();
 
 app.Run();
 

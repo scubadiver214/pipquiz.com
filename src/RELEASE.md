@@ -12,6 +12,10 @@ Try two incorrect attempts on an untimed Pirate Math item. Ask for a clue, then 
 
 Before migration `202612130100`, review existing history and the default 30-day retention period. The updated API permanently deletes expired entries at startup and hourly. Keep external AI disabled pending provider eligibility, consent, privacy, moderation and cost review. See the [operator guide](../ai/specs/pip-intelligent-animation/INTELLIGENCE.md).
 
+## Parent Dashboard and weekly reports
+
+Run migration `202612130200` before the updated API and web app. Open **Account → Parent Dashboard** using a verified test account. Reports default to off. Use Mailpit for test delivery. Review [report metrics, retention and delivery recovery](../ai/specs/weekly-progress-report/IMPLEMENTATION.md) before rollout. Production mail and public launch checks remain open.
+
 ## Historical verification for numbered slices through 26 · December 12
 
 | Command | Result |

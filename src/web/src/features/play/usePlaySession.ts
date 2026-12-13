@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackActivity } from "../reports/activity";
 import { createGameEvents } from "../pip/gameEvents";
 import { readProblemMessage } from "@/features/auth/problemDetails";
 
@@ -47,6 +48,7 @@ type Action =
 
 export function usePlaySession<Config>(activityId: string, level = 1, previousBest = 0) {
   const [game] = useState(() => createGameEvents(activityId, level));
+  useEffect(() => trackActivity(game), [game]);
   const [run, setRun] = useState(0);
   const [item, setItem] = useState<PlayItem<Config> | null>(null);
   const [stars, setStars] = useState<number | null>(null);

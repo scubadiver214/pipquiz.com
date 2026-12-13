@@ -28,6 +28,10 @@ internal sealed class PipRetention(NpgsqlDataSource source, TimeProvider clock, 
             DELETE FROM pip_conversations c USING pip_preferences p
             WHERE c.child_id = p.child_id AND (@childId::uuid IS NULL OR p.child_id = @childId)
                 AND c.started_at <= @now - p.retention_days * interval '24 hours';
+            DELETE FROM report_samples r USING sessions s, pip_preferences p
+            WHERE s.id = r.session_id AND s.child_id = p.child_id AND r.kind IN ('suggest','encourage')
+                AND (@childId::uuid IS NULL OR p.child_id = @childId)
+                AND r.at <= @now - p.retention_days * interval '24 hours';
             DELETE FROM pip_assistance a USING sessions s, pip_preferences p
             WHERE s.id = a.session_id AND s.child_id = p.child_id
                 AND (@childId::uuid IS NULL OR p.child_id = @childId)
