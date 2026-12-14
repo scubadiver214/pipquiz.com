@@ -12,10 +12,6 @@ import AddChildForm from "./AddChildForm";
 import ChildCard from "./ChildCard";
 
 /**
- * The children area on the account page. Lists each child, renders the add form when
- * there is room and the parent is verified, and shows "Playing as {name}" at the top so
- * the account page agrees with the signed-in header.
- *
  * Reads `emailVerified` from the same TanStack Query key `["auth", "me"]` that
  * `AccountSecurity` uses, so the two always agree: when verify flips to true the add
  * form appears here without a reload.
@@ -51,7 +47,6 @@ export default function ChildrenSection({
   const emailVerified = meQuery.data?.emailVerified ?? parentEmailVerified;
 
   const children = query.data?.children ?? [];
-  const active = children.find((c) => c.active) ?? null;
   const roomForMore = children.length < 6;
 
   // A refresh after a mutation does two things: invalidates the client cache (so this
@@ -68,9 +63,7 @@ export default function ChildrenSection({
       </Typography>
       {children.length > 0 ? (
         <Typography sx={{ color: "text.secondary", mb: 2 }}>
-          {active
-            ? `Playing as ${active.displayName}.`
-            : "No one is playing. Pick a child below."}
+          Choose Play as to start a game and lock parent settings on this browser.
         </Typography>
       ) : null}
 

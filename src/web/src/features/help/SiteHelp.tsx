@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import { getParent } from "@/features/auth/session";
+import { getSession } from "@/features/auth/session";
 import { getChildren } from "@/features/children/server";
 import HelpChat from "./HelpChat";
 
 export default async function SiteHelp() {
   // The shell and game pages share these request-cached reads.
-  const parent = await getParent();
+  const parent = await getSession();
   const family = parent?.emailVerified ? await getChildren() : null;
   const player = family?.children.find((child) => child.active);
   const audience = !parent ? "guest" : !parent.emailVerified ? "parent" : player ? "verified" : "setup";

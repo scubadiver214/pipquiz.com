@@ -184,7 +184,7 @@ export default function PatternGame({ player, signedIn }: { player: Player | nul
               >
                 Retry
               </button>
-              <a href="/account">Choose a player</a>
+              <a href="/hub?choose=1">Choose a player</a>
             </section>
           </div>
         ) : (

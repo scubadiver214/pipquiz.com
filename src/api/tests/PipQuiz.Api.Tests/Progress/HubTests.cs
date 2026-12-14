@@ -66,6 +66,7 @@ public sealed class HubTests : IDisposable
         await conn.ExecuteAsync("UPDATE progress SET best_stars = 3 WHERE child_id = @alex AND activity_id = 'kindness'", new { alex });
         Assert.True((await client.GetFromJsonAsync<JsonElement>("/api/hub")).GetProperty("studioUnlocked").GetBoolean());
 
+        await AuthTestHelpers.SwitchToParent(client);
         var scout = await SelectNewChild(client, "Sam", "scout");
         var empty = await client.GetFromJsonAsync<JsonElement>("/api/hub");
         Assert.Equal(scout, empty.GetProperty("child").GetProperty("id").GetGuid());

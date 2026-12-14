@@ -34,6 +34,12 @@ internal static class AuthTestHelpers
         return await client.PostAsJsonAsync("/api/auth/login", body);
     }
 
+    public static async Task SwitchToParent(HttpClient client)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/parent", new { password = ValidPassword });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
     /// <summary>The whole <c>Set-Cookie</c> line for <c>pq_session</c>, attributes included.</summary>
     public static string SessionSetCookie(HttpResponseMessage response)
     {

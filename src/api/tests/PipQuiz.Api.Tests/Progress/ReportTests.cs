@@ -30,9 +30,7 @@ public sealed class ReportTests(PipQuizDbFixture db) : IDisposable
         var child = (await response.Content.ReadFromJsonAsync<ChildDto>())!.Id;
         (await ChildTestHelpers.SelectChild(client, child)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(Root + "/summary")).StatusCode);
-        var unlock = await client.PostAsJsonAsync(Root + "/unlock", new { password = AuthTestHelpers.ValidPassword });
-        var key = (await unlock.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("key").GetString();
-        client.DefaultRequestHeaders.Add("X-Report-Key", key);
+        await AuthTestHelpers.SwitchToParent(client);
         return (client, account.HouseholdId, child);
     }
 
@@ -56,9 +54,11 @@ public sealed class ReportTests(PipQuizDbFixture db) : IDisposable
             INSERT INTO report_samples VALUES(@session,gen_random_uuid(),@at,'pause',20,11),
                 (@session,gen_random_uuid(),@at,'return',0,0);
             """, new { session, child, at });
+        (await ChildTestHelpers.SelectChild(client, child)).EnsureSuccessStatusCode();
         var sample = new { id = Guid.NewGuid(), seconds = 2, active = 1, kind = "pulse" };
         (await client.PostAsJsonAsync($"{Root}/sessions/{session}", sample)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"{Root}/sessions/{session}", sample)).StatusCode);
+        await AuthTestHelpers.SwitchToParent(client);
         var to = at.Date;
         var url = $"{Root}/summary?period=custom&from={to.AddDays(-6):yyyy-MM-dd}&to={to:yyyy-MM-dd}";
         var data = await client.GetFromJsonAsync<JsonElement>(url);
@@ -113,15 +113,14 @@ public sealed class ReportTests(PipQuizDbFixture db) : IDisposable
         var (client, _, child) = await Family();
         using var other = factory.CreateClient();
         var (_, household) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, other, "10.18.1.3");
-        other.DefaultRequestHeaders.Add("X-Report-Key", client.DefaultRequestHeaders.GetValues("X-Report-Key"));
-        Assert.Equal(HttpStatusCode.Forbidden, (await other.GetAsync(Root + "/summary")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(Root + "/summary?child=" + child)).StatusCode);
         var id = (await (await ChildTestHelpers.AddChild(other, "Sam", "scout")).Content.ReadFromJsonAsync<ChildDto>())!.Id;
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(Root + "/summary?child=" + id)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(Root + "/settings",
             new Preferences(true, false, "UTC", 0, 480, [child, id]))).StatusCode);
         using var unverified = factory.CreateClient();
         await AuthTestHelpers.Register(unverified, AuthTestHelpers.NewEmail(), AuthTestHelpers.ValidPassword);
-        Assert.Equal(HttpStatusCode.Forbidden, (await unverified.PostAsJsonAsync(Root + "/unlock", new { password = AuthTestHelpers.ValidPassword })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await unverified.GetAsync(Root + "/summary")).StatusCode);
     }
 
     [Fact]

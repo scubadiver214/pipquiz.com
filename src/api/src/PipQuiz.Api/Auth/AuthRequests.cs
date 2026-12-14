@@ -13,7 +13,9 @@ internal sealed record LoginRequest(string? Email, string? Password);
 
 internal sealed record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
-internal sealed record DeleteAccountRequest(string? Password);
+internal sealed record ParentRequest(string? Password);
+
+internal sealed record DeleteAccountRequest(string? Confirmation, string? Password);
 
 /// <summary>Body for <c>POST /api/auth/verify</c>. The token from the emailed link.</summary>
 internal sealed record VerifyEmailRequest(string? Token);

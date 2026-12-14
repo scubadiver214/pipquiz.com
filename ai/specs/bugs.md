@@ -22,13 +22,11 @@ The API trusts `X-Forwarded-For` only when its TCP peer is loopback. On Railway 
 
 The fix is a decision about which proxy addresses to trust on Railway’s private network, or a different key. The rule that the header is not trusted from the public internet must hold. To confirm the bug, make eleven failed logins in a minute on the live site, then try one more from another network.
 
-### Each API deploy on Railway signs every parent out
+### Verify browser sessions across a Railway redeploy
 
-Found on 2026-12-03 by the lead. Not measured on the live site.
+Found on 2026-12-03. The API used container-local cookie keys. The 2026-12-13 fix stores the production key ring in PostgreSQL. A local test recreates the API with the same database and certificate and checks that it still accepts the cookie.
 
-The session cookie is encrypted with ASP.NET Core Data Protection keys. Nothing configures where they are kept, so the API keeps them in the container’s file system, which a redeploy replaces. After a deploy, every existing `pq_session` cookie fails to decrypt and the parent is asked to log in again. Two API replicas would refuse each other’s cookies. No data is lost. Email verification is unaffected, because its tokens are in the database.
-
-The fix is to keep the keys in a place that survives a deploy and is shared, such as the Postgres database or a Railway volume, and to protect them at rest. To confirm the bug, log in on the live site, redeploy the API, and reload `/account`.
+The live rollout and key encryption check remain open. See [Railway browser sessions](../../deploy/railway.md#browser-sessions).
 
 ### The auth rate limit can be skipped when nothing sits in front of the Next server
 

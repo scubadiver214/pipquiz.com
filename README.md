@@ -16,7 +16,7 @@ Try **Pattern Lab** as a guest to play right away. To save stars for a child, cr
 
 ## Status
 
-All numbered slices through 26 are ready for local review. Choose a child on `/account`, then open `/hub` for the daily pair and all ten activities. Sprout and Scout each have 27 regular levels plus the branching story “Pip and the Extra Cookie.” The hub also opens the family scoreboard and Avatar Studio. A parent can adjust Pip or review saved conversations in Account.
+All numbered slices through 26 are ready for local review. Choose **Play as** on `/account` to open `/hub` for the daily pair and all ten activities. Sprout and Scout each have 27 regular levels plus the branching story “Pip and the Extra Cookie.” The hub also opens the family scoreboard and Avatar Studio. A parent can adjust Pip or review saved conversations in Account.
 
 See [local setup](src/README.md), [verification](ai/specs/phases.md), and [public launch requirements](src/RELEASE.md).
 
@@ -44,6 +44,8 @@ The design suits children who do better when a task is short, the instruction is
 ## What a session is
 
 A parent signs in, picks a child, and the child plays for about ten minutes. The hub offers two activities for the day. Stars record the best effort on a finished level. A hard moment coaches the next try, and stars stay where they are.
+
+The browser keeps a 14-day sign-in cookie across restarts. Use during the second week renews it for another 14 days. **Play as** puts the whole browser in child mode. Use **Switch player** in the hub to change children freely. Account and reports ask for the parent password once to return to parent mode. Choose **Play as** again before handing the device back. Log out on shared devices when finished.
 
 Avatar Studio opens at 24 best stars, after a cleared level in math, memory, and kindness. Hats and other parts unlock along the way. The scoreboard lists only the children in that household.
 

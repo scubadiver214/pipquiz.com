@@ -6,6 +6,8 @@ import FooterLinks from "@/components/FooterLinks";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
 import Scallop from "@/components/Scallop";
+import { getSession } from "@/features/auth/session";
+import SessionSync from "@/features/auth/SessionSync";
 import { getChildren } from "@/features/children/server";
 import SiteNav from "@/components/SiteNav";
 import SiteHelp from "@/features/help/SiteHelp";
@@ -46,6 +48,7 @@ export default async function Shell({
   hideTour = false,
   headerSlot,
 }: ShellProps) {
+  const session = signedIn ? await getSession() : null;
   const account = signedIn
     ? { href: "/account", label: "Account" }
     : { href: "/login", label: "Log in" };
@@ -79,6 +82,7 @@ export default async function Shell({
       >
         Skip to content
       </Link>
+      {session && <SessionSync id={session.id} childMode={session.childMode} />}
       <SiteHelp />
 
       <Box component="header" sx={{ bgcolor: "background.paper", position: "relative", zIndex: 5 }}>

@@ -113,7 +113,7 @@ public sealed class ChildrenSelectAndCookieTests : IDisposable
     }
 
     [Fact]
-    public async Task Deleting_the_active_child_clears_pq_child_and_the_next_list_has_no_active()
+    public async Task Returning_to_parent_mode_clears_the_selection_and_allows_deletion()
     {
         var client = _factory.CreateClientWithIp("10.0.11.5");
         await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.0.11.6", prefix: "del-active");
@@ -123,12 +123,9 @@ public sealed class ChildrenSelectAndCookieTests : IDisposable
         var selectAlex = await ChildTestHelpers.SelectChild(client, alex.Id);
         Assert.Equal(HttpStatusCode.NoContent, selectAlex.StatusCode);
 
+        await AuthTestHelpers.SwitchToParent(client);
         var delete = await ChildTestHelpers.DeleteChild(client, alex.Id);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
-
-        var cleared = ChildTestHelpers.ChildSetCookie(delete);
-        Assert.NotNull(cleared);
-        Assert.True(ChildTestHelpers.IsExpiredPast(cleared!));
 
         var list = (await client.GetFromJsonAsync<ChildrenListBody>("/api/children", PipQuizApiFactory.Json))!;
         Assert.Single(list.Children);
@@ -137,18 +134,19 @@ public sealed class ChildrenSelectAndCookieTests : IDisposable
     }
 
     [Fact]
-    public async Task Deleting_a_non_active_child_does_not_touch_pq_child()
+    public async Task Deleting_a_sibling_in_another_browser_does_not_touch_the_active_child()
     {
         var client = _factory.CreateClientWithIp("10.0.11.13");
-        await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.0.11.14", prefix: "keep-cookie");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.0.11.14", prefix: "keep-cookie");
+        var parent = _factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var alex = await AddAndRead(client, "Alex", "sprout");
         var sam = await AddAndRead(client, "Sam", "scout");
 
         var selectSam = await ChildTestHelpers.SelectChild(client, sam.Id);
         Assert.Equal(HttpStatusCode.NoContent, selectSam.StatusCode);
 
-        // Alex is not the active child; deleting Alex must not clear pq_child.
-        var delete = await ChildTestHelpers.DeleteChild(client, alex.Id);
+        var delete = await ChildTestHelpers.DeleteChild(parent, alex.Id);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
         Assert.Null(ChildTestHelpers.ChildSetCookie(delete));
 
@@ -170,7 +168,6 @@ public sealed class ChildrenSelectAndCookieTests : IDisposable
         _factory.Email.Clear();
         var register = await AuthTestHelpers.Register(browserOne, email, AuthTestHelpers.ValidPassword);
         Assert.Equal(HttpStatusCode.Created, register.StatusCode);
-        var sessionCookiePair = AuthTestHelpers.SessionCookiePair(register);
 
         var token = AuthTestHelpers.ExtractTokenFromMessage(
             _factory.Email.Messages.Single(m => m.To == email).TextBody);
@@ -181,9 +178,11 @@ public sealed class ChildrenSelectAndCookieTests : IDisposable
         var alex = await AddAndRead(browserOne, "Alex", "sprout");
         var selectAlex = await ChildTestHelpers.SelectChild(browserOne, alex.Id);
         Assert.Equal(HttpStatusCode.NoContent, selectAlex.StatusCode);
+        var sessionCookiePair = AuthTestHelpers.SessionCookiePair(selectAlex);
         var childCookiePair = ChildTestHelpers.ChildCookiePair(selectAlex);
 
         // Browser 1 deletes Alex. Browser 2 does not know yet.
+        await AuthTestHelpers.SwitchToParent(browserOne);
         var delete = await ChildTestHelpers.DeleteChild(browserOne, alex.Id);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
@@ -196,6 +195,10 @@ public sealed class ChildrenSelectAndCookieTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
         var body = (await listResponse.Content.ReadFromJsonAsync<ChildrenListBody>(PipQuizApiFactory.Json))!;
         Assert.Empty(body.Children);
+
+        // A deleted player should never turn a shared device into an unlocked parent browser.
+        var reports = AuthTestHelpers.WithCookie(HttpMethod.Get, "/api/reports/summary", sessionCookiePair);
+        Assert.Equal(HttpStatusCode.Forbidden, (await browserTwo.SendAsync(reports)).StatusCode);
 
         var setCookie = ChildTestHelpers.ChildSetCookie(listResponse);
         Assert.NotNull(setCookie);

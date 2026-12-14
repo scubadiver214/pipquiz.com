@@ -1,76 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { request, shift, type Summary } from "./model";
 import Insights from "./Insights";
 import Settings from "./Settings";
 import styles from "./reports.module.css";
 
-export default function Dashboard() {
-  const [key, setKey] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const lock = useCallback(() => setKey(""), []);
-  useEffect(() => {
-    if (!key) return;
-    const timer = setTimeout(lock, 10 * 60 * 1000);
-    window.addEventListener("pagehide", lock);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("pagehide", lock);
-    };
-  }, [key, lock]);
-  async function open(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const password = new FormData(event.currentTarget).get("password");
-    event.currentTarget.reset();
-    setBusy(true);
-    setError("");
-    try {
-      const response = await request("unlock", "", { password });
-      setKey((await response.json()).key);
-    } catch (e) {
-      setError(
-        e instanceof Error && e.message === "locked"
-          ? "Check your parent password and try again."
-          : "Could not open your reports. Please try again in a minute.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (key) return <Unlocked access={key} lock={lock} />;
-  return (
-    <form className={styles.lock} onSubmit={open}>
-      <Link href="/account">← Account</Link>
-      <h1>Parent Dashboard</h1>
-      <p>Enter your password to see progress and manage weekly emails. This view locks after ten minutes.</p>
-      <label>
-        Parent password
-        <input name="password" required type="password" autoComplete="current-password" />
-      </label>
-      <button disabled={busy}>{busy ? "Checking…" : "View reports"}</button>
-      {error && <p role="alert">{error}</p>}
-    </form>
-  );
-}
-
-function initialFilter() {
-  const url = new URL(location.href);
-  const end = url.searchParams.get("end") ?? "";
+function initialFilter(params: URLSearchParams) {
+  const end = params.get("end") ?? "";
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(end) && Number.isFinite(Date.parse(end));
   return {
-    child: url.searchParams.get("child") ?? (url.searchParams.has("selected") ? "selected" : ""),
+    child: params.get("child") ?? (params.has("selected") ? "selected" : ""),
     period: valid ? "custom" : "7",
     from: valid ? shift(end, -6) : "",
     to: valid ? end : "",
   };
 }
 
-function Unlocked({ access, lock }: { access: string; lock: () => void }) {
+export default function Dashboard() {
+  const params = useSearchParams();
   const [data, setData] = useState<Summary>();
-  const [filter, setFilter] = useState(initialFilter);
+  const [filter, setFilter] = useState(() => initialFilter(params));
   const [revision, setRevision] = useState(0);
   const [pending, setPending] = useState(true);
   const [error, setError] = useState("");
@@ -87,7 +39,7 @@ function Unlocked({ access, lock }: { access: string; lock: () => void }) {
   const path = "summary?" + query.toString();
   useEffect(() => {
     const abort = new AbortController();
-    request(path, access, undefined, abort.signal)
+    request(path, undefined, abort.signal)
       .then((res) => res.json())
       .then((result: Summary) => {
         if (!abort.signal.aborted) {
@@ -97,12 +49,12 @@ function Unlocked({ access, lock }: { access: string; lock: () => void }) {
       })
       .catch((e) => {
         if (abort.signal.aborted) return;
-        if (e.message === "locked") lock();
+        if (e.message === "locked") window.location.reload();
         else setError("Could not load this report. Check your dates or choose a different profile.");
         setPending(false);
       });
     return () => abort.abort();
-  }, [path, access, lock, revision]);
+  }, [path, revision]);
   const ready = !!data;
   useEffect(() => {
     if (ready && location.hash === "#preferences") document.getElementById("preferences")?.scrollIntoView();
@@ -117,9 +69,7 @@ function Unlocked({ access, lock }: { access: string; lock: () => void }) {
     <div className={styles.page}>
       <div className={styles.row}>
         <Link href="/account">← Account</Link>
-        <button className={styles.soft} onClick={lock}>
-          Lock reports
-        </button>
+        <Link href="/hub?choose=1">Choose a player →</Link>
       </div>
       <div className={styles.row}>
         <h1>Parent Dashboard</h1>
@@ -209,7 +159,7 @@ function Unlocked({ access, lock }: { access: string; lock: () => void }) {
             Add a child in <Link href="/account">Account</Link> to start tracking progress.
           </p>
         ))}
-      {data && <Settings access={access} data={data} lock={lock} onSave={() => refresh()} />}
+      {data && <Settings data={data} onSave={() => refresh()} />}
     </div>
   );
 }

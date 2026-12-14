@@ -6,7 +6,7 @@ The .NET 10 API uses Dapper, PostgreSQL 17 and FluentMigrator. See src/api/PipQu
 
 ## From a click to a family report
 
-ShapesPlay renders choices in features/play/Game.tsx. usePlaySession posts a session, answers with client sequence and choice ID, and posts completion. Play/PlaySessions.cs checks ownership and sequence, scores with server-only Content and Scoring.cs and persists attempts. Duplicate sequences cannot add a turn. A completed level retains its best stars. UnlockGranter records eligible rewards. ProgressEndpoints.Hub sums level bests and lists badges, rendered at (app)/hub. ReportEndpoints requires a verified parent, a current report key and household scope. ProgressReport aggregates over date windows, including incorrect answers in the accuracy denominator. Dashboard, Insights and Settings render these data. WeeklyMail uses the previous seven full local days. Email preview and delivery are separate operations.
+ShapesPlay renders choices in features/play/Game.tsx. usePlaySession posts a session, answers with client sequence and choice ID, and posts completion. Play/PlaySessions.cs checks ownership and sequence, scores with server-only Content and Scoring.cs and persists attempts. Duplicate sequences cannot add a turn. A completed level retains its best stars. UnlockGranter records eligible rewards. ProgressEndpoints.Hub sums level bests and lists badges, rendered at (app)/hub. ReportEndpoints requires a verified household in parent mode and household-scoped access. ProgressReport aggregates over date windows, including incorrect answers in the accuracy denominator. Dashboard, Insights and Settings render these data. WeeklyMail uses the previous seven full local days. Email preview and delivery are separate operations.
 
 ## Reuse
 

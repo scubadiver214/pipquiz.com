@@ -1,9 +1,6 @@
-using System.Security.Cryptography;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Dapper;
-using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Identity;
 using Npgsql;
 using PipQuiz.Api.Auth;
 using PipQuiz.Api.Children;
@@ -17,7 +14,6 @@ internal sealed record Preferences(bool Enabled, bool Separate, string Zone, int
 }
 internal sealed record ReportChild(Guid Id, string Name);
 internal sealed record Sample(Guid Id, string Kind, int Seconds, int Active);
-internal sealed record Unlock(string Password);
 internal sealed record Stop(Guid Token);
 
 internal static class ReportEndpoints
@@ -27,7 +23,7 @@ internal static class ReportEndpoints
         // Timing pulses must never spend a child's play quota or a parent's sign-in quota.
         builder.Services.Configure<RateLimiterOptions>(options =>
         {
-            foreach (var (policy, permits) in new[] { ("report-open", 10), ("report-samples", 120), ("report-test", 6) })
+            foreach (var (policy, permits) in new[] { ("report-samples", 120), ("report-test", 6) })
                 options.AddPolicy(policy, context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions
                     {
@@ -46,26 +42,13 @@ internal static class ReportEndpoints
         var root = app.MapGroup("/api/reports");
         root.MapPost("/unsubscribe", Unsubscribe);
         root.MapPost("/sessions/{id:guid}", Record).RequireAuthorization().RequireRateLimiting("report-samples");
-        root.MapPost("/unlock", Open).RequireAuthorization().RequireVerifiedEmail()
-            .RequireRateLimiting("report-open");
-        var parent = root.MapGroup("").RequireAuthorization().RequireVerifiedEmail();
+        var parent = root.MapGroup("").RequireParent().RequireVerifiedEmail();
         parent.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
             http.Response.Headers.CacheControl = "private, no-store";
-            var token = http.Request.Headers["X-Report-Key"].ToString();
-            var services = http.RequestServices;
-            if (token.Length is 0 or > 1024) return Results.Forbid();
-            var source = services.GetRequiredService<NpgsqlDataSource>();
+            var source = http.RequestServices.GetRequiredService<NpgsqlDataSource>();
             await using var db = await source.OpenConnectionAsync(http.RequestAborted);
-            var account = await Parent(db, http.HouseholdId());
-            if (account?.EmailVerifiedAt is null) return Results.Forbid();
-            try
-            {
-                var protector = Key(services.GetRequiredService<IDataProtectionProvider>(), account);
-                if (protector.Unprotect(token) != "parent") return Results.Forbid();
-            }
-            catch (CryptographicException) { return Results.Forbid(); }
             http.Items["reportDb"] = db;
             return await next(context);
         });
@@ -76,22 +59,6 @@ internal static class ReportEndpoints
     }
 
     private static NpgsqlConnection Connection(HttpContext http) => (NpgsqlConnection)http.Items["reportDb"]!;
-    private static ITimeLimitedDataProtector Key(IDataProtectionProvider provider, Household parent) =>
-        provider.CreateProtector("weekly-reports", parent.Id.ToString(), SessionCookie.ComputeStamp(parent.PasswordHash)).ToTimeLimitedDataProtector();
-    private static Task<Household?> Parent(NpgsqlConnection db, Guid id) =>
-        db.QuerySingleOrDefaultAsync<Household>("SELECT * FROM households WHERE id=@id", new { id });
-
-    private static async Task<IResult> Open(HttpContext http, Unlock input, NpgsqlDataSource source,
-        IPasswordHasher<Household> hasher, IDataProtectionProvider provider)
-    {
-        await using var db = await source.OpenConnectionAsync(http.RequestAborted);
-        var account = await Parent(db, http.HouseholdId());
-        if (account?.EmailVerifiedAt is null || string.IsNullOrEmpty(input.Password) || input.Password.Length > 1024 ||
-            hasher.VerifyHashedPassword(account, account.PasswordHash, input.Password) == PasswordVerificationResult.Failed)
-            return Results.Forbid();
-        http.Response.Headers.CacheControl = "private, no-store";
-        return Results.Ok(new { key = Key(provider, account).Protect("parent", TimeSpan.FromMinutes(10)) });
-    }
 
     private static async Task<IResult> Record(HttpContext http, Guid id, Sample input, NpgsqlDataSource source, TimeProvider clock)
     {

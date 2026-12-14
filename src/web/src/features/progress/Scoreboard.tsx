@@ -81,7 +81,7 @@ export default function Scoreboard({ summary = false }: { summary?: boolean }) {
           </p>
         </>
       ) : null}
-      <label className={styles.row}>
+      {summary && <label className={styles.row}>
         Show everyone’s stars
         <input
           type="checkbox"
@@ -89,9 +89,9 @@ export default function Scoreboard({ summary = false }: { summary?: boolean }) {
           disabled={saving}
           onChange={(e) => void change(e.target.checked)}
         />
-      </label>
+      </label>}
       {error && <p role="alert">Could not change this setting. Try again.</p>}
-      {!board.children.length && <Link href="/account">Choose a player</Link>}
+      {!board.children.length && <Link href="/hub?choose=1">Choose a player</Link>}
       {board.children.map((child) => (
         <article key={child.id}>
           <h2>{child.displayName}</h2>

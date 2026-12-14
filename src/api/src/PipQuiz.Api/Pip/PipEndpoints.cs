@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
 using PipQuiz.Api.Auth;
@@ -14,16 +13,16 @@ public static partial class PipEndpoints
         var group = app.MapGroup("/api/pip/children/{id:guid}").RequireAuthorization();
 
         group.MapGet("/preferences", GetPreferences);
-        group.MapPut("/preferences", PutPreferences)
+        group.MapPut("/preferences", PutPreferences).RequireParent()
             .RequireRateLimiting(PipServiceCollectionExtensions.RateLimitPolicy);
         group.MapPost("/assistance", RecordAssistance)
             .RequireRateLimiting(PipServiceCollectionExtensions.RateLimitPolicy);
-        group.MapDelete("/assistance/{sessionId:guid}", DeleteAssistance);
+        group.MapDelete("/assistance/{sessionId:guid}", DeleteAssistance).RequireParent();
         group.MapPost("/dismiss", Dismiss);
-        group.MapGet("/conversations", ListConversations);
-        group.MapGet("/conversations/{conversationId:guid}", GetConversation);
-        group.MapDelete("/conversations/{conversationId:guid}", DeleteConversation);
-        group.MapDelete("/conversations", DeleteAllConversations);
+        group.MapGet("/conversations", ListConversations).RequireParent();
+        group.MapGet("/conversations/{conversationId:guid}", GetConversation).RequireParent();
+        group.MapDelete("/conversations/{conversationId:guid}", DeleteConversation).RequireParent();
+        group.MapDelete("/conversations", DeleteAllConversations).RequireParent();
         group.MapPost("/conversations", StartConversation)
             .RequireRateLimiting(PipServiceCollectionExtensions.RateLimitPolicy);
         group.MapPost("/conversations/{conversationId:guid}/messages", PostMessage)
@@ -53,8 +52,6 @@ public static partial class PipEndpoints
         HttpContext http,
         Guid id,
         PutPipPreferencesRequest? body,
-        HouseholdStore households,
-        IPasswordHasher<Household> hasher,
         NpgsqlDataSource source,
         TimeProvider time,
         CancellationToken ct)
@@ -88,17 +85,8 @@ public static partial class PipEndpoints
             || (settings.Microphone == true && !current.Microphone)
             || (settings.AiConversations == true && !current.AiConversations))
         {
-            var parent = await households.GetById(http.HouseholdId(), ct);
-            if (parent is null) return Results.Unauthorized();
-            if (parent.EmailVerifiedAt is null)
+            if (http.AuthenticatedHousehold()?.EmailVerifiedAt is null)
                 return Problem(403, "Email confirmation needed", "Confirm your email in Account before enabling this permission.");
-            // Check the existing credential as the parent dashboard does. New-password
-            // requirements apply only when a password is created or changed.
-            if (string.IsNullOrEmpty(body.ParentPassword))
-                return Problem(403, "Parent password needed", "Enter your current PipQuiz password.");
-            if (body.ParentPassword.Length > 1024 ||
-                hasher.VerifyHashedPassword(parent, parent.PasswordHash, body.ParentPassword) == PasswordVerificationResult.Failed)
-                return Problem(403, "Password did not match", "That password doesn’t match this PipQuiz account. Try again.");
         }
 
         var row = await PipStore.UpdatePreferences(source, current, settings, now, ct);
@@ -596,8 +584,7 @@ public sealed record PutPipPreferencesRequest(
     bool? Microphone = null,
     bool? FreeText = null,
     bool? AiConversations = null,
-    int? RetentionDays = null,
-    string? ParentPassword = null)
+    int? RetentionDays = null)
 {
     // Older clients omit the new controls. A preset changes only help and scheduling,
     // never permissions, retention or the child's motion and audio choices.
@@ -605,7 +592,6 @@ public sealed record PutPipPreferencesRequest(
     {
         var values = this with
         {
-            ParentPassword = null,
             Preset = Preset ?? current.Preset,
             EducationalHints = EducationalHints ?? current.EducationalHints,
             InstructionalAnimations = InstructionalAnimations ?? current.InstructionalAnimations,

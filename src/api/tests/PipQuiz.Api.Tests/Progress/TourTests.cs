@@ -62,8 +62,7 @@ public sealed class TourTests(PipQuizDbFixture db)
         Assert.Equal(4, player.GetProperty("totalStars").GetInt32());
 
         clock.Now = today;
-        var unlock = await Post(client, "/api/reports/unlock", new { password = AuthTestHelpers.ValidPassword });
-        client.DefaultRequestHeaders.Add("X-Report-Key", unlock.GetProperty("key").GetString());
+        await AuthTestHelpers.SwitchToParent(client);
         var path = $"/api/reports/summary?period=30&child={alex.Id}&zone=UTC";
         var summary = await client.GetFromJsonAsync<JsonElement>(path);
         Assert.False(summary.GetProperty("settings").GetProperty("enabled").GetBoolean());

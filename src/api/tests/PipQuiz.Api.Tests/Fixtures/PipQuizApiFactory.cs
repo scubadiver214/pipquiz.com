@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -35,6 +37,16 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
     /// <summary>Set before the first client is created to capture log lines for that host.</summary>
     public ConcurrentQueue<string>? Logs { get; set; }
 
+    // Production test hosts share a database, so they also need the same certificate
+    // regardless of which test creates the first key in that database.
+    private static readonly Lazy<string> TestCertificate = new(() =>
+    {
+        using var rsa = RSA.Create(2048);
+        var request = new CertificateRequest("CN=PipQuiz Tests", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var cert = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30));
+        return cert.ExportCertificatePem() + "\n" + rsa.ExportPkcs8PrivateKeyPem();
+    });
+
     public PipQuizApiFactory(
         string connectionString,
         string environment = "Development",
@@ -62,6 +74,9 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(_environment);
         builder.UseSetting("ConnectionStrings:pipquiz", _connectionString);
 
+        if (_environment == "Production")
+            builder.UseSetting("DataProtection:CertificatePem", TestCertificate.Value);
+
         if (_emailSettings is not null)
         {
             // In-memory settings beat appsettings*.json, so a Production host can be
@@ -73,9 +88,9 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
         {
             services.AddSingleton<IStartupFilter, TestRemoteIpStartupFilter>();
 
-            // Cookie keys live in memory for the life of this factory. Without this the
-            // test run reads and writes the developer's key ring under ~/.aspnet.
-            services.AddDataProtection().UseEphemeralDataProtectionProvider();
+            // Keep development tests out of the developer's key ring under ~/.aspnet.
+            if (_environment != "Production")
+                services.AddDataProtection().UseEphemeralDataProtectionProvider();
 
             // Record the mail that would have gone out and never hit the network. One
             // instance per factory so each test reads only its own captures.

@@ -38,7 +38,7 @@ export default function PlayCard<Config>({ title, play, children, side, child }:
               <button disabled={play.busy} onClick={play.retry}>
                 Try again
               </button>
-              <a href="/account">Choose a player</a>
+              <a href="/hub?choose=1">Choose a player</a>
             </div>
           </>
         ) : play.paused ? (

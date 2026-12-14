@@ -105,7 +105,7 @@ export default function Hero({ audience, playing }: { audience: Audience; playin
               <>
                 Pick a game in the hub or{" "}
                 <Link href="/account/reports" sx={{ color: "#4e38c1", fontWeight: 700 }}>view progress</Link>
-                {" "}with your parent password.
+                {" "}in parent mode.
               </>
             ) : audience === "parent" ? (
               "Confirm your email, then add a child in Account to start saving stars."

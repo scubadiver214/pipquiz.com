@@ -7,9 +7,9 @@ namespace PipQuiz.Api.Tests.Pip;
 
 internal static class PipTestHelpers
 {
-    public static async Task<Guid> AddAndSelect(HttpClient client, string name, string band)
+    public static async Task<Guid> AddAndSelect(HttpClient client, string name, string band, HttpClient? parent = null)
     {
-        var added = await ChildTestHelpers.AddChild(client, name, band);
+        var added = await ChildTestHelpers.AddChild(parent ?? client, name, band);
         added.EnsureSuccessStatusCode();
         var child = (await added.Content.ReadFromJsonAsync<ChildDto>(Fixtures.PipQuizApiFactory.Json))!;
         var selected = await ChildTestHelpers.SelectChild(client, child.Id);

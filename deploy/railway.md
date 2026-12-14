@@ -29,6 +29,14 @@ Create an **Empty project**, then add three empty services plus Postgres. Connec
 
 Aspire names the connection string `pipquiz`, so the env key is `ConnectionStrings__pipquiz`, not `DATABASE_URL`. Npgsql needs the key-value format above. Do not use `${{Postgres.DATABASE_URL}}`: that is a `postgresql://` URL and fails with "Format of the initialization string does not conform".
 
+### Browser sessions
+
+Run migration `202612130300` before updating the API. In Production, all API replicas use the same ASP.NET Core Data Protection key ring in the `data_protection_keys` table. Keep that table and its backups private. A cookie issued by an older container whose local keys were lost will need one fresh login.
+
+For key encryption at rest, set the API secret `DataProtection__CertificatePem` before the first start. Supply a PEM certificate and its matching RSA private key together, with newlines intact. Keep this secret outside the database and use the same value across replicas and redeploys. Without it the application writes unencrypted key XML and relies on database storage protection. Adding a certificate later only protects newly generated keys. Keep the certificate available to read existing keys.
+
+After rollout, sign in, choose a child, redeploy the API and reopen `/hub` in the same browser. Check that the same player resumes and that opening Account requires only the parent password. Reopen reports twice to verify that the password prompt stays gone until the next **Play as**.
+
 ### `api` email — Mailgun (required in Production)
 
 **Railway Free, Trial and Hobby plans block outbound SMTP.** On those plans set `Email__Mailgun__ApiKey` on the `api` service (Mailgun → API security → API keys). The API then sends through Mailgun's HTTPS API and ignores the SMTP host, port, username, password and TLS variables. The sending domain is taken from the domain in `Email__From`; override with `Email__Mailgun__Domain`. For an EU Mailgun domain set `Email__Mailgun__BaseUrl` to `https://api.eu.mailgun.net`. `Email__From` and `Email__PublicBaseUrl` are still required. On Pro and above, leave the API key unset and use SMTP as below.
@@ -101,5 +109,5 @@ Day-to-day development still uses `cd src && aspire run`.
 These stay open in `ai/specs/todos.md` until hosting is hardened:
 
 - Every visitor shares one rate-limit bucket, because the API sees the web container as the caller. Open in `ai/specs/bugs.md`.
-- Each API deploy signs every parent out, because the cookie keys are not kept. Open in `ai/specs/bugs.md`.
+- Verify key encryption and session continuity across a live API redeploy as described above.
 - Finish DNS for `mg.pipquiz.com` (SPF / DKIM / DMARC / MX) and send one real verification email.

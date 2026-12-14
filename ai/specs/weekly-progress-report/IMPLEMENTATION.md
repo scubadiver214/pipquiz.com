@@ -4,8 +4,8 @@
 
 Apply [migration 202612130200](../../../src/api/src/PipQuiz.Migrations/202612130200_Reports.cs) before starting the updated API and web app. Use a disposable verified household in [local Aspire](../../../src/README.md) with Mailpit. The worker runs inside the API.
 
-1. Complete a level, take a break and try a hint. Open **Account → Parent Dashboard → View progress** and enter the parent's password.
-2. Choose one profile or the whole household. Change the reporting period, explore a day and select a skill to open a game. **Lock reports** clears the report from the page.
+1. Complete a level, take a break and try a hint. Open **Account**, switch to parent with your password, then choose **View progress**.
+2. Choose one profile or the whole household. Change the reporting period, explore a day and select a skill to open a game. Choosing **Play as** returns the browser to child mode and locks parent views.
 3. Under **Notifications & Progress Reports**, save a time zone and choose profiles. The default is Sunday at 8 AM local time, with delivery off. Choose one household email or one per child. Save settings before previewing or sending a test.
 4. Check the local Mailpit inbox. Follow the dashboard link to the same dates. Use the unsubscribe link and confirm. Reopen settings to verify that the subscription is off.
 
@@ -26,9 +26,9 @@ Apply [migration 202612130200](../../../src/api/src/PipQuiz.Migrations/202612130
 
 ## Where the work lives
 
-- [API and access checks](../../../src/api/src/PipQuiz.Api/Reports/ReportEndpoints.cs) handle report unlock, summary, preferences, sample collection, preview, test and unsubscribe. Category and game details arrive in the same scoped summary response.
+- [API and access checks](../../../src/api/src/PipQuiz.Api/Reports/ReportEndpoints.cs) handle summary, preferences, sample collection, preview, test and unsubscribe. Category and game details arrive in the same scoped summary response.
 - [PostgreSQL](../../../src/api/src/PipQuiz.Migrations/202612130200_Reports.cs) computes daily and weekly summaries on demand. The [shared reader](../../../src/api/src/PipQuiz.Api/Reports/ProgressReport.cs) supplies both the dashboard and email. Register the educational category and objective for a new game in `Skill.For`.
-- [Activity sampling](../../../src/web/src/features/reports/activity.ts) listens to the shared game channel. [Parent Dashboard](../../../src/web/src/features/reports/Dashboard.tsx) holds the short-lived access key.
+- [Activity sampling](../../../src/web/src/features/reports/activity.ts) listens to the shared game channel. [Parent Dashboard](../../../src/web/src/features/reports/Dashboard.tsx) uses the same parent session as Account.
 - [Weekly delivery](../../../src/api/src/PipQuiz.Api/Reports/WeeklyMail.cs) checks due schedules every ten seconds and catches up the latest missed week. PostgreSQL serializes claims. Each non-test delivery is unique per household, target and reporting end date. A settings revision invalidates older queued work.
 - Known temporary failures retry after 1, 3 and 9 minutes. Failed or uncertain handoffs are recorded in `report_mail`. Review `failed` and `unknown` rows with the provider before considering any resend. A stale in-flight claim becomes unknown. This avoids automatically sending a second copy when acceptance is uncertain.
 

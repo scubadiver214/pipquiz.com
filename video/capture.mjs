@@ -25,7 +25,7 @@ const attempts = { shapes: ["a", "b", "c", "a"], math: ["b", "a", "c"] };
 
 function replay(path, body, res) {
   if (path === "/api/auth/me")
-    return { id: "demo", displayName: "Pat Parent", email: "", emailVerified: verified, plan: "free" };
+    return selected ? { id: "demo", childMode: true, emailVerified: verified } : { id: "demo", displayName: "Pat Parent", email: "", emailVerified: verified, plan: "free" };
   if (path === "/api/children") {
     if (body) {
       assert.equal(body.displayName, "Alex");
@@ -56,7 +56,7 @@ function replay(path, body, res) {
     }
     assert.equal(verb, "complete");
     finished = game === "math";
-  } else if (path === "/api/reports/unlock") return { key: "preview" };
+  } else if (path === "/api/auth/parent") selected = false;
   else if (path === "/api/reports/summary") return weekly ? fixture.enabled : fixture.summary;
   else if (path === "/api/reports/settings") weekly = body.enabled;
   else if (path === "/api/reports/preview") return fixture.preview;
@@ -157,9 +157,9 @@ async function capture() {
   const profile = parent(parent(heading("Alex")));
   await shot("select", profile, button("Play as Alex"));
   await button("Play as Alex").click();
-  await profile.getByRole("link", { name: "Go to hub" }).waitFor();
-  await shot("selected", profile, profile.getByRole("link", { name: "Go to hub" }));
-  await go("/hub");
+  await page.waitForURL(origin + "/hub");
+  const today = heading(/Today for Alex/);
+  await shot("selected", parent(today), today);
   await checkTour("/hub");
   await shot("today", role("list", "Today’s activities"));
   await shot("catalog", page.locator('[aria-labelledby="activity-grid"]'), link(/^Shape Shop/));
@@ -226,11 +226,11 @@ async function capture() {
   await go("/scoreboard");
   await shot("best", page.locator("main article"));
   await go("/account");
+  await shot("lock", page.locator("main form").filter({ has: button("Switch to parent") }), button("Switch to parent"));
+  await page.locator('input[name="password"]').fill("demo");
+  await button("Switch to parent").click();
   await shot("entry", parent(heading("Parent Dashboard")), link(/^View progress/));
   await link(/^View progress/).click();
-  await shot("lock", page.locator("main form").filter({ has: button("View reports") }), button("View reports"));
-  await page.locator('input[name="password"]').fill("demo");
-  await button("View reports").click();
   const profileSelect = page.locator("main select").first();
   const period = page.locator("main select").nth(1);
   await profileSelect.selectOption({ label: "Alex" });

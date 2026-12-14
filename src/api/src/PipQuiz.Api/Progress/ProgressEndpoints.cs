@@ -1,4 +1,5 @@
 using PipQuiz.Api.Avatar;
+using PipQuiz.Api.Auth;
 using Dapper;
 using Npgsql;
 using PipQuiz.Api.Children;
@@ -12,7 +13,7 @@ internal static class ProgressEndpoints
     {
         app.MapGet("/api/hub", Hub).RequireAuthorization();
         app.MapGet("/api/scoreboard", Scoreboard.Read).RequireAuthorization();
-        app.MapPatch("/api/account", Scoreboard.Update).RequireAuthorization();
+        app.MapPatch("/api/account", Scoreboard.Update).RequireParent();
     }
 
     private sealed record ActivityProgress(string ActivityId, int BestStars, int LevelsCleared, bool DoneToday);

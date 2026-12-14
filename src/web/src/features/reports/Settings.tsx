@@ -5,14 +5,10 @@ import styles from "./reports.module.css";
 const pad = (number: number) => String(number).padStart(2, "0");
 
 export default function Settings({
-  access,
   data,
-  lock,
   onSave,
 }: {
-  access: string;
   data: Summary;
-  lock: () => void;
   onSave: () => void;
 }) {
   const [prefs, setPrefs] = useState(data.settings);
@@ -29,7 +25,7 @@ export default function Settings({
     setMessage("");
     setPreview([]);
     try {
-      const response = await request(action, access, action === "settings" ? prefs : {});
+      const response = await request(action, action === "settings" ? prefs : {});
       if (action === "settings") {
         setMessage(prefs.enabled ? "Weekly reports are on." : "Weekly reports are off.");
         onSave();
@@ -39,7 +35,7 @@ export default function Settings({
         setMessage("Test delivery queued for your verified address.");
       }
     } catch (e) {
-      if (e instanceof Error && e.message === "locked") lock();
+      if (e instanceof Error && e.message === "locked") window.location.reload();
       else setMessage(e instanceof Error ? e.message : "Please try again.");
     } finally {
       setBusy(false);

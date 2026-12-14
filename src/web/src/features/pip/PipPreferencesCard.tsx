@@ -35,7 +35,7 @@ const consent = {
 };
 type Permission = keyof typeof consent;
 
-function Settings({ child, parentEmail }: { child: Child; parentEmail: string }) {
+function Settings({ child }: { child: Child }) {
   const id = child.id;
   const client = useQueryClient();
   const options = preferences(id);
@@ -46,7 +46,7 @@ function Settings({ child, parentEmail }: { child: Child; parentEmail: string })
   const [granted, setGranted] = useState<Permission | null>(null);
   const [customizing, setCustomizing] = useState(false);
 
-  async function save(patch: Partial<Preferences>, parentPassword?: string) {
+  async function save(patch: Partial<Preferences>) {
     if (!data || saving) return;
     setMessage("");
     setGranted(null);
@@ -64,7 +64,6 @@ function Settings({ child, parentEmail }: { child: Child; parentEmail: string })
         animations: data.animations,
         frequency: data.frequency,
         ...patch,
-        parentPassword,
       });
       client.setQueryData(options.queryKey, result);
       if (patch.preset) setCustomizing(patch.preset === "custom" && patch.randomAppearances === undefined);
@@ -187,31 +186,13 @@ function Settings({ child, parentEmail }: { child: Child; parentEmail: string })
             method="post"
             onSubmit={(event) => {
               event.preventDefault();
-              const form = event.currentTarget;
-              void save({ [confirm]: true }, String(new FormData(form).get("parentPassword") ?? ""));
-              form.reset();
+              void save({ [confirm]: true });
             }}
           >
             <strong>
               Allow {switches[confirm].toLowerCase()} for {child.displayName}?
             </strong>
             <p>{consent[confirm]}</p>
-            <p>
-              Enter the current PipQuiz password for <strong>{parentEmail}</strong>.
-            </p>
-            <input type="hidden" name="username" autoComplete="section-pip username" value={parentEmail} />
-            <label className={styles.row}>
-              Parent password
-              <input
-                type="password"
-                autoComplete="section-pip current-password"
-                name="parentPassword"
-                required
-                maxLength={1024}
-                disabled={saving}
-                onChange={() => setMessage("")}
-              />
-            </label>
             {message && <p role="alert">{message}</p>}
             <div className={styles.parts}>
               <button className={styles.primary} disabled={saving}>
@@ -263,10 +244,10 @@ function Settings({ child, parentEmail }: { child: Child; parentEmail: string })
   );
 }
 
-export default function PipPreferencesCard({ parentEmail }: { parentEmail: string }) {
+export default function PipPreferencesCard() {
   return (
     <ChildPanel title="Pip settings">
-      {(child) => <Settings child={child} parentEmail={parentEmail} />}
+      {(child) => <Settings child={child} />}
     </ChildPanel>
   );
 }

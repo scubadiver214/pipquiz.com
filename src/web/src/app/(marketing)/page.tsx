@@ -1,5 +1,5 @@
 import BonusSection from "@/features/bonus/BonusSection";
-import { getParent } from "@/features/auth/session";
+import { getSession } from "@/features/auth/session";
 import { getChildren } from "@/features/children/server";
 import type { Metadata } from "next";
 import ActivityCards from "./_components/ActivityCards";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const parent = await getParent();
+  const parent = await getSession();
   const family = parent?.emailVerified ? await getChildren() : null;
   const playing = family?.children.some((child) => child.active) ?? false;
   const audience = !parent ? "guest" : !parent.emailVerified ? "parent" : playing ? "verified" : "setup";

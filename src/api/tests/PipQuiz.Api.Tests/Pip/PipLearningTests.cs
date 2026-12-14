@@ -19,7 +19,7 @@ public sealed class PipLearningTests : IDisposable
     private readonly TestClock clock = new(DateTimeOffset.UtcNow);
     private readonly PipQuizApiFactory factory;
     private readonly HttpClient client;
-    private const string Password = AuthTestHelpers.ValidPassword;
+    private readonly HttpClient parent;
     private const string FirstItem = "math-sprout-1-1";
     private Guid childId;
     private string Path => $"/api/pip/children/{childId}";
@@ -28,6 +28,7 @@ public sealed class PipLearningTests : IDisposable
     {
         db = fixture;
         factory = new PipQuizApiFactory(db.ConnectionString, clock: clock);
+        parent = factory.CreateClient();
         client = factory.CreateClientWithIp("10.9.6.1");
     }
 
@@ -35,7 +36,8 @@ public sealed class PipLearningTests : IDisposable
 
     private async Task Register()
     {
-        await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.6.2", prefix: "pip-learning");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.6.2", prefix: "pip-learning");
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
     }
 
@@ -57,10 +59,10 @@ public sealed class PipLearningTests : IDisposable
         (await client.GetFromJsonAsync<PipPreferencesResponse>(Path + "/preferences"))!;
 
     private async Task<PipConversationListResponse> History(string range = "") =>
-        (await client.GetFromJsonAsync<PipConversationListResponse>(Path + "/conversations" + range))!;
+        (await parent.GetFromJsonAsync<PipConversationListResponse>(Path + "/conversations" + range))!;
 
     private Task<HttpResponseMessage> Save(PutPipPreferencesRequest values) =>
-        client.PutAsJsonAsync(Path + "/preferences", values);
+        parent.PutAsJsonAsync(Path + "/preferences", values);
 
     private static readonly PutPipPreferencesRequest Settings = new(true, true, true, true, true, "full", "low");
 
@@ -104,26 +106,20 @@ public sealed class PipLearningTests : IDisposable
     {
         await Register();
         var typing = Settings with { FreeText = true };
-        async Task<string?> Rejection(string? password)
-        {
-            var response = await Save(typing with { ParentPassword = password });
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.False((await Preferences()).FreeText);
-            return (await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail;
-        }
-
-        Assert.Equal("Enter your current PipQuiz password.", await Rejection(null));
-        Assert.Equal("That password doesn’t match this PipQuiz account. Try again.", await Rejection("another-password"));
         using var conn = new NpgsqlConnection(db.ConnectionString);
         await conn.ExecuteAsync("""
             UPDATE households SET email_verified_at = NULL
             WHERE id = (SELECT household_id FROM children WHERE id = @childId)
             """, new { childId });
-        Assert.Equal("Confirm your email in Account before enabling this permission.", await Rejection(Password));
+        var response = await Save(typing);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.False((await Preferences()).FreeText);
+        Assert.Equal("Confirm your email in Account before enabling this permission.",
+            (await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
     }
 
     [Fact]
-    public async Task A_verified_parents_existing_login_password_can_confirm_typing()
+    public async Task A_verified_parent_with_a_legacy_password_can_switch_and_confirm_typing()
     {
         var (email, id) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.6.2");
         childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
@@ -133,9 +129,11 @@ public sealed class PipLearningTests : IDisposable
         var hash = new PasswordHasher<Household>().HashPassword(new Household(), existing);
         await conn.ExecuteAsync("UPDATE households SET password_hash = @hash WHERE id = @id", new { hash, id });
         (await AuthTestHelpers.Login(client, email, existing)).EnsureSuccessStatusCode();
-        (await Save(Settings with { FreeText = true, ParentPassword = existing })).EnsureSuccessStatusCode();
+        (await ChildTestHelpers.SelectChild(client, childId)).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/auth/parent", new { password = existing })).EnsureSuccessStatusCode();
+        (await client.PutAsJsonAsync(Path + "/preferences", Settings with { FreeText = true })).EnsureSuccessStatusCode();
         Assert.True((await Preferences()).FreeText);
-        (await Save(Settings with { FreeText = true, Frequency = "normal" })).EnsureSuccessStatusCode();
+        (await client.PutAsJsonAsync(Path + "/preferences", Settings with { Frequency = "normal" })).EnsureSuccessStatusCode();
         Assert.True((await Preferences()).FreeText);
     }
 
@@ -144,14 +142,13 @@ public sealed class PipLearningTests : IDisposable
     {
         await Register();
         var typing = Settings with { FreeText = true };
-        Assert.Equal(HttpStatusCode.Forbidden, (await Save(typing)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Save(typing with { ParentPassword = "no" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync(Path + "/preferences", typing)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Save(Settings with { Microphone = true })).StatusCode);
-        (await Save(typing with { ParentPassword = Password })).EnsureSuccessStatusCode();
+        (await Save(typing)).EnsureSuccessStatusCode();
         Assert.True((await Preferences()).FreeText);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Save(typing with { Microphone = true })).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Save(typing with { AiConversations = true })).StatusCode);
-        (await Save(typing with { Microphone = true, AiConversations = true, ParentPassword = Password })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync(Path + "/preferences", typing with { Microphone = true })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync(Path + "/preferences", typing with { AiConversations = true })).StatusCode);
+        (await Save(typing with { Microphone = true, AiConversations = true })).EnsureSuccessStatusCode();
         (await Save(Settings)).EnsureSuccessStatusCode(); // An old client omits all of these fields.
         var prefs = await Preferences();
         Assert.True(prefs.FreeText && prefs.Microphone && prefs.AiConversations);
@@ -191,7 +188,7 @@ public sealed class PipLearningTests : IDisposable
         Assert.NotNull(row.SolvedAt);
         Assert.Equal("visual", (await Preferences()).PreferredHelp);
         Assert.Empty((await History("?from=2000-01-01&to=2000-01-02")).Assistance);
-        (await client.DeleteAsync(Path + "/conversations")).EnsureSuccessStatusCode();
+        (await parent.DeleteAsync(Path + "/conversations")).EnsureSuccessStatusCode();
         Assert.Empty((await History()).Assistance);
         Assert.Null((await Preferences()).PreferredHelp);
         Assert.Empty((await Preferences()).PreferredHelpByActivity);
@@ -254,14 +251,14 @@ public sealed class PipLearningTests : IDisposable
         using var stranger = factory.CreateClientWithIp("10.9.6.3");
         await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, stranger, "10.9.6.4", prefix: "other");
         Assert.Equal(HttpStatusCode.Forbidden, (await stranger.DeleteAsync(deletion)).StatusCode);
-        var sibling = await PipTestHelpers.AddAndSelect(client, "Sam", "sprout");
+        var sibling = await PipTestHelpers.AddAndSelect(client, "Sam", "sprout", parent);
         var siblingPath = $"/api/pip/children/{sibling}";
-        Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync(siblingPath + $"/assistance/{math}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await parent.DeleteAsync(siblingPath + $"/assistance/{math}")).StatusCode);
         Assert.Empty((await client.GetFromJsonAsync<PipPreferencesResponse>(siblingPath + "/preferences"))!.PreferredHelpByActivity);
         Assert.Equal(2, (await History()).Assistance.Count);
         (await Save(Settings with { Enabled = false })).EnsureSuccessStatusCode();
-        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(deletion)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(deletion)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.DeleteAsync(deletion)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.DeleteAsync(deletion)).StatusCode);
         (await Save(Settings)).EnsureSuccessStatusCode();
 
         var history = await History();
@@ -285,13 +282,13 @@ public sealed class PipLearningTests : IDisposable
         (await Save(Settings with { InstructionalAnimations = false })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Conflict, await Help(session, "accepted"));
         Assert.Equal(HttpStatusCode.NoContent, await Help(session, "declined", "clue"));
-        var other = await PipTestHelpers.AddAndSelect(client, "Sam", "sprout");
+        var other = await PipTestHelpers.AddAndSelect(client, "Sam", "sprout", parent);
         Assert.Equal(HttpStatusCode.Conflict, await Help(session, "accepted", "clue"));
         var first = childId;
         childId = other;
         Assert.Equal(HttpStatusCode.Conflict, await Help(session, "accepted"));
         Assert.Empty((await History()).Assistance);
-        (await ChildTestHelpers.DeleteChild(client, first)).EnsureSuccessStatusCode();
+        (await ChildTestHelpers.DeleteChild(parent, first)).EnsureSuccessStatusCode();
         using var conn = new NpgsqlConnection(db.ConnectionString);
         Assert.Equal(0, await conn.ExecuteScalarAsync<int>("SELECT count(*) FROM pip_assistance WHERE session_id = @session", new { session }));
     }

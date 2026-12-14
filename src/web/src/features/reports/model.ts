@@ -99,11 +99,11 @@ export function accuracy(stats: Stats) {
   return stats.accuracy === null ? "—" : stats.accuracy + "%";
 }
 
-export async function request(path: string, key: string, body?: unknown, signal?: AbortSignal) {
+export async function request(path: string, body?: unknown, signal?: AbortSignal) {
   const response = await fetch("/api/reports/" + path, {
     method: body === undefined ? "GET" : path === "settings" ? "PUT" : "POST",
     cache: "no-store",
-    headers: { "Content-Type": "application/json", "X-Report-Key": key },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal,
   });

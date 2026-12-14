@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using PipQuiz.Api.Auth;
@@ -10,46 +11,17 @@ namespace PipQuiz.Api.Children;
 /// </summary>
 internal static class ActiveChild
 {
-    /// <summary>
-    /// The child whose id is in this request's valid <c>pq_child</c> cookie, or null.
-    /// Returns null when
-    /// <list type="bullet">
-    /// <item>the cookie is missing,</item>
-    /// <item>its value is not a Guid,</item>
-    /// <item>or the child is not in this household (deleted, or another household's).</item>
-    /// </list>
-    /// A cookie that was present but not valid is cleared on the response, so the next
-    /// request from that browser does not go through this loop again.
-    ///
-    /// Callers must be on a route with <c>RequireAuthorization()</c>, so
-    /// <see cref="SessionCookie.HouseholdId"/> is available.
-    /// </summary>
+    // The protected ticket keeps its selection even if pq_child expires or is
+    // removed. Always check ownership again in case the player has been deleted.
     public static async Task<Child?> ActiveChildAsync(
         this HttpContext http, NpgsqlDataSource source, CancellationToken ct)
     {
-        var raw = http.Request.Cookies[SessionCookie.ChildCookieName];
-        if (string.IsNullOrEmpty(raw))
-        {
+        if (!Guid.TryParse(http.User.FindFirstValue(SessionCookie.ChildClaim), out var childId))
             return null;
-        }
 
-        if (!Guid.TryParse(raw, out var childId))
-        {
-            // Browser kept an older, malformed value. Clear it so the next load is clean.
+        var child = await ChildStore.GetForHousehold(source, http.HouseholdId(), childId, ct);
+        if (child is null && http.Request.Cookies.ContainsKey(SessionCookie.ChildCookieName))
             ClearChildCookie(http);
-            return null;
-        }
-
-        var householdId = http.HouseholdId();
-        var child = await ChildStore.GetForHousehold(source, householdId, childId, ct);
-        if (child is null)
-        {
-            // Cookie points at a child this household does not own: deleted in this
-            // browser, deleted in another browser, or copied from another household.
-            ClearChildCookie(http);
-            return null;
-        }
-
         return child;
     }
 

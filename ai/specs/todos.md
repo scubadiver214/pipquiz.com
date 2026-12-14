@@ -38,7 +38,7 @@ The remaining work was authorized together for a single review.
 - [x] Mail provider chosen: Mailgun (2026-11-29). Since 2026-12-03 the API uses Mailgun’s HTTP API when `Email__Mailgun__ApiKey` is set, because Railway blocks SMTP on its cheaper plans. Values in [deploy/railway.md](../../deploy/railway.md)
 - [ ] Set `Email__Mailgun__ApiKey`, `Email__From`, and `Email__PublicBaseUrl` on the Railway `api` service (sandbox domain until DNS verifies, then `mg.pipquiz.com`)
 - [ ] Fix the shared rate-limit bucket on Railway. Open row in [bugs.md](bugs.md)
-- [ ] Keep the cookie keys across API deploys. Open row in [bugs.md](bugs.md)
+- [ ] Verify key encryption and cookie continuity across a live API redeploy. Open row in [bugs.md](bugs.md)
 - [ ] Rotate any Mailgun keys that were pasted into chat
 - [ ] After GoDaddy verification: switch From/SMTP login to `pipquiz.com`, confirm SPF/DKIM/DMARC, send one real verification email
 

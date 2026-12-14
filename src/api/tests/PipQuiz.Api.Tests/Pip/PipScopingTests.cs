@@ -43,6 +43,7 @@ public sealed class PipScopingTests : IDisposable
         var missing = Guid.NewGuid();
         Assert.Equal(HttpStatusCode.NotFound, (await a.GetAsync($"/api/pip/children/{missing}/preferences")).StatusCode);
 
+        await AuthTestHelpers.SwitchToParent(b);
         var still = await b.GetFromJsonAsync<PipConversationDetail>(
             $"/api/pip/children/{bChild}/conversations/{turn.ConversationId}", PipQuizApiFactory.Json);
         Assert.Equal(turn.ConversationId, still!.Id);
@@ -54,12 +55,14 @@ public sealed class PipScopingTests : IDisposable
         var client = _factory.CreateClientWithIp("10.9.4.5");
         await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.4.6", prefix: "pip-two");
         var playing = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
+        await AuthTestHelpers.SwitchToParent(client);
         var otherAdd = await ChildTestHelpers.AddChild(client, "Sam", "scout");
         var other = (await otherAdd.Content.ReadFromJsonAsync<ChildDto>(PipQuizApiFactory.Json))!;
 
         var list = await client.GetAsync($"/api/pip/children/{other.Id}/conversations");
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
 
+        (await ChildTestHelpers.SelectChild(client, playing)).EnsureSuccessStatusCode();
         var post = await client.PostAsJsonAsync(
             $"/api/pip/children/{other.Id}/conversations", new { trigger = "manual" });
         Assert.Equal(HttpStatusCode.Conflict, post.StatusCode);
@@ -84,6 +87,7 @@ public sealed class PipScopingTests : IDisposable
         await sink.RecordAsync(childId, "game_completed", "focus", CancellationToken.None);
         Assert.Equal(1, PipTestHelpers.Count(_db.ConnectionString, "pip_events", childId));
 
+        await AuthTestHelpers.SwitchToParent(client);
         var deleted = await ChildTestHelpers.DeleteChild(client, childId);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(0, PipTestHelpers.Count(_db.ConnectionString, "pip_preferences", childId));

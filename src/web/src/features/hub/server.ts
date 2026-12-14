@@ -1,8 +1,7 @@
 import type { Appearance } from "../avatar/PencilKid";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE_NAME } from "@/features/auth/session";
-import { CHILD_COOKIE_NAME, type Child } from "@/features/children/server";
+import { getSessionCookieHeader } from "@/features/auth/session";
+import { type Child } from "@/features/children/server";
 
 type Hub = {
   child: Child;
@@ -16,13 +15,8 @@ type Hub = {
 };
 
 export async function getHub(): Promise<Hub | null> {
-  const jar = await cookies();
-  const session = jar.get(SESSION_COOKIE_NAME);
-  if (!session) redirect("/login");
-  const selected = jar.get(CHILD_COOKIE_NAME);
-  const cookie = selected
-    ? `${session.name}=${session.value}; ${selected.name}=${selected.value}`
-    : `${session.name}=${session.value}`;
+  const cookie = await getSessionCookieHeader();
+  if (!cookie) redirect("/login");
   const origin = process.env.API_URL;
   if (!origin) throw new Error("API_URL is required to read the daily plan.");
   const response = await fetch(new URL("/api/hub", origin), {

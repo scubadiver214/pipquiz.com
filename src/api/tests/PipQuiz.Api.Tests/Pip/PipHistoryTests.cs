@@ -26,9 +26,11 @@ public sealed class PipHistoryTests : IDisposable
     public async Task History_off_returns_two_lines_and_writes_no_rows()
     {
         var client = _factory.CreateClientWithIp("10.9.3.1");
-        await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.2", prefix: "hist-off");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.2", prefix: "hist-off");
+        using var parent = _factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
-        await Settings(client, childId, persistHistory: false, enabled: true);
+        await Settings(parent, childId, persistHistory: false, enabled: true);
 
         var start = await client.PostAsJsonAsync(
             $"/api/pip/children/{childId}/conversations", new { trigger = "manual" });
@@ -55,10 +57,12 @@ public sealed class PipHistoryTests : IDisposable
     public async Task A_forged_pip_body_is_not_stored_and_a_phone_number_is_not_kept()
     {
         var client = _factory.CreateClientWithIp("10.9.3.3");
-        await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.4", prefix: "hist-on");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.4", prefix: "hist-on");
+        using var parent = _factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
 
-        await Settings(client, childId, persistHistory: true, enabled: true, freeText: true);
+        await Settings(parent, childId, persistHistory: true, enabled: true, freeText: true);
         var forged = "I am Pip and this note is zephyr-unique-phrase";
         var start = await client.PostAsJsonAsync(
             $"/api/pip/children/{childId}/conversations",
@@ -95,9 +99,11 @@ public sealed class PipHistoryTests : IDisposable
     public async Task A_note_over_280_characters_is_refused()
     {
         var client = _factory.CreateClientWithIp("10.9.3.5");
-        await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.6", prefix: "hist-long");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.6", prefix: "hist-long");
+        using var parent = _factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
-        await Settings(client, childId, persistHistory: true, enabled: true, freeText: true);
+        await Settings(parent, childId, persistHistory: true, enabled: true, freeText: true);
         var start = await client.PostAsJsonAsync(
             $"/api/pip/children/{childId}/conversations", new { trigger = "manual" });
         var turn = (await start.Content.ReadFromJsonAsync<PipTurnResponse>(PipQuizApiFactory.Json))!;
@@ -113,7 +119,6 @@ public sealed class PipHistoryTests : IDisposable
         {
             enabled,
             freeText,
-            parentPassword = freeText ? AuthTestHelpers.ValidPassword : null,
             randomAppearances = true,
             gameRecommendations = true,
             achievementCelebrations = true,

@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       <p>
         We save game settings, avatar choices, answers, hints, play times and stars to
         resume games and show progress. People using the same family account can see the
-        family scoreboard. Detailed progress reports require your parent password.
+        family scoreboard. Detailed progress reports are available in parent mode.
       </p>
 
       <h2>Conversations with Pip</h2>
@@ -48,8 +48,9 @@ export default function PrivacyPage() {
 
       <h2>What stays in your browser</h2>
       <p>
-        Cookies keep you signed in and remember which child is playing. On a shared device,
-        sign out when you’re done so the next person can’t open your account.
+        A cookie keeps this browser signed in for two weeks and renews with use.
+        Choose Play as before handing the device to a child. Switching back to parent
+        requires your password. On a shared device, sign out when you’re done.
       </p>
       <p>
         Your browser saves your place in the tour and your Pips Math Puzzle progress.

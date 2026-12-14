@@ -3,8 +3,7 @@ import { readProblemMessage } from "../auth/problemDetails";
 
 /**
  * The body of <c>GET /api/children</c> for one child. Matches the DTO in
- * `src/api/.../Children/Child.cs`. `active` is true for the child in this request's
- * valid `pq_child` cookie.
+ * `src/api/.../Children/Child.cs`. `active` is true for the child selected in this browser session.
  */
 export type Child = {
   id: string;

@@ -133,8 +133,8 @@ export function answer(topic: Topic, audience: Audience): Answer {
     case "players":
       return parent(
         "How do I add or switch players?",
-        "Under Children, add a profile or choose Play as beside a name. Choose Edit to change sound, calm mode or age group.",
-        players,
+        "In the hub, choose Switch player to play as someone else. A parent can add or edit profiles in Account.",
+        ready ? { label: "Choose a player", href: "/hub?choose=1" } : players,
       );
     case "talk":
       return player(
@@ -145,7 +145,7 @@ export function answer(topic: Topic, audience: Audience): Answer {
     case "typing":
       return parent(
         "How do I turn on typed messages?",
-        "In Pip settings, pick a child and open Conversation permissions. Turn on Typed messages and confirm the parent password there. AI and the microphone are optional.",
+        "In Pip settings, pick a child and open Conversation permissions. Turn on Typed messages and choose Confirm permission. AI and the microphone are optional.",
         settings,
       );
     case "pipSettings":
@@ -169,13 +169,13 @@ export function answer(topic: Topic, audience: Audience): Answer {
     case "reports":
       return parent(
         "Where can I see progress?",
-        "In Account, choose View progress under Parent Dashboard. A grown-up unlocks reports with their password, then picks a player and date range.",
+        "In Account, choose View progress under Parent Dashboard. Switch to parent with your password if a child is playing, then pick a player and date range.",
         { label: "Parent Dashboard", href: "/account/reports" },
       );
     case "weekly":
       return parent(
         "How do I change weekly emails?",
-        "Unlock the Parent Dashboard and open Weekly email settings. Choose whether to receive reports, then save your preferences.",
+        "Open the Parent Dashboard and open Weekly email settings. Choose whether to receive reports, then save your preferences.",
         { label: "Weekly email settings", href: "/account/reports#preferences" },
       );
     case "stars":
@@ -238,7 +238,7 @@ export function answer(topic: Topic, audience: Audience): Answer {
         : verified
           ? reply(
               "Is my email confirmed?",
-              "Your email is confirmed. Some parent settings still ask for your current password in Account.",
+              "Your email is confirmed. After a child plays, enter your password to switch back to parent.",
               account,
             )
           : reply(

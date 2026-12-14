@@ -26,7 +26,7 @@ internal sealed class Child
 /// <c>POST /api/children</c> and <c>PATCH /api/children/{id}</c>. Never includes
 /// <c>household_id</c>, <c>clear_streak</c> or <c>avatar</c>: the parent id is already in
 /// the session and the other two are not slice 04's business. <c>active</c> is true for
-/// the child whose id is in this request's valid <c>pq_child</c> cookie.
+/// the child selected in the current browser session.
 /// </summary>
 public sealed record ChildDto(
     Guid Id,

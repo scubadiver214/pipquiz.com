@@ -13,6 +13,7 @@ export class AuthApiError extends Error {
 
 /** The body of `GET /api/auth/me`. */
 export type Parent = {
+  childMode?: false;
   id: string;
   email: string;
   displayName: string;
@@ -21,10 +22,12 @@ export type Parent = {
   emailVerified: boolean;
 };
 
+export type Session = Parent | { childMode: true; id: string; emailVerified: boolean };
+
 type LoginInput = { email: string; password: string };
 type RegisterInput = LoginInput & { displayName: string; parentConfirmed: boolean };
-type PasswordChangeInput = { currentPassword: string; newPassword: string };
-type DeleteAccountInput = { password: string };
+type PasswordChangeInput = { newPassword: string };
+type DeleteAccountInput = { confirmation: string };
 type VerifyEmailInput = { token: string };
 type ResetPasswordInput = { token: string; newPassword: string };
 
@@ -67,6 +70,10 @@ export async function loginParent(input: LoginInput): Promise<void> {
   await call("/api/auth/login", json("POST", input), "The email or password did not match.");
 }
 
+export async function switchToParent(password: string): Promise<void> {
+  await call("/api/auth/parent", json("POST", { password }), "Could not switch to parent.");
+}
+
 export async function logoutParent(): Promise<void> {
   await call("/api/auth/logout", { method: "POST" }, "Could not log out.");
 }
@@ -85,7 +92,12 @@ export async function fetchMe(): Promise<Parent> {
     { method: "GET", headers: { accept: "application/json" } },
     "Sign in to continue.",
   );
-  return (await response.json()) as Parent;
+  const session = (await response.json()) as Session;
+  if (session.childMode) {
+    window.location.reload();
+    throw new AuthApiError(403, "Switch to parent to continue.");
+  }
+  return session;
 }
 
 /**

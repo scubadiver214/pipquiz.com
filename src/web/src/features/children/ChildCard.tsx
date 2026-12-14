@@ -1,23 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import PlayAs from "./PlayAs";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { AuthApiError } from "../auth/api";
 import FormAlert from "../auth/FormAlert";
-import { deleteChild, selectChild, type Child } from "./api";
+import { deleteChild, type Child } from "./api";
 import EditChildForm from "./EditChildForm";
 import { ageBandLabel } from "./validation";
 
-/**
- * One child in the list on the account page. Shows name, age band label, "Playing now"
- * when active, and a row of actions: Play as (select), Edit, Delete. Delete opens a
- * confirm step that names the child; the delete button in the confirm is deliberately
- * not styled as the primary action.
- */
+/** Parent controls for a profile. Choosing Play as leaves this page and locks Account. */
 export default function ChildCard({
   child,
   onChange,
@@ -28,22 +23,6 @@ export default function ChildCard({
   const [mode, setMode] = useState<"view" | "edit" | "confirmDelete">("view");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-
-  async function handleSelect() {
-    if (pending || child.active) return;
-    setError(null);
-    setPending(true);
-    try {
-      await selectChild(child.id);
-      await onChange();
-    } catch (caught) {
-      setError(
-        caught instanceof AuthApiError ? caught.message : "Could not switch who is playing.",
-      );
-    } finally {
-      setPending(false);
-    }
-  }
 
   async function handleDelete() {
     if (pending) return;
@@ -67,10 +46,8 @@ export default function ChildCard({
       sx={{
         p: 2.5,
         borderRadius: 2,
-        border: child.active
-          ? "2px solid var(--pq-orange)"
-          : "1px solid rgba(22, 22, 31, 0.1)",
-        bgcolor: child.active ? "rgba(241, 95, 37, 0.04)" : "background.paper",
+        border: "1px solid rgba(22, 22, 31, 0.1)",
+        bgcolor: "background.paper",
       }}
     >
       <Box
@@ -87,28 +64,12 @@ export default function ChildCard({
           </Typography>
           <Typography sx={{ color: "text.secondary", fontSize: "0.9375rem" }}>
             {ageBandLabel(child.ageBand)}
-            {child.active ? " · Playing now" : ""}
           </Typography>
         </Box>
 
         {mode === "view" ? (
           <Box sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 1 }}>
-            {child.active ? (
-              <Button component={Link} href="/hub" variant="contained" color="primary" sx={pillSx}>
-                Go to hub
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="contained"
-                color="primary"
-                onClick={handleSelect}
-                disabled={pending}
-                sx={pillSx}
-              >
-                {pending ? "Switching…" : `Play as ${child.displayName}`}
-              </Button>
-            )}
+            <PlayAs child={child} />
             <Button
               type="button"
               variant="outlined"

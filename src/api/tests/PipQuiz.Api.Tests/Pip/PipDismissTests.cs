@@ -29,12 +29,14 @@ public sealed class PipDismissTests : IDisposable
     public async Task Declining_in_chat_blocks_automatic_offers_but_allows_manual_requests(string? choice, bool persist)
     {
         var client = _factory.CreateClientWithIp("10.9.3.10");
-        await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.11", prefix: "pip-decline");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.11", prefix: "pip-decline");
+        using var parent = _factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var id = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
         var path = $"/api/pip/children/{id}";
         var settings = new PutPipPreferencesRequest(true, true, true, true, persist, "full", "normal",
-            Preset: "friendly", FreeText: choice is null, ParentPassword: AuthTestHelpers.ValidPassword);
-        (await client.PutAsJsonAsync(path + "/preferences", settings)).EnsureSuccessStatusCode();
+            Preset: "friendly", FreeText: choice is null);
+        (await parent.PutAsJsonAsync(path + "/preferences", settings)).EnsureSuccessStatusCode();
         var start = await client.PostAsJsonAsync(path + "/conversations", new { trigger = "return" });
         var chat = await start.Content.ReadFromJsonAsync<PipTurnResponse>();
         var reply = new PipMessageRequest(choice, choice is null ? "Maybe later" : null);
@@ -58,10 +60,12 @@ public sealed class PipDismissTests : IDisposable
     public async Task Dismiss_sets_until_from_the_server_clock_and_the_frequency(string frequency, int minutes)
     {
         var client = _factory.CreateClientWithIp("10.9.1." + minutes);
-        await AuthTestHelpers.RegisterVerified(
+        var (email, _) = await AuthTestHelpers.RegisterVerified(
             _factory, _db.ConnectionString, client, "10.9.2." + minutes, prefix: "dismiss-" + frequency);
+        using var parent = _factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
-        var put = await client.PutAsJsonAsync($"/api/pip/children/{childId}/preferences", new
+        var put = await parent.PutAsJsonAsync($"/api/pip/children/{childId}/preferences", new
         {
             enabled = true,
             randomAppearances = true,

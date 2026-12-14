@@ -4,19 +4,29 @@ import {StudioProgress,Badges} from "@/features/progress/Rewards";
 import progress from "@/features/progress/progress.module.css";
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import { getChildren } from "@/features/children/server";
+import PlayAs from "@/features/children/PlayAs";
 import { getHub } from "@/features/hub/server";
 import styles from "@/features/hub/hub.module.css";
 
-export default async function HubPage() {
-  const hub = await getHub();
+export default async function HubPage({ searchParams }: { searchParams: Promise<{ choose?: string }> }) {
+  const choose = (await searchParams).choose === "1";
+  const hub = choose ? null : await getHub();
   if (!hub) {
+    const profiles = (await getChildren())?.children ?? [];
     return (
       <section className={styles.hub}>
         <h1>Who’s playing today?</h1>
-        <p className={styles.intro}>
-          Add a child in Account and choose Play as to save stars. You can also try a bonus game below.
-        </p>
-        <Link className={styles.switch} href="/account">Choose a player</Link>
+        {profiles.length ? (
+          <ul className={styles.players}>
+            {profiles.map((child) => <li key={child.id}><PlayAs child={child} /></li>)}
+          </ul>
+        ) : (
+          <p className={styles.intro}>
+            Add a child in Account to save stars. You can also try a bonus game below.
+          </p>
+        )}
+        <Link className={styles.switch} href="/account">Manage profiles</Link>
         <BonusSection />
       </section>
     );
@@ -27,7 +37,7 @@ export default async function HubPage() {
     <div className={styles.hub}>
       <div className={styles.heading}>
         <h1>Today for {hub.child.displayName}{complete && <span>Today is done.</span>}</h1>
-        <Link className={styles.switch} href="/account"><Icon name="doubleUser" /> Switch player</Link>
+        <Link className={styles.switch} href="/hub?choose=1"><Icon name="doubleUser" /> Switch player</Link>
       </div>
       <p className={styles.intro}>{complete
         ? "Nice work! Come back tomorrow for another pair, or pick a favorite below."

@@ -74,8 +74,10 @@ public sealed class PatternLabTests(PipQuizDbFixture db)
         await using var conn = new NpgsqlConnection(db.ConnectionString);
         Assert.Equal(2,await conn.ExecuteScalarAsync<int>("SELECT count(*) FROM unlocks WHERE child_id=@alex AND code LIKE 'lab-%'",new {alex}));
         Assert.Equal(0,await conn.ExecuteScalarAsync<int>("SELECT count(*) FROM progress WHERE child_id=@alex",new {alex}));
+        await AuthTestHelpers.SwitchToParent(first);
         await Add(first,"Sam");
         Assert.Equal(HttpStatusCode.Forbidden,(await first.PutAsJsonAsync(path,Request(3))).StatusCode);
+        await AuthTestHelpers.SwitchToParent(first);
         (await ChildTestHelpers.DeleteChild(first,alex)).EnsureSuccessStatusCode();
         Assert.Equal(0,await conn.ExecuteScalarAsync<int>("SELECT count(*) FROM pattern_finishes WHERE child_id=@alex",new {alex}));
     }

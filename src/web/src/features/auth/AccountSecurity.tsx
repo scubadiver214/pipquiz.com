@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
@@ -13,7 +13,6 @@ import {
   changeParentPassword,
   deleteParentAccount,
   fetchMe,
-  loginParent,
   logoutParent,
   type Parent,
 } from "./api";
@@ -29,15 +28,7 @@ const cardSx = {
   boxShadow: "0 24px 48px rgba(22, 22, 31, 0.06)",
 } as const;
 
-/**
- * Holds the display name (from `GET /api/auth/me`, seeded by the server fetch), log out,
- * change password, and delete account.
- *
- * Slice 04 adds the optional <paramref name="children"/> prop so the account page can
- * slot the children section into the single scroll column, between the verify-email
- * notice and the Session card. No other change: the forms, the queries, and the shape
- * of this file stay as slice 03 left them.
- */
+/** Parent account controls and the family sections shown after switching to parent. */
 export default function AccountSecurity({
   initialParent,
   children,
@@ -56,6 +47,11 @@ export default function AccountSecurity({
   });
 
   const parent = query.data;
+
+  // A Help link can open the password prompt before its target exists on the page.
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
 
   return (
     <Stack spacing={3} sx={{ py: { xs: 3, md: 5 }, maxWidth: 640, mx: "auto" }}>
@@ -85,7 +81,7 @@ export default function AccountSecurity({
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
           Change your password
         </Typography>
-        <ChangePasswordSection email={parent.email} />
+        <ChangePasswordSection />
       </Paper>
 
       <Paper
@@ -130,7 +126,7 @@ function LogOutSection() {
   return (
     <>
       <Typography sx={{ color: "text.secondary", mb: 2 }}>
-        Logs you out of this browser.
+        This browser stays signed in for two weeks and renews as you play. Choose Play as before handing it to a child. Log out to forget this browser.
       </Typography>
       <Button
         onClick={handleClick}
@@ -146,36 +142,15 @@ function LogOutSection() {
   );
 }
 
-function ChangePasswordSection({ email }: { email: string }) {
-  const [password, setPassword] = useState("");
-  // Held only in memory after a successful login on this card, so the change call can
-  // still send the current password. Cleared when the new password is saved.
-  const [confirmedPassword, setConfirmedPassword] = useState<string | null>(null);
+function ChangePasswordSection() {
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function handleLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    setError(null);
-    setNotice(null);
-    setPending(true);
-    try {
-      await loginParent({ email, password });
-      setConfirmedPassword(password);
-      setPassword("");
-    } catch (caught) {
-      setError(caught instanceof AuthApiError ? caught.message : "Could not log in. Try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-
   async function handleChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || confirmedPassword === null) return;
+    if (pending) return;
     setError(null);
     setNotice(null);
 
@@ -187,58 +162,16 @@ function ChangePasswordSection({ email }: { email: string }) {
 
     setPending(true);
     try {
-      await changeParentPassword({ currentPassword: confirmedPassword, newPassword });
-      setConfirmedPassword(null);
+      await changeParentPassword({ newPassword });
       setNewPassword("");
       setNotice("Password updated.");
     } catch (caught) {
       const message =
         caught instanceof AuthApiError ? caught.message : "Could not change the password.";
-      // A 401 means the password just used to log in no longer matches. Ask again.
-      if (caught instanceof AuthApiError && caught.status === 401) {
-        setConfirmedPassword(null);
-      }
       setError(message);
     } finally {
       setPending(false);
     }
-  }
-
-  if (confirmedPassword === null) {
-    return (
-      <>
-        <Typography sx={{ color: "text.secondary", mb: 2 }}>
-          Log in with your password before you choose a new one.
-        </Typography>
-        <Box component="form" method="post" onSubmit={handleLogin} noValidate>
-          <TextField
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            fullWidth
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            margin="normal"
-            disabled={pending}
-          />
-          <FormAlert message={error} />
-          {notice ? (
-            <Box
-              role="status"
-              aria-live="polite"
-              sx={{ mt: 1, color: "secondary.main", fontSize: "0.9375rem" }}
-            >
-              {notice}
-            </Box>
-          ) : null}
-          <Button type="submit" variant="contained" color="primary" disabled={pending} sx={{ mt: 3 }}>
-            {pending ? "Logging in…" : "Log in"}
-          </Button>
-        </Box>
-      </>
-    );
   }
 
   return (
@@ -254,7 +187,6 @@ function ChangePasswordSection({ email }: { email: string }) {
           autoComplete="new-password"
           required
           fullWidth
-          autoFocus
           value={newPassword}
           onChange={(event) => setNewPassword(event.target.value)}
           helperText="10 to 72 characters."
@@ -262,6 +194,7 @@ function ChangePasswordSection({ email }: { email: string }) {
           disabled={pending}
         />
         <FormAlert message={error} />
+        {notice && <Typography role="status">{notice}</Typography>}
         <Button type="submit" variant="contained" color="primary" disabled={pending} sx={{ mt: 3 }}>
           {pending ? "Saving…" : "Change password"}
         </Button>
@@ -271,7 +204,7 @@ function ChangePasswordSection({ email }: { email: string }) {
 }
 
 function DeleteAccountSection() {
-  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -281,7 +214,7 @@ function DeleteAccountSection() {
     setError(null);
     setPending(true);
     try {
-      await deleteParentAccount({ password });
+      await deleteParentAccount({ confirmation });
       // A full page navigation after a destructive action clears every cached view.
       leaveTo("/");
     } catch (caught) {
@@ -295,14 +228,13 @@ function DeleteAccountSection() {
   return (
     <Box component="form" method="post" onSubmit={handleSubmit} noValidate>
       <TextField
-        label="Confirm with your password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
+        label="Type DELETE to confirm"
+        name="confirmation"
+        autoComplete="off"
         required
         fullWidth
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
+        value={confirmation}
+        onChange={(event) => setConfirmation(event.target.value)}
         margin="normal"
         disabled={pending}
       />
@@ -313,7 +245,7 @@ function DeleteAccountSection() {
         type="submit"
         variant="outlined"
         color="inherit"
-        disabled={pending}
+        disabled={pending || confirmation !== "DELETE"}
         sx={{
           mt: 2,
           color: "#991B1B",

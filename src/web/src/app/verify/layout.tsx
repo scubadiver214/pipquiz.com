@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Shell from "@/components/Shell";
-import { getParent } from "@/features/auth/session";
+import { getSession } from "@/features/auth/session";
 
 /**
  * Wraps `/verify` in the Shell. The slice allows this page to work signed in or signed
@@ -10,6 +10,6 @@ import { getParent } from "@/features/auth/session";
  * must still show the button and, after the 204, show the confirmation text.
  */
 export default async function VerifyLayout({ children }: { children: ReactNode }) {
-  const parent = await getParent();
+  const parent = await getSession();
   return <Shell signedIn={parent !== null} emailVerified={parent?.emailVerified}>{children}</Shell>;
 }

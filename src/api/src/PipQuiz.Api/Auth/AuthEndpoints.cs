@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Npgsql;
+using PipQuiz.Api.Children;
 using PipQuiz.Api.Email;
 
 namespace PipQuiz.Api.Auth;
@@ -34,6 +36,8 @@ public static class AuthEndpoints
     public static TBuilder AddPipQuizAuth<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
+        if (builder.Environment.IsProduction()) KeyRepository.Configure(builder);
+
         builder.Services.AddSingleton<HouseholdStore>();
         builder.Services.AddSingleton<EmailVerificationStore>();
         builder.Services.AddSingleton<PasswordRecoveryStore>();
@@ -88,6 +92,15 @@ public static class AuthEndpoints
                     "Too many tries in a short time. Wait a minute and try again.",
                     ct);
             };
+
+            // A shared device can switch roles independently of signups and email traffic.
+            options.AddPolicy("parent-switch", ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous", _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
 
             options.AddPolicy(AuthRateLimitPolicy, httpContext =>
             {
@@ -170,6 +183,25 @@ public static class AuthEndpoints
                         // GET /api/auth/me, and later routes that need the whole row read it
                         // without a second database round-trip.
                         ctx.HttpContext.Items[SessionCookie.HouseholdItemsKey] = household;
+
+                        // Upgrade an existing player selection on first use. A new ticket
+                        // carries the mode even if the separate profile cookie disappears.
+                        var user = ctx.Principal!;
+                        if (!user.HasClaim(c => c.Type == SessionCookie.ChildClaim) &&
+                            ctx.Request.Cookies.TryGetValue(SessionCookie.ChildCookieName, out var legacy))
+                        {
+                            var source = ctx.HttpContext.RequestServices.GetRequiredService<NpgsqlDataSource>();
+                            if (Guid.TryParse(legacy, out var legacyId) &&
+                                await ChildStore.GetForHousehold(source, household.Id, legacyId, ctx.HttpContext.RequestAborted) is not null)
+                            {
+                                ((ClaimsIdentity)user.Identity!).AddClaim(new Claim(SessionCookie.ChildClaim, legacyId.ToString()));
+                                ctx.ShouldRenew = true;
+                            }
+                            else
+                            {
+                                ActiveChild.ClearChildCookie(ctx.HttpContext);
+                            }
+                        }
                     },
                 };
             });
@@ -180,12 +212,11 @@ public static class AuthEndpoints
 
     public static WebApplication UsePipQuizAuth(this WebApplication app)
     {
-        // Order matters. Forwarded headers rewrites Connection.RemoteIpAddress from an
-        // X-Forwarded-For header (loopback-only, see the options above); the rate limiter
-        // partitions on that address; then authentication and authorization do their work.
+        // The parent switch is limited per authenticated household. The other auth
+        // routes still use the caller address after trusted forwarded headers.
         app.UseForwardedHeaders();
-        app.UseRateLimiter();
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseAuthorization();
         return app;
     }
@@ -201,20 +232,22 @@ public static class AuthEndpoints
         // the returned IResult is written to the response.
         group.MapPost("/auth/logout", (Delegate)Logout);
         group.MapGet("/auth/me", Me).RequireAuthorization();
+        group.MapPost("/auth/parent", SwitchToParent)
+            .RequireAuthorization().RequireRateLimiting("parent-switch");
 
         // Verify is public: a parent may open the link in a browser that has no session
         // (phone, other device). The route sets no cookie and signs no one in. It draws
         // on the same shared auth bucket so a flood of token guesses hits the 10/min limit.
         group.MapPost("/auth/verify", VerifyEmail).RequireRateLimiting(AuthRateLimitPolicy);
         group.MapPost("/auth/verify/resend", ResendVerification)
-            .RequireAuthorization()
+            .RequireParent()
             .RequireRateLimiting(AuthRateLimitPolicy);
 
         group.MapDelete("/account", DeleteAccount)
-            .RequireAuthorization()
+            .RequireParent()
             .RequireRateLimiting(AuthRateLimitPolicy);
         group.MapPost("/account/password", ChangePassword)
-            .RequireAuthorization()
+            .RequireParent()
             .RequireRateLimiting(AuthRateLimitPolicy);
 
         // Public. The same answer whether or not the address has an account. The
@@ -289,7 +322,7 @@ public static class AuthEndpoints
                 "That email is already registered. Try logging in instead.");
         }
 
-        await SignInBrowser(http, household);
+        await SessionCookie.SignInBrowser(http, household);
 
         // Make the first link and send it. Neither step may fail the registration: the
         // account exists and the parent is signed in, so if the mail or the token write
@@ -355,7 +388,22 @@ public static class AuthEndpoints
             await store.UpdatePasswordHash(household.Id, household.PasswordHash, ct);
         }
 
-        await SignInBrowser(http, household);
+        await SessionCookie.SignInBrowser(http, household);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> SwitchToParent(
+        HttpContext http, ParentRequest? req, IPasswordHasher<Household> hasher)
+    {
+        var household = http.AuthenticatedHousehold()!;
+        if (!http.IsChild()) return Results.NoContent();
+        if (req?.Password is not { Length: > 0 and <= 1024 } password ||
+            hasher.VerifyHashedPassword(household, household.PasswordHash, password) == PasswordVerificationResult.Failed)
+        {
+            return Problem(403, "Wrong password", "Check your parent password and try again.");
+        }
+
+        await SessionCookie.SignInBrowser(http, household);
         return Results.NoContent();
     }
 
@@ -364,13 +412,7 @@ public static class AuthEndpoints
         // Clear pq_session via the auth scheme (uses the cookie's own options).
         await http.SignOutAsync(SessionCookie.Scheme);
 
-        // Clear pq_child too. Slice 04 sets it; harmless to over-delete here.
-        http.Response.Cookies.Delete(SessionCookie.ChildCookieName, new CookieOptions
-        {
-            Path = "/",
-            HttpOnly = true,
-            SameSite = SameSiteMode.Lax,
-        });
+        ActiveChild.ClearChildCookie(http);
 
         return Results.NoContent();
     }
@@ -388,6 +430,10 @@ public static class AuthEndpoints
 
         // The body holds the parent's email. No browser or proxy should keep a copy.
         http.Response.Headers.CacheControl = "no-store";
+        if (http.IsChild())
+        {
+            return Results.Ok(new { household.Id, childMode = true, emailVerified = household.EmailVerifiedAt is not null });
+        }
         return Results.Ok(new MeResponse(
             household.Id,
             household.Email,
@@ -404,39 +450,21 @@ public static class AuthEndpoints
         IPasswordHasher<Household> hasher,
         CancellationToken ct)
     {
-        var wrongPassword = Problem(
-            StatusCodes.Status401Unauthorized,
-            "Wrong password",
-            "The password did not match.");
-
-        if (req is null || string.IsNullOrEmpty(req.Password))
+        var household = http.AuthenticatedHousehold()!;
+        // Existing clients send the password. The parent UI now uses a deliberate
+        // typed confirmation instead of prompting for the credential again.
+        if (req?.Password is { } password)
         {
-            return wrongPassword;
+            if (hasher.VerifyHashedPassword(household, household.PasswordHash, password) == PasswordVerificationResult.Failed)
+                return Problem(401, "Wrong password", "The password did not match.");
+        }
+        else if (req?.Confirmation != "DELETE")
+        {
+            return Problem(400, "Confirmation needed", "Type DELETE to confirm.");
         }
 
-        var householdId = http.HouseholdId();
-        var household = await store.GetById(householdId, ct);
-        if (household is null)
-        {
-            return Problem(StatusCodes.Status401Unauthorized, "Unauthorized", "Sign in to continue.");
-        }
-
-        var result = hasher.VerifyHashedPassword(household, household.PasswordHash, req.Password);
-        if (result == PasswordVerificationResult.Failed)
-        {
-            return wrongPassword;
-        }
-
-        await store.Delete(householdId, ct);
-        await http.SignOutAsync(SessionCookie.Scheme);
-        http.Response.Cookies.Delete(SessionCookie.ChildCookieName, new CookieOptions
-        {
-            Path = "/",
-            HttpOnly = true,
-            SameSite = SameSiteMode.Lax,
-        });
-
-        return Results.NoContent();
+        await store.Delete(household.Id, ct);
+        return await Logout(http);
     }
 
     private static async Task<IResult> ChangePassword(
@@ -456,18 +484,10 @@ public static class AuthEndpoints
             return Problem(StatusCodes.Status400BadRequest, "Invalid new password", error);
         }
 
-        var householdId = http.HouseholdId();
-        var household = await store.GetById(householdId, ct);
-        if (household is null)
-        {
-            return Problem(StatusCodes.Status401Unauthorized, "Unauthorized", "Sign in to continue.");
-        }
-
-        var result = hasher.VerifyHashedPassword(
-            household,
-            household.PasswordHash,
-            req.CurrentPassword ?? string.Empty);
-        if (result == PasswordVerificationResult.Failed)
+        var household = http.AuthenticatedHousehold()!;
+        // Honor an explicit current password sent by an older client.
+        if (req.CurrentPassword is not null &&
+            hasher.VerifyHashedPassword(household, household.PasswordHash, req.CurrentPassword) == PasswordVerificationResult.Failed)
         {
             return Problem(
                 StatusCodes.Status401Unauthorized,
@@ -480,7 +500,7 @@ public static class AuthEndpoints
 
         // Sign this browser in again so its cookie matches the new stamp; other browsers'
         // cookies carry the old stamp and get 401 on their next call.
-        await SignInBrowser(http, household);
+        await SessionCookie.SignInBrowser(http, household);
         return Results.NoContent();
     }
 
@@ -589,7 +609,7 @@ public static class AuthEndpoints
             return invalid;
         }
 
-        await SignInBrowser(http, household);
+        await SessionCookie.SignInBrowser(http, household);
         return Results.NoContent();
     }
 
@@ -777,19 +797,6 @@ public static class AuthEndpoints
         // both give one slash before /verify.
         var trimmed = publicBaseUrl.TrimEnd('/');
         return $"{trimmed}/verify?token={Uri.EscapeDataString(token)}";
-    }
-
-    private static async Task SignInBrowser(HttpContext http, Household household)
-    {
-        var principal = SessionCookie.BuildPrincipal(household);
-        // No ExpiresUtc here: the cookie handler stamps the ticket from its own clock and
-        // ExpireTimeSpan, and that same clock decides when the sliding renewal happens.
-        var props = new AuthenticationProperties
-        {
-            IsPersistent = true, // survives a browser restart
-            AllowRefresh = true,
-        };
-        await http.SignInAsync(SessionCookie.Scheme, principal, props);
     }
 
     private static IPAddress? NormalizeIp(IPAddress? ip)

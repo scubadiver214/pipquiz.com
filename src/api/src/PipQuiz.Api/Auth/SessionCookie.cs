@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
+using PipQuiz.Api.Children;
 
 namespace PipQuiz.Api.Auth;
 
@@ -36,14 +38,37 @@ internal static class SessionCookie
         return sb.ToString();
     }
 
-    public static ClaimsPrincipal BuildPrincipal(Household household)
+    // The protected ticket, not the presence of the profile cookie, keeps child mode
+    // locked even when that cookie is removed, expires, or the profile is deleted.
+    internal const string ChildClaim = "pq_player";
+
+    public static bool IsChild(this HttpContext http) =>
+        http.User.HasClaim(c => c.Type == ChildClaim);
+
+    public static TBuilder RequireParent<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder.RequireAuthorization(policy => policy.RequireAuthenticatedUser()
+            .RequireAssertion(ctx => ctx.Resource is HttpContext http && !http.IsChild()));
+
+    public static async Task SignInBrowser(HttpContext http, Household household, Guid? player = null)
     {
         var identity = new ClaimsIdentity(Scheme);
-        // The id and the stamp only. Everything else is read from the row on each request,
-        // so the cookie holds no email and nothing that can go stale.
         identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, household.Id.ToString()));
         identity.AddClaim(new Claim(StampClaim, ComputeStamp(household.PasswordHash)));
-        return new ClaimsPrincipal(identity);
+        if (player is Guid childId)
+        {
+            identity.AddClaim(new Claim(ChildClaim, childId.ToString()));
+        }
+        else if (http.Request.Cookies.ContainsKey(ChildCookieName))
+        {
+            ActiveChild.ClearChildCookie(http);
+        }
+        // The handler sets the ticket and cookie expiry from the same 14-day lifetime.
+        await http.SignInAsync(Scheme, new ClaimsPrincipal(identity), new AuthenticationProperties
+        {
+            IsPersistent = true,
+            AllowRefresh = true,
+        });
     }
 
     /// <summary>

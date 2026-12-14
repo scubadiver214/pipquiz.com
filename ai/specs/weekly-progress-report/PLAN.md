@@ -331,7 +331,7 @@ Because PipQuiz serves children, privacy must be a foundational architectural co
 
 ### Parent access
 
-- Require a signed-in household, a verified address and a fresh password check to open reports. Keep the ten-minute access key in page memory. Bind it to the household and current password stamp. Lock on request, timeout or page exit. Never put it in a URL, cookie or browser storage.
+- Require a verified household in parent mode to open reports. Ask for the parent's password when leaving child mode. Selecting a player locks reports again in all tabs on this browser.
 - Scope the list of children, reporting queries, selected profiles and email recipients to that household. Never rank siblings. Expose only summary data. Link back to the existing Account history for individual conversations.
 - Treat timing and interaction samples as estimates. Accept them only for the active child's session. Derive answers, stars, clears and help outcomes from server records. Never send response bodies, prompts, transcripts or raw input to reporting.
 - Show observable activity. Avoid medical interpretations, unsupported inferences and comparisons between children. Use recorded counts for practice suggestions. No external model is involved.

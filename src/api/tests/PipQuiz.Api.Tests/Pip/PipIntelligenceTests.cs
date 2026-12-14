@@ -508,10 +508,12 @@ public sealed class PipDialogueEndpointTests(PipQuizDbFixture db)
     {
         using var factory = new PipQuizApiFactory(db.ConnectionString);
         var client = factory.CreateClientWithIp("10.9.7.5");
-        await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.7.6", prefix: "facts");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.7.6", prefix: "facts");
+        using var parent = factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var child = await PipTestHelpers.AddAndSelect(client, "Alex", band);
         var path = $"/api/pip/children/{child}";
-        (await client.PutAsJsonAsync($"{path}/preferences", new
+        (await parent.PutAsJsonAsync($"{path}/preferences", new
         {
             enabled = true, randomAppearances = true, gameRecommendations = true, achievementCelebrations = true,
             persistHistory = save, animations = "full", frequency = "low",
@@ -536,7 +538,7 @@ public sealed class PipDialogueEndpointTests(PipQuizDbFixture db)
             Assert.Empty(turn.QuickReplies);
             if (save)
             {
-                var history = (await client.GetFromJsonAsync<PipConversationDetail>(
+                var history = (await parent.GetFromJsonAsync<PipConversationDetail>(
                     $"{path}/conversations/{turn.ConversationId}"))!;
                 Assert.Contains(history.Messages, m => m.Sender == "pip" && m.Body == turn.Message.Body);
             }
@@ -549,10 +551,12 @@ public sealed class PipDialogueEndpointTests(PipQuizDbFixture db)
     {
         using var factory = new PipQuizApiFactory(db.ConnectionString);
         var client = factory.CreateClientWithIp("10.9.7.3");
-        await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.7.4", prefix: "temporary");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.7.4", prefix: "temporary");
+        using var parent = factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var child = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
         var path = $"/api/pip/children/{child}/conversations";
-        (await client.PutAsJsonAsync($"/api/pip/children/{child}/preferences", new
+        (await parent.PutAsJsonAsync($"/api/pip/children/{child}/preferences", new
         {
             enabled = true, randomAppearances = true, gameRecommendations = true, achievementCelebrations = true,
             persistHistory = false, animations = "full", frequency = "normal",
@@ -577,7 +581,9 @@ public sealed class PipDialogueEndpointTests(PipQuizDbFixture db)
     {
         using var factory = new PipQuizApiFactory(db.ConnectionString);
         var client = factory.CreateClientWithIp("10.9.7.1");
-        await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.7.2", prefix: "coach");
+        var (email, _) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.7.2", prefix: "coach");
+        using var parent = factory.CreateClient();
+        (await AuthTestHelpers.Login(parent, email, AuthTestHelpers.ValidPassword)).EnsureSuccessStatusCode();
         var child = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
         var path = $"/api/pip/children/{child}/conversations";
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync(path, new { trigger = "return" })).StatusCode);
@@ -585,9 +591,9 @@ public sealed class PipDialogueEndpointTests(PipQuizDbFixture db)
         var first = (await start.Content.ReadFromJsonAsync<PipTurnResponse>())!;
         var messages = $"{path}/{first.ConversationId}/messages";
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync(messages, new { text = "hello" })).StatusCode);
-        (await client.PutAsJsonAsync($"/api/pip/children/{child}/preferences", new
+        (await parent.PutAsJsonAsync($"/api/pip/children/{child}/preferences", new
         {
-            enabled = true, freeText = true, aiConversations = true, parentPassword = AuthTestHelpers.ValidPassword,
+            enabled = true, freeText = true, aiConversations = true,
             randomAppearances = true, gameRecommendations = true, achievementCelebrations = true,
             persistHistory = true, animations = "full", frequency = "normal",
         })).EnsureSuccessStatusCode();
@@ -606,7 +612,7 @@ public sealed class PipDialogueEndpointTests(PipQuizDbFixture db)
         Assert.Equal("safety", last.Intent);
         Assert.True(last.Done);
         Assert.Contains("grown-up", last.Message.Body);
-        var history = (await client.GetFromJsonAsync<PipConversationDetail>($"{path}/{first.ConversationId}"))!;
+        var history = (await parent.GetFromJsonAsync<PipConversationDetail>($"{path}/{first.ConversationId}"))!;
         Assert.DoesNotContain(history.Messages, m => m.Body.Contains("not safe at home"));
         Assert.Contains(history.Messages, m => m.Body == PipKeyword.Redacted);
     }

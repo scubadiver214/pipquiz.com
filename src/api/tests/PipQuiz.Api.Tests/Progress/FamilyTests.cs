@@ -29,6 +29,7 @@ public sealed class FamilyTests(PipQuizDbFixture db)
             return player.Id;
         }
         await Player(a, "Sam");
+        await AuthTestHelpers.SwitchToParent(a);
         var alex = await Player(a, "Alex");
         var other = await Player(b, "Jo");
         var smile = new Appearance("smile","none","#FFD23F","none","none","none","none");
@@ -68,7 +69,9 @@ public sealed class FamilyTests(PipQuizDbFixture db)
         var theirs = Assert.Single((await b.GetFromJsonAsync<JsonElement>("/api/scoreboard")).GetProperty("children").EnumerateArray());
         Assert.Equal(other, theirs.GetProperty("id").GetGuid());
         Assert.Empty(theirs.GetProperty("badges").EnumerateArray());
+        await AuthTestHelpers.SwitchToParent(a);
         (await a.PatchAsJsonAsync("/api/account", new { showFamilyStars=false })).EnsureSuccessStatusCode();
+        (await ChildTestHelpers.SelectChild(a, alex)).EnsureSuccessStatusCode();
         var only = Assert.Single((await a.GetFromJsonAsync<JsonElement>("/api/scoreboard")).GetProperty("children").EnumerateArray());
         Assert.Equal(alex, only.GetProperty("id").GetGuid());
         Assert.Equal(2,(await a.GetFromJsonAsync<JsonElement>("/api/children")).GetProperty("children").GetArrayLength());

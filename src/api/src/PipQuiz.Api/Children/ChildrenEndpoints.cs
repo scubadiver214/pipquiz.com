@@ -24,9 +24,9 @@ public static class ChildrenEndpoints
         // Only the write path needs a confirmed email. The other routes stay open to a
         // parent who is still unverified so the "no children yet" state keeps working:
         // without a child they cannot read, patch, delete, or select anything anyway.
-        group.MapPost("/", AddChild).RequireVerifiedEmail();
-        group.MapPatch("/{id:guid}", PatchChild);
-        group.MapDelete("/{id:guid}", DeleteChild);
+        group.MapPost("/", AddChild).RequireParent().RequireVerifiedEmail();
+        group.MapPatch("/{id:guid}", PatchChild).RequireParent();
+        group.MapDelete("/{id:guid}", DeleteChild).RequireParent();
         group.MapPost("/{id:guid}/select", SelectChild);
 
         return app;
@@ -106,10 +106,7 @@ public static class ChildrenEndpoints
                 "A family can have up to six child profiles.");
         }
 
-        // The brand-new child is not yet "active": the cookie points at whoever was
-        // playing. The DTO reflects that, matching what GET /api/children would show.
-        var active = await http.ActiveChildAsync(source, ct);
-        return Results.Created("/api/children", ToDto(child, active?.Id));
+        return Results.Created("/api/children", ToDto(child, null));
     }
 
     private static async Task<IResult> PatchChild(
@@ -161,8 +158,7 @@ public static class ChildrenEndpoints
             return await NotMineOutcome(source, id, ct);
         }
 
-        var active = await http.ActiveChildAsync(source, ct);
-        return Results.Ok(ToDto(updated, active?.Id));
+        return Results.Ok(ToDto(updated, null));
     }
 
     private static async Task<IResult> DeleteChild(
@@ -179,17 +175,6 @@ public static class ChildrenEndpoints
         }
 
         await ChildStore.DeleteForHousehold(source, householdId, id, ct);
-
-        // If the deleted child was in this browser's pq_child, clear the cookie in the
-        // same response. Another browser pointing at the same id has its cookie cleared
-        // by the accessor on its next request.
-        var cookieValue = http.Request.Cookies[SessionCookie.ChildCookieName];
-        if (!string.IsNullOrEmpty(cookieValue)
-            && Guid.TryParse(cookieValue, out var cookieId)
-            && cookieId == id)
-        {
-            ActiveChild.ClearChildCookie(http);
-        }
 
         return Results.NoContent();
     }
@@ -212,6 +197,7 @@ public static class ChildrenEndpoints
             return await NotMineOutcome(source, id, ct);
         }
 
+        await SessionCookie.SignInBrowser(http, http.AuthenticatedHousehold()!, child.Id);
         ActiveChild.SetChildCookie(http, child.Id, environment, time);
         return Results.NoContent();
     }

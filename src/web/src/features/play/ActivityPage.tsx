@@ -1,9 +1,8 @@
 import { PipDock } from "../pip/PipProvider";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE_NAME } from "@/features/auth/session";
-import { CHILD_COOKIE_NAME, getChildren, type Child } from "@/features/children/server";
+import { getSessionCookieHeader } from "@/features/auth/session";
+import { getChildren, type Child } from "@/features/children/server";
 import type { ComponentType } from "react";
 import styles from "@/features/focus/focus.module.css";
 
@@ -36,24 +35,21 @@ export default async function ActivityPage({
   names: string[];
   Game: ComponentType<GameProps>;
 }) {
-  const jar = await cookies();
-  const parent = jar.get(SESSION_COOKIE_NAME);
-  if (!parent) redirect("/login");
-  const child = jar.get(CHILD_COOKIE_NAME);
-  if (!child) redirect("/account");
+  const cookie = await getSessionCookieHeader();
+  if (!cookie) redirect("/login");
   const res = await fetch(new URL("/api/play/activities/" + activity, process.env.API_URL), {
-    headers: { cookie: `${parent.name}=${parent.value}; ${child.name}=${child.value}` },
+    headers: { cookie },
     cache: "no-store",
   });
   if (res.status === 401) redirect("/login");
-  if (res.status === 409) redirect("/account");
+  if (res.status === 409) redirect("/hub?choose=1");
   if (!res.ok) throw new Error(`Could not load activity levels (${res.status}).`);
   const { levels, title }: { title: string; levels: Level[] } = await res.json();
   const { level } = await searchParams;
   if (level !== undefined) {
     const selected = levels.find((l) => String(l.level) === level && l.unlocked);
     const player = (await getChildren())?.children.find((c) => c.active);
-    if (!player) redirect("/account");
+    if (!player) redirect("/hub?choose=1");
     if (!selected)
       return (
         <section className={styles.levels}>
