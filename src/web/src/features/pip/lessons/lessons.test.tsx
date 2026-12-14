@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import Diagram from "./Diagram";
 import Lesson from "./Lesson";
+import { coinWalkthrough } from "./GuidedCoins";
 import { examples, lessonSteps, parseLesson, practiceSpec, type Spec, type LessonType } from "./lessonSpec";
 import { clockAngles, equalShare, practiceAnswer, practiceChoices } from "./practice";
 import { localEnglishVoice } from "./ReadAloud";
@@ -134,4 +135,39 @@ it("never falls back to remote voices", () => {
   const local = { lang: "en-GB", localService: true } as SpeechSynthesisVoice;
   expect(localEnglishVoice([remote])).toBeUndefined();
   expect(localEnglishVoice([remote, local])).toBe(local);
+});
+
+it("waits for the first group before adding coins and asks the child to answer on the board", () => {
+  const spec: Spec = { type: "addition", operands: [3, 2] };
+  expect(coinWalkthrough(spec, [1, 0]).coins).toEqual(["counted", "counted", "count"]);
+  expect(coinWalkthrough(spec, [1, 0, 2]).coins).toEqual(["counted", "counted", "counted", "count", "count"]);
+  const done = coinWalkthrough(spec, [1, 0, 2, 4, 3]);
+  expect(done.coins.every((coin) => coin === "counted")).toBe(true);
+  expect(done.line).toContain("Choose your answer in the game");
+  expect(done.line).not.toMatch(/five|\d/i);
+});
+
+it("keeps the remaining coins out of reach until every ringed coin is taken away", () => {
+  const spec: Spec = { type: "subtraction", operands: [4, 2] };
+  expect(coinWalkthrough(spec, [3]).coins).toEqual(["wait", "wait", "take", "gone"]);
+  expect(coinWalkthrough(spec, [3, 2]).coins).toEqual(["count", "count", "gone", "gone"]);
+  expect(coinWalkthrough(spec, [3, 2, 0, 1]).coins).toEqual(["counted", "counted", "gone", "gone"]);
+  const empty = coinWalkthrough({ type: "subtraction", operands: [2, 2] }, [1, 0]);
+  expect(empty.coins).toEqual(["gone", "gone"]);
+  expect(empty.line).toContain("Choose your answer in the game");
+  expect(empty.line).not.toMatch(/zero|\d/i);
+});
+
+it("keeps interactive guidance child-paced and separate from ordinary playback and practice", () => {
+  const spec: Spec = { type: "counting", operands: [2] };
+  const page = renderToStaticMarkup(<Lesson spec={spec} guided reduced narration={false} />);
+  expect(page).toContain('data-guided="true"');
+  expect(page).toContain('data-still="true"');
+  expect(page.match(/aria-label="Count a coin"/g)).toHaveLength(2);
+  expect(page).toContain("Start over");
+  expect(page).not.toMatch(/Listen|Pause|Next step|two|>2</i);
+  expect(coinWalkthrough(spec, [0, 1]).line).toContain("Choose your answer in the game");
+  expect(renderToStaticMarkup(<Lesson spec={spec} guided reduced narration />)).toContain("Listen");
+  expect(renderToStaticMarkup(<Lesson spec={spec} guided practice reduced narration />)).toContain(">Play<");
+  expect(renderToStaticMarkup(<Lesson spec={{ ...spec, reveal: true }} guided reduced narration />)).toBe("");
 });

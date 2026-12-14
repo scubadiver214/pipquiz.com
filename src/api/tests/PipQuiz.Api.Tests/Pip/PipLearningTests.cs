@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Dapper;
+using Microsoft.AspNetCore.Identity;
 using Npgsql;
+using PipQuiz.Api.Auth;
 using PipQuiz.Api.Pip;
 using PipQuiz.Api.Tests.Auth;
 using PipQuiz.Api.Tests.Children;
@@ -37,11 +39,18 @@ public sealed class PipLearningTests : IDisposable
         childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
     }
 
-    private async Task<Guid> Play()
+    private async Task<Guid> Play(string activityId = "math")
     {
-        var result = await client.PostAsJsonAsync("/api/play/sessions", new { activityId = "math", level = 1 });
+        var result = await client.PostAsJsonAsync("/api/play/sessions", new { activityId, level = 1 });
         result.EnsureSuccessStatusCode();
         return (await result.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("sessionId").GetGuid();
+    }
+
+    private async Task Solve(Guid session, int seq, object response)
+    {
+        var result = await client.PostAsJsonAsync($"/api/play/sessions/{session}/attempts", new { seq, response });
+        result.EnsureSuccessStatusCode();
+        Assert.True((await result.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("correct").GetBoolean());
     }
 
     private async Task<PipPreferencesResponse> Preferences() =>
@@ -82,8 +91,52 @@ public sealed class PipLearningTests : IDisposable
         Assert.False(prefs.FreeText || prefs.Microphone || prefs.AiConversations);
         (await Save(Settings with { EducationalHints = false })).EnsureSuccessStatusCode();
         Assert.Equal("custom", (await Preferences()).Preset);
+        (await Save(Settings with { Preset = "coach", InstructionalAnimations = false })).EnsureSuccessStatusCode();
+        prefs = await Preferences();
+        Assert.Equal("coach", prefs.Preset);
+        Assert.False(prefs.EducationalHints || prefs.InstructionalAnimations);
         Assert.Equal(HttpStatusCode.BadRequest, (await Save(Settings with { RetentionDays = 1000 })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Save(Settings with { Preset = "anything" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Confirmation_only_asks_for_email_verification_when_it_is_missing()
+    {
+        await Register();
+        var typing = Settings with { FreeText = true };
+        async Task<string?> Rejection(string? password)
+        {
+            var response = await Save(typing with { ParentPassword = password });
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.False((await Preferences()).FreeText);
+            return (await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail;
+        }
+
+        Assert.Equal("Enter your current PipQuiz password.", await Rejection(null));
+        Assert.Equal("That password doesn’t match this PipQuiz account. Try again.", await Rejection("another-password"));
+        using var conn = new NpgsqlConnection(db.ConnectionString);
+        await conn.ExecuteAsync("""
+            UPDATE households SET email_verified_at = NULL
+            WHERE id = (SELECT household_id FROM children WHERE id = @childId)
+            """, new { childId });
+        Assert.Equal("Confirm your email in Account before enabling this permission.", await Rejection(Password));
+    }
+
+    [Fact]
+    public async Task A_verified_parents_existing_login_password_can_confirm_typing()
+    {
+        var (email, id) = await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, "10.9.6.2");
+        childId = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
+        // Simulate an existing credential from before the current new-password policy.
+        const string existing = "old pass!";
+        using var conn = new NpgsqlConnection(db.ConnectionString);
+        var hash = new PasswordHasher<Household>().HashPassword(new Household(), existing);
+        await conn.ExecuteAsync("UPDATE households SET password_hash = @hash WHERE id = @id", new { hash, id });
+        (await AuthTestHelpers.Login(client, email, existing)).EnsureSuccessStatusCode();
+        (await Save(Settings with { FreeText = true, ParentPassword = existing })).EnsureSuccessStatusCode();
+        Assert.True((await Preferences()).FreeText);
+        (await Save(Settings with { FreeText = true, Frequency = "normal" })).EnsureSuccessStatusCode();
+        Assert.True((await Preferences()).FreeText);
     }
 
     [Fact]
@@ -126,6 +179,7 @@ public sealed class PipLearningTests : IDisposable
         (await client.PostAsJsonAsync(url, new { seq = 1, response = new { choiceId = "a" } })).EnsureSuccessStatusCode();
         Assert.Null(Assert.Single((await History()).Assistance).SolvedAt);
         Assert.Null((await Preferences()).PreferredHelp);
+        Assert.Empty((await Preferences()).PreferredHelpByActivity);
         (await client.PostAsJsonAsync(url, new { seq = 2, response = new { choiceId = "b" } })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.NoContent, await Help(session, "solved"));
         Assert.Equal(HttpStatusCode.Conflict, await Help(session, "accepted", kind: "clue"));
@@ -140,6 +194,84 @@ public sealed class PipLearningTests : IDisposable
         (await client.DeleteAsync(Path + "/conversations")).EnsureSuccessStatusCode();
         Assert.Empty((await History()).Assistance);
         Assert.Null((await Preferences()).PreferredHelp);
+        Assert.Empty((await Preferences()).PreferredHelpByActivity);
+    }
+
+    [Fact]
+    public async Task Help_suggestions_rank_retained_outcomes_within_each_activity_and_respect_opt_outs()
+    {
+        await Register();
+        var math = await Play();
+        Assert.Equal(HttpStatusCode.NoContent, await Help(math, "accepted"));
+        await Solve(math, 1, new { choiceId = "b" });
+        clock.Now = clock.Now.AddMinutes(1);
+        Assert.Equal(HttpStatusCode.NoContent, await Help(math, "accepted", "clue", "math-sprout-1-2"));
+        await Solve(math, 2, new { choiceId = "a" });
+        Assert.Equal("clue", (await Preferences()).PreferredHelpByActivity["math"]); // More recent of two ties.
+        Assert.Equal(HttpStatusCode.NoContent, await Help(math, "accepted", "clue", "math-sprout-1-3"));
+        var focus = await Play("focus");
+        Assert.Equal(HttpStatusCode.NoContent, await Help(focus, "accepted", "clue", "focus-sprout-1-1"));
+        await Solve(focus, 1, new { index = 1 });
+
+        var prefs = await Preferences();
+        Assert.Equal("visual", prefs.PreferredHelp); // The profile-wide value remains for older clients.
+        Assert.Equal("visual", prefs.PreferredHelpByActivity["math"]);
+        Assert.Equal("clue", prefs.PreferredHelpByActivity["focus"]);
+        var save = await Save(Settings with { InstructionalAnimations = false });
+        save.EnsureSuccessStatusCode();
+        var updated = await save.Content.ReadFromJsonAsync<PipPreferencesResponse>();
+        Assert.Equal("clue", updated!.PreferredHelpByActivity["math"]);
+        (await Save(Settings with { PersistHistory = false })).EnsureSuccessStatusCode();
+        Assert.Empty((await Preferences()).PreferredHelpByActivity);
+        (await Save(Settings with { EducationalHints = false })).EnsureSuccessStatusCode();
+        Assert.Empty((await Preferences()).PreferredHelpByActivity);
+        (await Save(Settings with { EducationalHints = true, RetentionDays = 7 })).EnsureSuccessStatusCode();
+        clock.Now = clock.Now.AddDays(7);
+        Assert.Empty((await Preferences()).PreferredHelpByActivity);
+    }
+
+    [Fact]
+    public async Task Parent_can_erase_help_for_one_owned_session_without_losing_other_help_chats_or_progress()
+    {
+        await Register();
+        (await client.PostAsJsonAsync(Path + "/conversations", new { trigger = "manual" })).EnsureSuccessStatusCode();
+        var math = await Play();
+        var deletion = Path + $"/assistance/{math}";
+        Assert.Equal(HttpStatusCode.NoContent, await Help(math, "accepted"));
+        await Solve(math, 1, new { choiceId = "b" });
+        await Solve(math, 2, new { choiceId = "a" });
+        await Solve(math, 3, new { choiceId = "c" });
+        var focus = await Play("focus");
+        Assert.Equal(HttpStatusCode.NoContent, await Help(focus, "accepted", "clue", "focus-sprout-1-1"));
+        await Solve(focus, 1, new { index = 1 });
+        await using var conn = new NpgsqlConnection(db.ConnectionString);
+        await conn.ExecuteAsync("""
+            INSERT INTO report_samples VALUES (@math, gen_random_uuid(), @at, 'encourage', 0, 0),
+                (@math, gen_random_uuid(), @at, 'suggest', 0, 0), (@math, gen_random_uuid(), @at, 'pulse', 10, 5),
+                (@focus, gen_random_uuid(), @at, 'suggest', 0, 0)
+            """, new { math, focus, at = clock.Now.UtcDateTime });
+
+        using var stranger = factory.CreateClientWithIp("10.9.6.3");
+        await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, stranger, "10.9.6.4", prefix: "other");
+        Assert.Equal(HttpStatusCode.Forbidden, (await stranger.DeleteAsync(deletion)).StatusCode);
+        var sibling = await PipTestHelpers.AddAndSelect(client, "Sam", "sprout");
+        var siblingPath = $"/api/pip/children/{sibling}";
+        Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync(siblingPath + $"/assistance/{math}")).StatusCode);
+        Assert.Empty((await client.GetFromJsonAsync<PipPreferencesResponse>(siblingPath + "/preferences"))!.PreferredHelpByActivity);
+        Assert.Equal(2, (await History()).Assistance.Count);
+        (await Save(Settings with { Enabled = false })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(deletion)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(deletion)).StatusCode);
+        (await Save(Settings)).EnsureSuccessStatusCode();
+
+        var history = await History();
+        Assert.Single(history.Conversations);
+        Assert.Equal(focus, Assert.Single(history.Assistance).SessionId);
+        Assert.Equal("focus", Assert.Single((await Preferences()).PreferredHelpByActivity).Key);
+        Assert.Equal("pulse", await conn.QuerySingleAsync<string>("SELECT kind FROM report_samples WHERE session_id = @math", new { math }));
+        Assert.Equal("suggest", await conn.QuerySingleAsync<string>("SELECT kind FROM report_samples WHERE session_id = @focus", new { focus }));
+        Assert.Equal(3, await conn.ExecuteScalarAsync<int>("SELECT count(*) FROM attempts WHERE session_id = @math", new { math }));
+        Assert.Equal(3, await conn.QuerySingleAsync<int>("SELECT best_stars FROM progress WHERE child_id = @childId AND activity_id = 'math'", new { childId }));
     }
 
     [Fact]

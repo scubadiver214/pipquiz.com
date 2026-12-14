@@ -19,6 +19,7 @@ internal sealed class PipPreferencesRow
     public bool AiConversations { get; set; }
     public int RetentionDays { get; set; }
     public string? PreferredHelp { get; set; }
+    public Dictionary<string, string> PreferredHelpByActivity { get; } = [];
     public bool RandomAppearances { get; set; }
     public bool GameRecommendations { get; set; }
     public bool AchievementCelebrations { get; set; }
@@ -74,21 +75,28 @@ internal static class PipStore
             "SELECT * FROM pip_preferences WHERE child_id = @childId", new { childId }, cancellationToken: ct));
     }
 
-    // Derive the suggestion at settings read time. Deletion erases the preference, too.
-    public static async Task<string?> PreferredHelp(NpgsqlDataSource source, Guid childId, DateTime now, CancellationToken ct)
+    // One grouping per activity and a separate profile total for older clients.
+    // Derive both on read so changing permissions, retention or history applies immediately.
+    public static async Task LoadPreferredHelp(NpgsqlDataSource source, PipPreferencesRow row, DateTime now, CancellationToken ct)
     {
         await using var conn = await source.OpenConnectionAsync(ct);
-        return await conn.QuerySingleOrDefaultAsync<string>(new CommandDefinition("""
-            SELECT a.kind FROM pip_assistance a
+        var suggestions = await conn.QueryAsync<(string? Activity, string Kind)>(new CommandDefinition("""
+            SELECT DISTINCT ON (s.activity_id) s.activity_id, a.kind FROM pip_assistance a
             JOIN sessions s ON a.session_id = s.id
             JOIN pip_preferences p ON p.child_id = s.child_id
             WHERE s.child_id = @childId AND p.persist_history AND p.enabled AND p.educational_hints
                 AND (a.kind <> 'visual' OR p.instructional_animations)
                 AND a.created_at > @now - p.retention_days * interval '24 hours'
                 AND a.accepted_at IS NOT NULL
-            GROUP BY a.kind HAVING count(a.solved_at) > 0
-            ORDER BY count(a.solved_at)::decimal/count(*) DESC, max(a.accepted_at) DESC LIMIT 1
-            """, new { childId, now }, cancellationToken: ct));
+            GROUP BY GROUPING SETS ((s.activity_id, a.kind), (a.kind))
+            HAVING count(a.solved_at) > 0
+            ORDER BY s.activity_id, count(a.solved_at)::decimal/count(*) DESC, max(a.accepted_at) DESC, a.kind
+            """, new { row.ChildId, now }, cancellationToken: ct));
+        foreach (var (activity, kind) in suggestions)
+        {
+            if (activity is null) row.PreferredHelp = kind;
+            else row.PreferredHelpByActivity[activity] = kind;
+        }
     }
 
     public static async Task<PipPreferencesRow?> UpdatePreferences(

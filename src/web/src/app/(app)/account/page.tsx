@@ -46,7 +46,7 @@ export default async function AccountPage() {
         </section>
       )}
       <Scoreboard summary />
-      <PipPreferencesCard />
+      <div id="pip-settings"><PipPreferencesCard parentEmail={parent.email} /></div>
       <div id="pip-history"><PipHistoryCard /></div>
     </AccountSecurity>
   );

@@ -21,7 +21,8 @@ import {
   type Game,
   type Preferences,
 } from "./progress";
-import { applyMove, startRound, type PlayerMove, type RoundState } from "./round";
+import { applyMove, startRound, type PlayerMove } from "./round";
+import { groupQuestion } from "./coaching";
 import styles from "./pips.module.css";
 
 type Props = {
@@ -81,16 +82,6 @@ export default function PipsGame(props: Props) {
   );
 }
 
-function groupQuestion(round: RoundState) {
-  const add = round.puzzle.config.operation === "add";
-  return {
-    id: round.puzzle.seed + "-" + round.index,
-    prompt: add ? "Find a sum." : "Find a product.",
-    hint: add ? "Try putting two small tiles together. Is that sum on another tile?"
-      : "Think of equal groups. Does any tile show that many altogether?",
-  };
-}
-
 function Session({ storageKey, player, signedIn }: Props) {
   const [{ game, message }, setSession] = useState(() => load(storageKey));
   const [screen, setScreen] = useState<Screen>(game.round ? "play" : "home");
@@ -128,7 +119,9 @@ function Session({ storageKey, player, signedIn }: Props) {
     } else if (action.type === "hint") channel.hint();
     else if (action.type === "next") channel.present(groupQuestion(next));
     else if (channel.snapshot().question) channel.pause(action.type === "pause");
-    else channel.start(groupQuestion(next), { level: tiers.indexOf(options.tier) + 1, timed: options.timed, resumed: true });
+    else channel.start(groupQuestion(next), {
+      level: tiers.indexOf(options.tier) + 1, timed: options.timed, resumed: true, hinted: next.hintLevel > 0,
+    });
     save(updateRound(game, next));
   }
 
@@ -238,7 +231,12 @@ function Session({ storageKey, player, signedIn }: Props) {
           )}
         </nav>
       </header>
-      <main ref={main} className={styles.main} data-pip-play="">
+      <main
+        ref={main}
+        className={styles.main}
+        data-pip-play=""
+        data-bonus-board={screen === "play" || screen === "tutorial" ? "" : undefined}
+      >
         {message && (
           <p role="alert" className={styles.notice}>
             {message}

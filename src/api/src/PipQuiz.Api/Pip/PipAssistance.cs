@@ -1,5 +1,6 @@
 using Dapper;
 using Npgsql;
+using PipQuiz.Api.Auth;
 using PipQuiz.Api.Play;
 
 namespace PipQuiz.Api.Pip;
@@ -38,10 +39,40 @@ public static partial class PipEndpoints
             ? Results.NoContent()
             : Problem(409, "Help unavailable", "This help is unavailable for the current item.");
     }
+
+    private static async Task<IResult> DeleteAssistance(
+        HttpContext http, Guid id, Guid sessionId, NpgsqlDataSource source, CancellationToken ct)
+    {
+        // A parent can manage every owned profile, even with Pip or history turned off.
+        var (child, error) = await RequireChild(source, http.HouseholdId(), id, ct);
+        if (error is not null) return error;
+
+        return await PipAssistance.DeleteSession(source, child!.Id, sessionId, ct)
+            ? Results.NoContent()
+            : Problem(404, "Session unavailable", "No such session for this child.");
+    }
 }
 
 internal static class PipAssistance
 {
+    public static async Task<bool> DeleteSession(NpgsqlDataSource source, Guid childId, Guid sessionId, CancellationToken ct)
+    {
+        await using var db = await source.OpenConnectionAsync(ct);
+        // Delete the same kinds of Pip records as Clear all, in one statement. Repeating
+        // a deletion is safe, and the play checkpoint, attempts and stars stay intact.
+        return await db.ExecuteScalarAsync<bool>(new CommandDefinition("""
+            WITH owned AS (
+                SELECT id FROM sessions WHERE id = @sessionId AND child_id = @childId
+            ), samples AS (
+                DELETE FROM report_samples USING owned
+                WHERE session_id = owned.id AND kind IN ('suggest', 'encourage')
+            ), help AS (
+                DELETE FROM pip_assistance USING owned WHERE session_id = owned.id
+            )
+            SELECT EXISTS (SELECT 1 FROM owned)
+            """, new { childId, sessionId }, cancellationToken: ct));
+    }
+
     public static async Task<bool> Record(NpgsqlDataSource source, PlayCatalog catalog, Guid childId,
         PipAssistanceRequest request, DateTime now, CancellationToken ct)
     {

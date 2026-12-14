@@ -8,6 +8,7 @@ import Logo from "@/components/Logo";
 import Scallop from "@/components/Scallop";
 import { getChildren } from "@/features/children/server";
 import SiteNav from "@/components/SiteNav";
+import SiteHelp from "@/features/help/SiteHelp";
 
 /**
  * Site chrome for every page.
@@ -78,6 +79,7 @@ export default async function Shell({
       >
         Skip to content
       </Link>
+      <SiteHelp />
 
       <Box component="header" sx={{ bgcolor: "background.paper", position: "relative", zIndex: 5 }}>
         <Box sx={{ bgcolor: "secondary.main", color: "#FFFFFF" }}>

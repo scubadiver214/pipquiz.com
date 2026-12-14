@@ -1,6 +1,15 @@
 import { expect, it } from "vitest";
 import { createGameEvents, type GameEvent } from "./gameEvents";
-import { arithmetic, coachingLimits, helpSteps, intervention } from "./coaching";
+import {
+  arithmetic,
+  coachingLimits,
+  helpSteps,
+  intervention,
+  prefersVisual,
+  workedExample,
+} from "./coaching";
+import { parseLesson } from "./lessons/lessonSpec";
+import { practiceAnswer } from "./lessons/practice";
 import type { Preferences } from "./pipApi";
 import { newSchedule } from "./interaction";
 import { validatedTurn } from "./HttpPipMessageProvider";
@@ -109,6 +118,7 @@ it("escalates from encouragement to a clue and then an optional visual without a
   expect(steps[0]).toMatch(/groups/);
   expect(steps[1]).toContain("4");
   expect(steps[2]).toMatch(/tap/);
+  expect(helpSteps(snapshot(), true, false)[2]).not.toMatch(/tap/);
   expect(steps[3]).toContain("different");
   expect(steps.join(" ")).not.toMatch(/seven|\b7\b/i);
   channel.hint();
@@ -197,7 +207,7 @@ it("rejects out-of-range games and unexpected server responses before rendering"
     conversationId: "01234567-0123-0123-0123-0123456789ab",
     intent: "visualization",
     animation: "teaching",
-    message: { id: "first", body: "Take some away." },
+    message: { id: "12345678-0123-0123-0123-0123456789ab", body: "Take some away." },
     instructionalVisualization: arithmetic(snapshot()),
     done: false,
     quickReplies: [],
@@ -207,6 +217,15 @@ it("rejects out-of-range games and unexpected server responses before rendering"
   for (const patch of [
     { intent: "execute" },
     { animation: "hidden" },
+    { intent: "dismissal" },
+    { intent: "conversation" },
+    { instructionalVisualization: null },
+    { instructionalVisualization: { type: "shape", operands: [2] } },
+    { conversationId: "-".repeat(36) },
+    { html: "<script>" },
+    { message: { ...turn.message, href: "/other" } },
+    { quickReplies: [{ id: "fact", label: "Fact", command: "other" }] },
+    { quickReplies: Array(2).fill({ id: "fact", label: "Fact" }) },
     { action: { href: "https://example.com", label: "Go" } },
     { instructionalVisualization: { type: "addition", operands: [1, 2], html: "<div>" } },
     { instructionalVisualization: { type: "division", operands: [2, 0] } },
@@ -214,4 +233,60 @@ it("rejects out-of-range games and unexpected server responses before rendering"
     { message: null },
   ])
     expect(() => validatedTurn({ ...turn, ...patch })).toThrow();
+});
+
+it("uses only validated examples that do not print the live answer, including zero", () => {
+  const { channel, snapshot } = scenario();
+  for (let count = 1; count <= 20; count++) {
+    for (let change = -count; change <= 20 - count; change++) {
+      channel.present({ ...item, config: { count, change } });
+      const live = arithmetic(snapshot())!;
+      const example = workedExample(live)!;
+      expect(parseLesson(example.spec)).toEqual(example.spec);
+      expect(example.spec.type).toBe(live.type);
+      expect(practiceAnswer(example.spec)).not.toBe(String(count + change));
+      expect(example.text.match(/\d+/g)).not.toContain(String(count + change));
+    }
+  }
+});
+
+it("applies learned suggestions to the right activity and respects current permissions", () => {
+  const { snapshot } = scenario();
+  const learned = { ...prefs, preferredHelpByActivity: { math: "visual" } } as const;
+  expect(prefersVisual(snapshot(), learned)).toBe(true);
+  expect(prefersVisual(snapshot(), { ...prefs, preferredHelp: "visual" })).toBe(true);
+  const overrides: Partial<Preferences>[] = [
+    { preferredHelp: "visual", preferredHelpByActivity: { shapes: "visual" } },
+    { preferredHelpByActivity: {} },
+    { enabled: false },
+    { educationalHints: false },
+    { instructionalAnimations: false },
+    { persistHistory: false },
+  ];
+  for (const override of overrides)
+    expect(prefersVisual(snapshot(), { ...learned, ...override })).toBe(false);
+});
+
+it("follows the catalog clue with a question suited to the activity and band", () => {
+  for (const activity of [
+    "sample",
+    "focus",
+    "logic",
+    "shapes",
+    "memory",
+    "hands",
+    "story",
+    "stopgo",
+    "kindness",
+    "pencil",
+    "pattern",
+    "pips",
+  ]) {
+    const { snapshot } = scenario(activity);
+    const [clue, guide] = helpSteps(snapshot(), false);
+    expect(clue).toBe(item.hint);
+    expect(guide).not.toContain("What do you notice first?");
+    expect(guide).toContain("?");
+  }
+  expect(helpSteps(scenario("logic").snapshot(), true)[1]).toMatch(/number/);
 });

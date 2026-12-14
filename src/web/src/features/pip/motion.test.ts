@@ -89,5 +89,10 @@ it("applies five activity levels without changing consent, storage, sound or red
     const next = { ...p, ...settingsFor(mode, p) };
     expect(intensity(next)).toBe(mode);
     expect(next).toMatchObject(p);
+    if (mode === "coach" || mode === "friendly" || mode === "quiet") {
+      const custom = { ...next, ...settingsFor("custom", next) };
+      expect(intensity(custom)).toBe("custom");
+      expect(custom).toEqual({ ...next, preset: "custom" });
+    }
   }
 });

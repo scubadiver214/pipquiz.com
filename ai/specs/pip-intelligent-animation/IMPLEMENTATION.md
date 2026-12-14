@@ -2,6 +2,8 @@
 
 The [interactive companion enhancement](interactive-companion/IMPLEMENTATION.md) updates the character, positioning, Account labels and shared appearance budget described below.
 
+The [December integration review](INTEGRATION.md) covers the guided math walkthrough, examples, practice follow-ups, dismissal holds, activity preferences, per-session deletion, cost estimates and latest verification.
+
 ## 01 · Discovery and boundaries
 
 The web app uses Next App Router, React, CSS modules and TanStack Query. The signed-in layout mounts PipHost. Play has its own guarded layout and a separate small pencil in PlayCard. Pirate Math, Focus Find, the sample and the other nine activities already share usePlaySession. Pattern Lab and Pips have independent client state, optional timers and guest play. The brand SVG has layered letter-p/q, body, tip, eraser, ferrule, brows, eyes with clipped pupils, mouth and tongue. Reuse that geometry.

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { lessonSteps, parseLesson, type Spec } from "./lessonSpec";
 import ReadAloud from "./ReadAloud";
 import Diagram from "./Diagram";
+import GuidedCoins from "./GuidedCoins";
 import styles from "./lesson.module.css";
 
 type Props = {
@@ -11,11 +12,16 @@ type Props = {
   reduced: boolean;
   narration: boolean;
   practice?: boolean;
+  guided?: boolean;
+  focusFirstCoin?: boolean;
 };
 
-export default function Lesson({ spec: input, ...props }: Props) {
+export default function Lesson({ spec: input, guided, ...props }: Props) {
   const spec = parseLesson(input);
   if (!spec) return null;
+  if (guided && !props.practice && ["counting", "addition", "subtraction"].includes(spec.type)) {
+    return <GuidedCoins key={JSON.stringify(spec)} spec={spec} {...props} />;
+  }
   return (
     <Player
       key={JSON.stringify(spec) + String(props.practice) + String(props.reduced)}

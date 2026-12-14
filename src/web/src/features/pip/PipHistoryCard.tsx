@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Child } from "../children/api";
 import { pipApi, type Transcript, type Conversation, type Assistance, preferences } from "./pipApi";
-import { triggerLabel, localRange, localTime } from "./history";
+import { triggerLabel, localRange, localTime, helpSessionLabel } from "./history";
 import { pipEvents, PipHistoryDeleted } from "./events";
 import ChildPanel from "./ChildPanel";
 import styles from "../progress/progress.module.css";
@@ -32,7 +32,15 @@ function Messages({ child, conversation }: { child: Child; conversation: string 
     </ol>
   );
 }
-function HelpHistory({ rows }: { rows: Assistance[] }) {
+function HelpHistory({
+  rows,
+  remove,
+  deleting,
+}: {
+  rows: Assistance[];
+  remove: (session: Assistance) => void;
+  deleting: boolean;
+}) {
   if (!rows.length) return null;
   const sessions = new Map<string, Assistance[]>();
   for (const row of rows) {
@@ -47,11 +55,7 @@ function HelpHistory({ rows }: { rows: Assistance[] }) {
         const first = items[0];
         return (
           <details key={sessionId}>
-            <summary>
-              {localTime(first.createdAt)}
-              {" · "}
-              {first.title} · Level {first.level}
-            </summary>
+            <summary>{helpSessionLabel(first)}</summary>
             <ul>
               {items.map((item) => (
                 <li key={item.itemId + item.kind}>
@@ -63,6 +67,9 @@ function HelpHistory({ rows }: { rows: Assistance[] }) {
                 </li>
               ))}
             </ul>
+            <button disabled={deleting} onClick={() => remove(first)}>
+              Delete session help
+            </button>
           </details>
         );
       })}
@@ -77,6 +84,7 @@ function History({ child }: { child: Child }) {
     [last, setLast] = useState("");
   const [opened, setOpened] = useState<string | null>(null);
   const [problem, setProblem] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const prefs = useQuery(preferences(id));
   const range = first && last ? "?" + localRange(first, last) : "";
   const list = useQuery({
@@ -86,32 +94,41 @@ function History({ child }: { child: Child }) {
     retry: false,
     staleTime: 0,
   });
-  async function remove(conversation?: string) {
-    if (
-      !window.confirm(
-        "Delete " +
-          (conversation ? "this conversation" : "all conversations and saved help") +
-          " for " +
-          child.displayName +
-          "?",
-      )
-    )
-      return;
+  async function remove(
+    target: { kind: "chat"; id: string } | { kind: "session"; row: Assistance } | { kind: "all" },
+  ) {
+    const question =
+      target.kind === "session"
+        ? `Delete all saved help for ${child.displayName} in this session?\n${helpSessionLabel(target.row)}\nGame progress and stars will stay.`
+        : `Delete ${target.kind === "chat" ? "this conversation" : "all conversations and saved help"} for ${child.displayName}?`;
+    if (deleting || !window.confirm(question)) return;
     try {
+      setDeleting(true);
       setProblem("");
-      await pipApi(id, "conversations" + (conversation ? "/" + conversation : ""), "DELETE");
-      pipEvents.dispatchEvent(new PipHistoryDeleted(id, conversation));
-      setOpened(null);
-      client.removeQueries({ queryKey: ["pip", "history", id, "detail"] });
-      await client.invalidateQueries({ queryKey: ["pip", "history", id, "list"] });
-      if (!conversation) await client.invalidateQueries({ queryKey: preferences(id).queryKey });
+      if (target.kind === "session") {
+        await pipApi(id, "assistance/" + target.row.sessionId, "DELETE");
+      } else {
+        const conversation = target.kind === "chat" ? target.id : undefined;
+        await pipApi(id, "conversations" + (conversation ? "/" + conversation : ""), "DELETE");
+        pipEvents.dispatchEvent(new PipHistoryDeleted(id, conversation));
+        setOpened(null);
+        client.removeQueries({ queryKey: ["pip", "history", id, "detail"] });
+      }
+      const queryKey = ["pip", "history", id, "list"];
+      client.removeQueries({ queryKey, type: "inactive" });
+      await Promise.all([
+        client.invalidateQueries({ queryKey }),
+        target.kind !== "chat" && client.invalidateQueries({ queryKey: preferences(id).queryKey }),
+      ]);
     } catch {
       setProblem("Could not delete. Try again.");
+    } finally {
+      setDeleting(false);
     }
   }
   return (
     <>
-      {prefs.data?.persistHistory === false && <p>New chats will not be saved.</p>}
+      {prefs.data?.persistHistory === false && <p>New chats and help will not be saved.</p>}
       <div className={styles.parts}>
         <label>
           From <input type="date" value={first} onChange={(e) => setFirst(e.target.value)} />
@@ -135,11 +152,21 @@ function History({ child }: { child: Child }) {
             {localTime(c.startedAt)} · {triggerLabel(c.trigger)}
           </summary>
           {opened === c.id && <Messages child={child} conversation={c.id} />}
-          <button onClick={() => void remove(c.id)}>Delete conversation</button>
+          <button disabled={deleting} onClick={() => void remove({ kind: "chat", id: c.id })}>
+            Delete conversation
+          </button>
         </details>
       ))}
-      {list.data?.assistance && <HelpHistory rows={list.data.assistance} />}
-      <button onClick={() => void remove()}>Clear all conversations and saved help</button>
+      {list.data?.assistance && (
+        <HelpHistory
+          rows={list.data.assistance}
+          deleting={deleting}
+          remove={(row) => void remove({ kind: "session", row })}
+        />
+      )}
+      <button disabled={deleting} onClick={() => void remove({ kind: "all" })}>
+        Clear all conversations and saved help
+      </button>
     </>
   );
 }

@@ -25,6 +25,12 @@ describe("collision-free companion placement", () => {
     });
     expect(placePip({ ...input, obstacles: [{ ...control, top: 0 }] })?.side).toBe("left");
   });
+  it("keeps floating Pip centered above Help and yields to blocked controls", () => {
+    const help = { left: 795, right: 905, top: 725, bottom: 780 };
+    const docked = { ...input, help, prefer: "left" as const };
+    expect(placePip(docked)).toEqual({ left: 775, top: 725 - gap - 140, side: "right" });
+    expect(placePip({ ...docked, obstacles: [{ ...help, top: 0 }] })).toBeNull();
+  });
   it("reserves the entire expanded bubble and falls back to an inline slot", () => {
     expect(
       placePip({

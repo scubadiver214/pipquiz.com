@@ -73,7 +73,11 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
         if (controller.signal.aborted) return;
         session.current = data.sessionId;
         seq.current = Number(res.headers.get("X-Play-Next-Seq"));
-        game.start(data.item, { sessionId: data.sessionId, resumed: data.resumed });
+        game.start(data.item, {
+          sessionId: data.sessionId,
+          resumed: data.resumed,
+          hinted: res.headers.get("X-Play-Item-Hinted") === "1",
+        });
         setItem(data.item);
         setMessage(data.resumed ? "Welcome back. Pick up here." : "");
       } catch (e) {

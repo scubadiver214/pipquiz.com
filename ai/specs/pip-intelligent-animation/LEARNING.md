@@ -27,3 +27,11 @@ The six cases in `PipLearningTests.cs` cover defaults, preset normalization, par
 ## Limits
 
 Only server-backed play sessions participate in saved help. A lost or late offer may leave an incomplete history entry. Game progress and scoring remain independent. The existing household login authorizes parent review of all owned profiles. This work does not add a separate parent session or PIN for shared devices. Retention covers the live application database. Backup retention and legal review remain deployment responsibilities.
+
+## Activity preferences and session deletion · December 13, 2026
+
+For [slice D](INTEGRATION.md), `PipStore.cs` and `PipEndpoints.cs` now return `preferredHelpByActivity` on settings reads and updates. The same query computes the existing `preferredHelp` for older clients. Each activity ranks eligible help by the fraction of accepted items subsequently solved, then by latest acceptance. Exact ties favor a clue. Activities without any confirmed success have no entry. Turning off Pip, saved history or educational hints yields an empty map. Turning off instructional animations excludes demonstrations. This reuses the existing play, assistance and report tables without a migration.
+
+In **Account → Pip history → Help during play**, expand a session and choose **Delete session help**. The local time, activity and level help distinguish repeated visits. After confirmation, `DELETE /api/pip/children/{id}/assistance/{sessionId}` in `PipAssistance.cs` checks ownership and removes all help and Pip encouragement and break samples for that session, even if a date filter shows only some rows. Transcripts, other sessions, gameplay timing, scores and stars remain. The action is repeatable. An ongoing session can record new help afterward if saving remains enabled.
+
+`pipApi.ts`, `PipHistoryCard.tsx` and `history.ts` handle the new response, deletion and profile-specific cache refresh. All 24 local tests in the learning, history, profile isolation and report suites passed with disposable PostgreSQL. `PipLearningTests.cs` covers activity ranking, permission changes, retention, sibling and household isolation, repeated deletion and preserved progress. All three `history.test.ts` tests, focused ESLint and the web TypeScript check passed.

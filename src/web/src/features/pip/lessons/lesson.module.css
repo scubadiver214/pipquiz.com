@@ -257,3 +257,16 @@
   [data-pip-coach] .controls label { flex-direction: column; gap: 0; font-size: .875rem; }
   [data-pip-coach] .controls select { width: 100%; min-width: 64px; }
 }
+
+.lesson[data-guided="true"] .tap:disabled { cursor: default; opacity: 1; }
+.lesson[data-guided="true"] .tap:enabled:is(:hover, :focus-visible) { background: #e3dcff; }
+.lesson[data-guided="true"] .token[data-focus="true"] {
+  outline: 3px solid #8049c2;
+  outline-offset: 4px;
+}
+.token[data-gone="true"] {
+  color: #604f88;
+  background: transparent;
+  border: 2px dashed #8a7dab;
+  box-shadow: none;
+}

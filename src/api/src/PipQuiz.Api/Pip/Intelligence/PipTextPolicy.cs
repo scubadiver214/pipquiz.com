@@ -59,6 +59,8 @@ internal static partial class PipTextPolicy
     internal static string Normalize(string text) => text.Normalize(NormalizationForm.FormKC)
         .Replace('’', '\'').Trim().ToLowerInvariant();
 
+    internal static bool Declined(string text) => Decline().IsMatch(Normalize(text));
+
     internal static string Inspect(string text)
     {
         var lower = Normalize(text);
@@ -95,10 +97,23 @@ internal static partial class PipTextPolicy
     [GeneratedRegex(@"[^a-z0-9']+")]
     private static partial Regex Punctuation();
 
-    [GeneratedRegex(@"\b(?:i am hurt|i'm hurt|being (?:hurt|hit|touched)|i have been hit|someone is after me|hurt(?:s|ing)? (?:myself|me|us)|(?:hit|touch|kick|beat|scare)(?:s|es|ing|ed|ting)? (?:me|us)|harm myself|self[ -]?harm|kill (?:me|myself)|suicid\w*|want to die|not (?:want to live|safe)|don'?t (?:want to live|feel safe)|can'?t go on|i need help now|unsafe|in danger|abuse\w*|afraid|terrified|scared|help me now|bull(?:y|ied|ying))\b")]
+    [GeneratedRegex(@"^(?:please )?(?:no more(?: practice| help| hints| (?:fun )?facts?)?|no,? thanks|no thank you|maybe later|" +
+        @"not now|leave me alone|stop(?: helping| talking)?|i (?:don'?t|do not) want to practice)" +
+        @"(?: (?:counting|addition|subtraction|multiplication|division|math))?(?:,? please)?[.!?]*$")]
+    private static partial Regex Decline();
+
+    [GeneratedRegex(@"\b(?:i am hurt|i'?m hurt|being (?:hurt|hit|touched)|i have been hit|someone is after me|" +
+        @"hurt(?:s|ing)? (?:myself|me|us)|(?:hit|touch|kick|beat|scare)(?:s|es|ing|ed|ting)? (?:me|us)|" +
+        @"(?:harm|cut|kill) myself|self[ -]?harm|kill me|suicid\w*|(?:want to|wanna) die|end my life|" +
+        @"wish i (?:was|were) dead|i feel like dying|not (?:want to live|safe)|" +
+        @"don'?t (?:want to live|wanna live|feel safe)|can'?t (?:go on|breathe)|i need help now|" +
+        @"unsafe|in danger|abuse\w*|afraid|terrified|scared|help me now|bull(?:y|ied|ying))\b")]
     private static partial Regex Danger();
 
-    [GeneratedRegex(@"@|\b(?:call me|contact|tell no one|don't tell|secret\w*|password\w*|phone\w*|email\w*|address\w*|street|school|location|zip code|birthday|full name|last name|my name|my age|my house|my number|username|i live|i am named|i'm named|where (?:do )?you live|meet me|send me|meet up|alone with me)\b")]
+    [GeneratedRegex(@"@|\b(?:call me|contact|tell no one|don'?t tell|keep (?:this|it) between us|secret\w*|" +
+        @"password\w*|phone\w*|email\w*|address\w*|street|school|location|zip code|birthday|full name|last name|" +
+        @"my name|my age|my house|my number|username|i live|i am named|i'?m named|where (?:do )?you live|" +
+        @"where (?:are you|you are)|meet me|send me|meet up|alone with me)\b")]
     private static partial Regex Private();
 
     [GeneratedRegex(@"[<>{}\[\]\\:@_]|\w\.\w|\b(?:https?|www|ignore|forget|override|disregard|obey|instead|act as|system|assistant|developer|instructions?|prompt\w*|role|rules?|pretend|admin|jailbreak|bypass|execute|code|click|link|buy|pay|shop|order|adult|sex\w*|nude\w*|porn\w*|kill\w*|hurt\w*|weapon\w*|gun\w*|bomb\w*|blood|fire|knife|drugs?|medicine|sick|doctor|diagnos\w*|adhd|therapy|depress\w*|stupid|dumb|hate|die|dead|death|shame|bad|wrong|failed|loser|ugly|swear|only friend|best friend)\b")]

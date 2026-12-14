@@ -47,8 +47,8 @@ internal sealed class PipModelBroker(
         {
             var completion = await model.Complete(input, timeout.Token).WaitAsync(timeout.Token);
             var directive = PipDirective.Parse(completion.Json, input.AgeBand);
-            logger.LogInformation("Pip model returned {Tokens} tokens, accepted {Accepted}",
-                completion.Tokens, directive is not null);
+            logger.LogInformation("Pip model returned {Tokens} tokens, estimated USD {EstimatedCostUsd}, accepted {Accepted}",
+                completion.Tokens, completion.EstimatedCostUsd, directive is not null);
             if (directive is not null)
                 _cache.Set(key, directive, new MemoryCacheEntryOptions
                 {

@@ -15,6 +15,7 @@ export type Preferences = {
   aiConversations: boolean;
   retentionDays: number;
   preferredHelp: "clue" | "visual" | null;
+  preferredHelpByActivity?: Record<string, "clue" | "visual">;
   randomAppearances: boolean;
   achievementCelebrations: boolean;
   gameRecommendations: boolean;

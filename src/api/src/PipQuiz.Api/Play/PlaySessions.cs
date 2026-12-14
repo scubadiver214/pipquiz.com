@@ -100,10 +100,22 @@ internal sealed class PlaySessions(
 
         var next = await conn.ExecuteScalarAsync<long>(
             "SELECT COALESCE(MAX(client_seq)::bigint, 0) + 1 FROM attempts WHERE session_id = @id", new { session.Id }, tx);
+        // The last attempt before a hint issued the item it belongs to. Only
+        // return a flag, never a previous response, item body or answer key.
+        var item = session.Current(level);
+        var hinted = session.Hints > 0 && await conn.ExecuteScalarAsync<bool>("""
+            SELECT COALESCE((
+                SELECT result #>> '{item,id}' FROM attempts
+                WHERE session_id = @id AND kind = 'attempt' AND client_seq < (
+                    SELECT MAX(client_seq) FROM attempts WHERE session_id = @id AND kind = 'hint'
+                ) ORDER BY client_seq DESC LIMIT 1
+            ), @first) = @current
+            """, new { session.Id, first = level.Items[0].Id, current = item.Id }, tx);
         await tx.CommitAsync();
         // Supplies a fresh sequence after reload without changing the frozen JSON body.
         http.Response.Headers["X-Play-Next-Seq"] = next.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return Results.Json(new { sessionId = session.Id, item = session.Current(level), resumed }, statusCode: 201);
+        if (hinted) http.Response.Headers["X-Play-Item-Hinted"] = "1";
+        return Results.Json(new { sessionId = session.Id, item, resumed }, statusCode: 201);
     }
 
     private static Task<string?> LockChild(NpgsqlConnection conn, NpgsqlTransaction tx, Child child) =>

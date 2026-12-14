@@ -234,6 +234,15 @@ export default function PipBubble({
               Show words instantly
             </label>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              document.querySelector<HTMLButtonElement>("[data-site-help]")?.click();
+            }}
+          >
+            Site help
+          </button>
           <button className={styles.hide} onClick={hide}>
             Hide for a quiet screen
           </button>

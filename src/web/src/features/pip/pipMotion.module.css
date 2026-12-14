@@ -42,13 +42,8 @@
   --size: var(--compact);
 }
 .cluster {
+  position: relative;
   display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 0.25rem;
-}
-.stage[data-side="left"] .cluster {
-  flex-direction: row;
 }
 .talk,
 .dismiss,
@@ -64,7 +59,6 @@
   margin: 0;
   color: #493480;
 }
-.dismiss,
 .launcher {
   background: #fff;
   border: 1px solid #e3dcfb;
@@ -74,7 +68,36 @@
   border-radius: 2rem;
 }
 .dismiss {
-  font-size: 0.9rem;
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+.dismiss svg {
+  background: white;
+  border: 1px solid #ded5ff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #36207026;
+}
+.dismiss:is(:hover, :focus-visible) svg {
+  background: #5641b9;
+  border-color: #5641b9;
+  color: white;
+}
+@media (any-hover: hover) {
+  .cluster:hover .dismiss {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.dismiss:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 .launcher::before {
   content: "";

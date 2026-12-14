@@ -1,0 +1,192 @@
+.launcher, .panel button, .links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 0;
+  border-radius: var(--pq-radius-pill);
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.launcher {
+  position: fixed;
+  right: calc(26px + env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 6;
+  min-width: 108px;
+  padding: .7rem 1.25rem .7rem 1rem;
+  color: white;
+  background: #533bc0;
+  border: 2px solid white;
+  box-shadow: 0 3px 0 #38268e, 0 8px 22px #39247533;
+  font-size: 1.0625rem;
+}
+.launcher:hover { background: #402aa7; }
+.launcher[aria-expanded="true"] { visibility: hidden; }
+
+/* Use the existing right margin first, then reserve only the remaining space
+   for Pip and Help. Active games have their own in-page coach and no dock. */
+@media (min-width: 960px) {
+  .launcher ~ main:has([data-pip-dock]),
+  .launcher ~ main:has([data-pip-dock]) + footer > div {
+    --dock-width: calc(184px + env(safe-area-inset-right));
+    padding-right: clamp(24px, var(--dock-width) - (100vw - var(--pq-column)) / 2, var(--dock-width));
+  }
+}
+
+/* Keep the corner reachable on narrow game boards without hiding the last row. */
+@media (max-width: 1200px) {
+  :global(body:has([data-pip-play])) .launcher[data-game="true"] {
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    right: max(12px, env(safe-area-inset-right));
+  }
+  :global(body:has([data-pip-play])) .launcher[data-game="true"] span { display: none; }
+  .launcher[data-game="true"] ~ * :is(button, a, input, summary) { scroll-margin-bottom: 5rem; }
+  .launcher[data-game="true"] ~ * [data-bonus-board] {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+.panel {
+  --purple: #523ab9;
+  position: fixed;
+  z-index: 12;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--keyboard, 0px));
+  right: max(16px, env(safe-area-inset-right));
+  width: min(24rem, calc(100% - 32px));
+  max-height: calc(var(--visible-height, 100dvh) - 32px - env(safe-area-inset-bottom));
+  box-shadow: 0 15px 54px #29196438, 0 2px 12px #2919641c;
+  border: 1px solid #dfdbed;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  color: #292345;
+  background: white;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  padding: .6rem .65rem .6rem 1.15rem;
+  background: var(--purple);
+  color: white;
+}
+.heading h2 {
+  font: 700 1.25rem/1.15 var(--font-quicksand);
+  margin: 0 auto 0 .55rem;
+}
+.heading button {
+  font-size: .9rem;
+  padding: 0 .65rem;
+  background: transparent;
+  color: inherit;
+}
+.heading button:last-child { min-width: 44px; }
+.heading button:hover { background: #ffffff22; }
+.heading button:focus-visible { outline-color: white; }
+.scroll {
+  position: relative;
+  padding: 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 24rem;
+  background: #faf9ff;
+  scrollbar-width: thin;
+}
+.scroll:focus-visible { outline-offset: -3px; }
+.reply, .question {
+  border-radius: 1.2rem 1.2rem 1.2rem .35rem;
+  background: #eeebfd;
+  margin: 0;
+  padding: .85rem 1rem;
+  width: fit-content;
+  max-width: 94%;
+}
+.question {
+  border-radius: 1.2rem 1.2rem .35rem 1.2rem;
+  background: var(--purple);
+  color: white;
+  margin: 1rem 0 .6rem auto;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: .55rem;
+  gap: .4rem;
+}
+.links a, .suggestions button {
+  padding: .55rem .85rem;
+  font-size: .95rem;
+  background: white;
+  color: var(--purple);
+  border: 1px solid #cabff6;
+  text-decoration: none;
+}
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .45rem;
+  margin-top: 1rem;
+}
+.links a:hover, .suggestions button:hover {
+  border-color: var(--purple);
+  background: #f5f3ff;
+}
+.compose {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  border: 1px solid #c4bbeb;
+  border-radius: 2rem;
+  padding: .25rem;
+  margin: .85rem 1rem .5rem;
+}
+.compose:focus-within {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px #ded8ff;
+}
+.compose input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  margin-left: .65rem;
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  border: none;
+  outline: none;
+}
+.compose button {
+  width: 44px;
+  color: white;
+  background: var(--purple);
+}
+.compose button:disabled {
+  cursor: default;
+  background: #eae7f6;
+  color: #716791;
+}
+.panel small {
+  color: var(--pq-muted);
+  padding: 0 .8rem .9rem;
+  text-align: center;
+  font-size: .81rem;
+}
+@media (max-width: 480px) {
+  .launcher { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .panel {
+    width: calc(100% - 16px);
+    right: 8px;
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--keyboard, 0px));
+    max-height: calc(var(--visible-height, 100dvh) - 16px - env(safe-area-inset-bottom));
+  }
+  .heading { padding: .35rem; }
+  .heading h2 { font-size: 1.1rem; }
+  .scroll { padding: .85rem; }
+}

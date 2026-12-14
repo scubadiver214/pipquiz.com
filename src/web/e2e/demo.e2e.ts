@@ -127,6 +127,10 @@ test("family demo, separate progress, private scoreboard and avatar gate", async
   await coach.getByRole("button", { name: "Ask Pip" }).click();
   await coach.getByRole("button", { name: "Give me a clue" }).click();
   await expect(coach).toContainText("Try putting two small tiles together");
+  await coach.getByRole("button", { name: "Show me how" }).click();
+  await expect(coach).toContainText("A different example");
+  await expect(coach.getByRole("group", { name: "Pip’s lesson" })).toHaveAttribute("data-lesson", "addition");
+  await fits(page);
   await coach.getByRole("button", { name: "Let me try" }).click();
   const activity = await page.request.get("/api/pip/children/" + family.alex + "/conversations");
   expect((await activity.json()).assistance).toEqual([]);
@@ -238,6 +242,59 @@ test("responsive pages and keyboard play", async ({ page, family }) => {
   await test.step("play remaining games at phone width", () => playRemaining(page));
 });
 
+test("Pip keeps typed messages enabled after parent confirmation and unrelated saves", async ({
+  page,
+  family,
+}) => {
+  const settings = page.getByRole("region", { name: "Pip settings" });
+  const typing = settings.getByRole("switch", { name: "Typed messages" });
+  const permission = settings.getByText("Conversation permissions", { exact: true });
+  const password = settings.getByLabel("Parent password");
+  const path = "/api/pip/children/" + family.alex + "/preferences";
+  await page.goto("/account");
+  await permission.click();
+  await expect(typing).not.toBeChecked();
+  await typing.click();
+  await password.fill("not-the-parent-password");
+  await password.press("Enter");
+  await expect(settings.getByRole("alert")).toContainText("password doesn’t match");
+  await expect(typing).not.toBeChecked();
+  await password.fill(family.password);
+  const confirmed = page.waitForResponse(
+    (res) => res.url().endsWith(path) && res.request().method() === "PUT",
+  );
+  await settings.getByRole("button", { name: "Confirm permission" }).click();
+  expect((await confirmed).status()).toBe(200);
+  await expect(typing).toBeChecked();
+  await expect(password).toHaveCount(0);
+  await expect(settings.getByRole("status")).toContainText("Typed messages are on for Alex");
+  await page.reload();
+  await permission.click();
+  await expect(typing).toBeChecked();
+  await expect(password).toHaveCount(0);
+  // A different tab revokes permission. Saving an unrelated change must not
+  // attempt to re-enable typing from this tab's stale copy of the settings.
+  const preferences = await (await page.request.get(path)).json();
+  expect((await page.request.put(path, { data: { ...preferences, freeText: false } })).ok()).toBeTruthy();
+  await settings.getByLabel("Interaction style").selectOption("friendly");
+  await expect(settings.getByLabel("Interaction style")).toHaveValue("friendly");
+  await expect(typing).not.toBeChecked();
+  await expect(settings.getByRole("alert")).toHaveCount(0);
+  // A subsequent grant made in another tab must survive an unrelated save too.
+  expect(
+    (
+      await page.request.put(path, {
+        data: { ...preferences, freeText: true, parentPassword: family.password },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  await settings.getByLabel("Interaction style").selectOption("coach");
+  await expect(settings.getByLabel("Interaction style")).toHaveValue("coach");
+  await expect(typing).toBeChecked();
+  await expect(settings.getByRole("switch", { name: "AI conversations" })).not.toBeChecked();
+  await expect(settings.getByRole("switch", { name: "Microphone access" })).not.toBeChecked();
+});
+
 test("Pip uses scripted turns, respects quiet time, and lets the parent delete history", async ({
   page,
   family,
@@ -253,6 +310,11 @@ test("Pip uses scripted turns, respects quiet time, and lets the parent delete h
   await page.goto("/account");
   const style = settings.getByLabel("Interaction style");
   await expect(style).toHaveValue("coach");
+  await style.selectOption("custom");
+  await expect(style).toHaveValue("custom");
+  await expect(settings.getByRole("switch", { name: "Educational hints" })).toBeVisible();
+  await page.reload();
+  await expect(style).toHaveValue("custom");
   for (const mode of ["minimal", "quiet", "off", "coach"]) {
     await style.selectOption(mode);
     await expect(style).toHaveValue(mode);
@@ -316,6 +378,22 @@ test("Pip uses scripted turns, respects quiet time, and lets the parent delete h
   await expect(history.locator("summary")).toHaveCount(1);
   await launches.click();
   await expect(dialog.getByText("Say something else")).toBeVisible();
+  const fact = dialog.locator('[aria-live="polite"]');
+  const another = dialog.getByRole("button", { name: "Another fact" });
+  await dialog.getByRole("button", { name: "Fun fact" }).click();
+  await expect(another).toBeVisible();
+  const firstFact = await fact.innerText();
+  await another.click();
+  await expect
+    .poll(async () => {
+      const text = await fact.innerText();
+      return text.length > 0 && text !== firstFact;
+    })
+    .toBe(true);
+  await expect(another).toBeVisible();
+  await another.click();
+  await expect(dialog.getByRole("button", { name: "Talk again" })).toBeVisible();
+  await expect(another).toHaveCount(0);
   await history.getByText("Clear all conversations").click();
   await expect(dialog).toHaveCount(0);
   await expect(history.getByText(/No saved conversations/)).toBeVisible();
@@ -390,6 +468,16 @@ test("Pip uses scripted turns, respects quiet time, and lets the parent delete h
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
   await expect(lesson).toHaveAttribute("data-lesson", "addition");
   expect(turns).toBe(beforeDraft + 1);
+  await input.fill("another one");
+  await input.press("Enter");
+  await expect(dialog).toContainText("Start with 8 apples. Add 6 more.");
+  await expect(lesson).toHaveAttribute("data-lesson", "addition");
+  await input.fill("Maybe later");
+  await input.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  expect((await (await page.request.get(path)).json()).dismissedUntil).toBeTruthy();
+  await launches.click();
+  await expect(input).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Family stars" }).click();
   await page.waitForURL("**/scoreboard");
@@ -497,8 +585,10 @@ test("Pirate Math offers a lesson without giving away a live answer", async ({ p
   const controls = coach.getByRole("button", { name: "Show me how" });
   const lesson = coach.getByRole("group", { name: "Pip’s lesson" });
   let hints = 0;
+  let attempts = 0;
   page.on("request", (req) => {
     if (req.url().endsWith("/hint")) hints++;
+    if (req.url().endsWith("/attempts")) attempts++;
   });
   await page.goto("/play/math?level=1");
   await expect(button("Ask Pip")).toBeVisible();
@@ -518,7 +608,25 @@ test("Pirate Math offers a lesson without giving away a live answer", async ({ p
   await button("Next step").click();
   await expect(button("Replay")).toBeVisible();
   await expect(coach).not.toContainText(/\b(2|two)\b/i);
+  await button("Step by step").press("Enter");
+  await expect(lesson).toHaveAttribute("data-guided", "true");
+  const coins = lesson.getByRole("button", { name: "Count a coin", exact: true });
+  await expect(coins).toHaveCount(2);
+  await expect(coins.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(coins).toHaveCount(1);
+  await expect(coins).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(lesson.getByRole("status")).toContainText("Choose your answer in the game");
+  await expect(coach).not.toContainText(/\b(2|two)\b/i);
+  await button("Start over").click();
+  await expect(coins).toHaveCount(2);
+  await button("A different example").click();
+  await expect(coach.getByText(/A different group/).first()).toBeVisible();
+  await expect(lesson.getByRole("img", { name: "coin" })).toHaveCount(3);
+  await expect(coach).not.toContainText(/\b(2|two)\b/i);
   await fits(page);
+  expect(attempts).toBe(2);
   expect(hints).toBe(1);
   await button("Let me try").click();
   await expect(lesson).toHaveCount(0);
@@ -551,6 +659,22 @@ test("Pirate Math offers a lesson without giving away a live answer", async ({ p
   await expect(controls).toBeVisible();
   await expect(coach.locator("svg[data-pip-state]")).toHaveCSS("animation-name", "none");
   await expect(button("Skip")).toHaveCount(0);
+  // A late response must not undo the child's decision to minimize Pip.
+  await page.route(
+    "**/api/play/sessions/*/hint",
+    async (route) => {
+      await button("Minimize Pip").click();
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const pending = page.waitForResponse((res) => res.url().endsWith("/hint"));
+  await controls.click();
+  expect((await pending).ok()).toBeTruthy();
+  await expect(button("Hint")).toBeEnabled();
+  await expect(button("Ask Pip")).toBeVisible();
+  await expect(lesson).toHaveCount(0);
+  await button("Ask Pip").click();
   await controls.click();
   await expect(lesson.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await fits(page);
@@ -558,6 +682,21 @@ test("Pirate Math offers a lesson without giving away a live answer", async ({ p
   const parent = page.getByRole("region", { name: "Pip history" });
   await parent.locator("summary").filter({ hasText: "Pirate Math" }).click();
   await expect(parent.getByText(/Demonstration.*solved afterward/)).toBeVisible();
+  page.once("dialog", (confirmation) => confirmation.accept());
+  await parent.getByRole("button", { name: "Delete session help" }).click();
+  await expect(parent.getByText("Help during play")).toHaveCount(0);
+  expect((await (await page.request.get(childApi + "/preferences")).json()).preferredHelpByActivity).toEqual(
+    {},
+  );
+  await page.goto("/play/math?level=1");
+  await expect(page.getByText("Welcome back. Pick up here.")).toBeVisible();
+  await button("Ask Pip").click();
+  const accepted = page.waitForResponse((res) => res.url().endsWith("/assistance"));
+  await button("Give me a clue").click();
+  expect((await accepted).ok()).toBeTruthy();
+  expect(hints).toBe(2); // One hint on each item, including after the reload.
+  await page.goto("/account");
+  await expect(parent.getByText("Help during play")).toBeVisible();
   page.once("dialog", (confirmation) => confirmation.accept());
   await parent.getByText("Clear all conversations").click();
   await expect(parent.getByText("Help during play")).toHaveCount(0);
@@ -634,6 +773,43 @@ test("one Pip keeps a conversation across layouts and yields to games and menus"
   await expect(dialog).toHaveCount(0);
   await expect(button("Talk to Pip")).toBeVisible();
   expect(starts).toBe(2);
+});
+
+test("Pip shows a close button on hover or keyboard focus and hides until asked", async ({
+  page,
+  family,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/hub");
+  const talk = page.getByRole("button", { name: "Talk to Pip", exact: true });
+  const hide = page.getByRole("button", { name: "Hide Pip" });
+  await expect(talk.locator("svg[data-pip-state]")).toBeVisible();
+  await expect(hide).toHaveCSS("opacity", "0");
+  await expect(hide).toHaveCSS("pointer-events", "none");
+  const box = await talk.boundingBox();
+  await talk.hover();
+  await expect(hide).toHaveCSS("opacity", "1");
+  await expect(hide).toHaveCSS("pointer-events", "auto");
+  const icon = await hide.locator("svg").boundingBox();
+  expect(icon!.x + icon!.width / 2).toBeGreaterThan(box!.x + box!.width * 0.75);
+  expect(icon!.y + icon!.height / 2).toBeLessThan(box!.y + box!.height * 0.25);
+  expect(await talk.boundingBox()).toEqual(box);
+  await page.mouse.move(0, 0);
+  await expect(hide).toHaveCSS("opacity", "0");
+  await talk.focus();
+  await page.keyboard.press("Tab");
+  await expect(hide).toBeFocused();
+  await expect(hide).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Shift+Tab");
+  await expect(talk).toBeFocused();
+  await talk.hover();
+  const dismissed = page.waitForResponse((res) => res.url().endsWith("/" + family.alex + "/dismiss"));
+  await hide.click();
+  expect((await dismissed).ok()).toBeTruthy();
+  await expect(talk).toHaveText("Talk to Pip");
+  await expect(hide).toHaveCount(0);
+  await talk.click();
+  await expect(page.getByRole("dialog", { name: "Talk to Pip" })).toBeVisible();
 });
 
 test("Pip points above the page without taking clicks, focus or a turn", async ({ page, family }) => {
@@ -737,7 +913,7 @@ for (const separate of [false, true]) {
     await button("Break").click();
     await button("Ready").click();
     for (const answer of ["2", "4", "5"]) {
-      const scored = page.waitForResponse(r => r.url().endsWith("/attempts"));
+      const scored = page.waitForResponse((r) => r.url().endsWith("/attempts"));
       await button(answer).click();
       expect((await scored).ok()).toBeTruthy();
     }
@@ -755,14 +931,16 @@ for (const separate of [false, true]) {
     await expect(page.getByLabel("Through")).toBeVisible();
     await expect(page.getByText(/3 answers · 3 correct/)).toBeVisible();
     await page.getByRole("button", { name: /Mathematics/ }).click();
-    await page.locator("summary").filter({hasText:"Pirate Math"}).click();
+    await page.locator("summary").filter({ hasText: "Pirate Math" }).click();
     await expect(page.getByText(/Best 3 stars/)).toBeVisible();
-    for (const width of [320,768,1280]) {
+    for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await fits(page);
-      if (process.env.PIPQUIZ_CHECK_DIR) await page.screenshot({
-        path: process.env.PIPQUIZ_CHECK_DIR + "/report-" + width + ".png", fullPage:true,
-      });
+      if (process.env.PIPQUIZ_CHECK_DIR)
+        await page.screenshot({
+          path: process.env.PIPQUIZ_CHECK_DIR + "/report-" + width + ".png",
+          fullPage: true,
+        });
     }
     const optIn = page.getByLabel("Email me weekly progress reports");
     await expect(optIn).not.toBeChecked();
@@ -776,14 +954,24 @@ for (const separate of [false, true]) {
     await expect(page.getByText(/A quiet week/)).toHaveCount(separate ? 2 : 1);
     await button("Send test email").click();
     await expect(page.getByText(/Test delivery queued/)).toBeVisible();
-    let messages: {ID:string; Subject:string}[] = [];
-    await expect.poll(async () => {
-      const inbox = await request.get(mail + "/api/v1/search", {params: {query: "to:" + email}});
-      messages = (await inbox.json()).messages.filter((m: {Subject:string}) => m.Subject.includes("[Test]"));
-      return messages.length;
-    },{timeout: 30000}).toBe(separate ? 2 : 1);
-    const bodies = await Promise.all(messages.map(async m =>
-      (await (await request.get(mail + "/api/v1/message/" + m.ID)).json()).Text as string));
+    let messages: { ID: string; Subject: string }[] = [];
+    await expect
+      .poll(
+        async () => {
+          const inbox = await request.get(mail + "/api/v1/search", { params: { query: "to:" + email } });
+          messages = (await inbox.json()).messages.filter((m: { Subject: string }) =>
+            m.Subject.includes("[Test]"),
+          );
+          return messages.length;
+        },
+        { timeout: 30000 },
+      )
+      .toBe(separate ? 2 : 1);
+    const bodies = await Promise.all(
+      messages.map(
+        async (m) => (await (await request.get(mail + "/api/v1/message/" + m.ID)).json()).Text as string,
+      ),
+    );
     expect(bodies.join(" ")).toContain("Alex");
     expect(bodies.join(" ")).toContain("Sam");
     for (const text of bodies) {
@@ -835,4 +1023,66 @@ test("a family can go from the tour to locked reports or a game without changing
   const response = await page.request.get("/api/children");
   const data = await response.json();
   expect(data.children.find((child: { active: boolean }) => child.active).id).toBe(family.alex);
+});
+
+test("Site help reaches Pip settings and games, and resets on a player change", async ({ page, family }) => {
+  expect(family.alex).toBeTruthy();
+  const help = page.getByRole("button", { name: "Help", exact: true });
+  const chat = page.getByRole("dialog", { name: "PipQuiz Help" });
+  const input = chat.getByRole("textbox", { name: "Search Help" });
+  const desktop = { width: 1280, height: 844 };
+  await page.setViewportSize(desktop);
+  await page.goto("/hub");
+  const stage = page.locator("[data-pip-stage]");
+  const checkCorner = async () => {
+    await expect(stage).toHaveAttribute("data-placement", "floating");
+    const pip = (await stage.boundingBox())!;
+    const box = (await help.boundingBox())!;
+    expect(box.x + box.width).toBeGreaterThan(desktop.width - 32);
+    expect(box.y + box.height).toBeGreaterThan(desktop.height - 32);
+    expect(Math.abs(pip.x + pip.width / 2 - box.x - box.width / 2)).toBeLessThan(2);
+    expect(box.y - pip.y - pip.height).toBeGreaterThanOrEqual(0);
+    expect(box.y - pip.y - pip.height).toBeLessThan(16);
+  };
+  await checkCorner();
+  await help.click();
+  await chat.getByRole("button", { name: "Minimize Help" }).click();
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect(page.getByRole("contentinfo")).toBeInViewport();
+  await checkCorner();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Talk to Pip", exact: true }).click();
+  await page.getByRole("button", { name: "Site help" }).click();
+  await expect(input).toBeFocused();
+  await input.fill("How do I enable typed messages?");
+  await input.press("Enter");
+  await chat.getByRole("link", { name: "Pip settings" }).click();
+  await expect(page).toHaveURL("/account#pip-settings");
+  const settings = page.getByRole("region", { name: "Pip settings" });
+  await expect(settings.getByRole("heading")).toBeInViewport();
+  await settings.getByText("Conversation permissions").click();
+  await expect(settings.getByRole("switch", { name: "Typed messages" })).not.toBeChecked();
+  await help.click();
+  await expect(chat.getByRole("log")).toContainText("Conversation permissions");
+  await input.fill("How do I find Pirate Math?");
+  await input.press("Enter");
+  await chat.getByRole("link", { name: "Pirate Math" }).click();
+  await expect(page).toHaveURL("/play/math");
+  await expect(help).toBeInViewport();
+  await expect(help).toHaveCSS("position", "fixed");
+  await fits(page);
+  await help.click();
+  await expect(chat.getByRole("log")).toContainText("Pirate Math");
+  await input.fill("switch player");
+  await input.press("Enter");
+  await chat.getByRole("link", { name: "Choose a player" }).click();
+  await expect(page).toHaveURL("/account#children");
+  await page.getByRole("button", { name: "Play as Sam" }).click();
+  await expect(page.locator("header")).toContainText("Playing as Sam");
+  await help.click();
+  await expect(chat.getByRole("log")).not.toContainText("Pirate Math");
+  await input.fill("progress");
+  await input.press("Enter");
+  await chat.getByRole("link", { name: "Parent Dashboard" }).click();
+  await expect(page.getByLabel("Parent password")).toBeVisible();
 });

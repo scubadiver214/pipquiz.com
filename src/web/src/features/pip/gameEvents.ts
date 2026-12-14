@@ -1,4 +1,5 @@
 import { pipConfig } from "./pipConfig";
+import { parseLesson, type Spec } from "./lessons/lessonSpec";
 
 // The channel belongs to a single board. Its snapshot is never placed in browser storage.
 export type GameEvent =
@@ -26,6 +27,7 @@ export type Question = {
   prompt: string;
   hint: string;
   config?: unknown;
+  example?: Spec;
 };
 export type Help = "clue" | "visual";
 export type Assistance = { kind: Help; stage: "offered" | "accepted" | "declined" };
@@ -114,7 +116,7 @@ export function createGameEvents(activity: string, level = 1, clock = Date.now) 
     current = { ...current, at, elapsed, ...patch, event };
     for (const subscriber of subscribers) subscriber(current);
   }
-  function present(question: Question) {
+  function present(question: Question, hinted = false) {
     lastMiss = 0;
     const now = clock();
     // Keep only the public data needed by the arithmetic renderer.
@@ -122,14 +124,24 @@ export function createGameEvents(activity: string, level = 1, clock = Date.now) 
       activity === "math" && question.config && typeof question.config === "object"
         ? { count: Reflect.get(question.config, "count"), change: Reflect.get(question.config, "change") }
         : undefined;
+    const example = parseLesson(question.example);
     publish("QUESTION_PRESENTED", {
-      question: { id: question.id, prompt: question.prompt, hint: question.hint, config },
+      question: {
+        id: question.id,
+        prompt: question.prompt,
+        hint: question.hint,
+        config,
+        example:
+          example && (example.type === "addition" || example.type === "multiplication")
+            ? { type: example.type, operands: [...example.operands] }
+            : undefined,
+      },
       presented: now,
       lastInput: now,
       attempts: 0,
       misses: 0,
       rapid: false,
-      hints: 0,
+      hints: hinted ? 1 : 0,
       interactions: [],
     });
   }
@@ -143,14 +155,20 @@ export function createGameEvents(activity: string, level = 1, clock = Date.now) 
     },
     start(
       question: Question,
-      options: { sessionId?: string; level?: number; timed?: boolean; resumed?: boolean } = {},
+      options: {
+        sessionId?: string;
+        level?: number;
+        timed?: boolean;
+        resumed?: boolean;
+        hinted?: boolean;
+      } = {},
     ) {
-      const { resumed, ...game } = options;
+      const { resumed, hinted, ...game } = options;
       const now = clock();
       publish("GAME_STARTED", { ...initial(), ...game, started: now, lastInput: now, phase: "playing" });
       if (resumed) publish("GAME_RESUMED");
       else if (current.level > 1) publish("DIFFICULTY_INCREASED");
-      present(question);
+      present(question, hinted);
     },
     present,
     submit() {

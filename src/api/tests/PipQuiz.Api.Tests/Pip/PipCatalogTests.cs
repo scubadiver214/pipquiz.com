@@ -12,6 +12,32 @@ public sealed class PipCatalogTests
     }
 
     [Fact]
+    public void Each_profile_gets_a_full_set_of_distinct_facts_before_any_repeat()
+    {
+        using var rotation = new PipFactRotation();
+        var profiles = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var previous = new[] { PipFacts.FirstId, PipFacts.FirstId };
+        Assert.True(PipFacts.Lines.Count >= 72);
+        for (var cycle = 0; cycle < 3; cycle++)
+        {
+            var seen = new[] { new HashSet<string>(), new HashSet<string>() };
+            for (var i = 0; i < PipFacts.Lines.Count; i++)
+            {
+                for (var child = 0; child < profiles.Length; child++)
+                {
+                    var line = rotation.Next(profiles[child]);
+                    Assert.NotEqual(previous[child], line.Id);
+                    Assert.True(seen[child].Add(line.Body));
+                    Assert.Equal("trivia", line.Intent);
+                    Assert.Same(line, PipCatalog.Find(line.Id));
+                    previous[child] = line.Id;
+                }
+            }
+            Assert.True(seen[0].SetEquals(seen[1]));
+        }
+    }
+
+    [Fact]
     public void A_line_that_says_wrong_is_rejected()
     {
         var bad = new PipLine("bad", "sprout", "manual", "That answer is wrong.", [], null, null);

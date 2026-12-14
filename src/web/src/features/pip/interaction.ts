@@ -12,25 +12,28 @@ export const modes = {
 } as const;
 export function intensity(p: Preferences): Intensity {
   if (!p.enabled) return "off";
-  if (!p.randomAppearances || p.preset === "quiet") return "quiet";
-  if (!p.achievementCelebrations && !p.breakReminders && !p.friendlyCheckIns && p.frequency === "low")
+  if (p.preset === "quiet") return "quiet";
+  if (
+    p.randomAppearances &&
+    !p.achievementCelebrations &&
+    !p.breakReminders &&
+    !p.friendlyCheckIns &&
+    p.frequency === "low"
+  )
     return "minimal";
-  if (p.preset === "custom" && p.breakReminders && p.achievementCelebrations) {
-    if (p.frequency === "normal" && p.friendlyCheckIns) return "friendly";
-    if (p.frequency === "low" && !p.friendlyCheckIns) return "coach";
-  }
   return p.preset;
 }
 
 export function settingsFor(mode: Intensity, p: Preferences): Partial<Preferences> {
   if (mode === "off") return { enabled: false };
   if (mode === "custom") return { enabled: true, preset: "custom" };
-  // Legacy presets normalize help switches on the server. Preserve a family's explicit opt-outs.
-  const preset = mode === "minimal" || !p.educationalHints || !p.instructionalAnimations ? "custom" : mode;
+  const preset = mode === "minimal" ? "custom" : mode;
   const playful = mode === "friendly";
   return {
     enabled: true,
     preset,
+    educationalHints: p.educationalHints,
+    instructionalAnimations: p.instructionalAnimations,
     randomAppearances: mode !== "quiet",
     friendlyCheckIns: playful,
     frequency: playful ? "normal" : "low",

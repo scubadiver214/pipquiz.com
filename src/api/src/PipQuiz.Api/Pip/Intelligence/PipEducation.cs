@@ -66,7 +66,7 @@ internal static partial class PipEducation
     internal static PipLine Line(string text, string intent, string animation, PipVisualization? lesson = null) =>
         new("education", "any", "reply", text, ["fact", "quiet"], null, null, intent, animation, lesson);
 
-    internal static PipDirective? LocalRequest(string text)
+    internal static PipDirective? LocalRequest(string text, string? approved, string? topic)
     {
         var lower = PipTextPolicy.Normalize(text);
         var math = Arithmetic().Match(lower);
@@ -89,22 +89,24 @@ internal static partial class PipEducation
         if (lower.Contains("joke")) return new("joke");
         if (lower.Contains("riddle")) return new("riddle");
         if (lower.Contains("clue") || lower.Contains("hint")) return new("hint");
-        if (lower.Contains("practice")) return new("practice");
+        if (approved is not null && (approved.Split(' ').Contains("practice") ||
+            (topic is "counting" or "addition" or "subtraction" or "multiplication" or "division"
+                && AnotherExample().IsMatch(approved))))
+            return new("practice");
         if (lower.Contains("break")) return new("break");
         if (lower.Contains("my stars") || lower.Contains("my score")) return new("progress");
         if (lower.Contains("game") || lower.Contains("play")) return new("activity");
-        if (lower.Contains("who are you") || lower.Contains("are you real"))
+        if (lower.Contains("who are you") || lower.Contains("are you real") ||
+            lower.Contains("what is your name") || lower.Contains("are you human"))
             return new("respond", Response: Line("I’m Pip, a computer helper for learning and games.", "conversation", "talking"));
         return null;
     }
 
     internal static PipLine? Resolve(PipDirective? request, PipProgressSnapshot progress, PipPreferencesRow prefs)
     {
-        var sprout = progress.AgeBand == "sprout";
         switch (request?.Tool)
         {
             case "respond": return request.Response;
-            case "fact": return PipCatalog.Find("fun-fact");
             case "joke": return PipCatalog.Find("joke");
             case "riddle": return PipCatalog.Find("riddle");
             case "story": return Line("A star lost its sparkle. A firefly lent it a tiny light. Both shone!", "story", "excited");
@@ -130,8 +132,9 @@ internal static partial class PipEducation
                     "sample" => "Point to each picture once as you count.",
                     _ => "Choose a game, then tap Hint for a clue about the puzzle.",
                 }, "hint", "thinking");
-            case "practice" or "explain" or "visualization" when prefs.EducationalHints:
-                var lesson = request.Lesson ?? (sprout ? new PipVisualization("addition", [2, 1]) : new("multiplication", [3, 4]));
+            case "practice" when prefs.EducationalHints && request.Lesson is { } exercise:
+                return Practice(exercise, prefs.InstructionalAnimations);
+            case "explain" or "visualization" when prefs.EducationalHints && request.Lesson is { } lesson:
                 var explanation = lesson.Type switch
                 {
                     "addition" => "Start with one group. Count on as you add the next group.",
@@ -140,11 +143,45 @@ internal static partial class PipEducation
                     "division" => "Share one at a time. Does each group have the same amount?",
                     _ => "Point once to each object as you count.",
                 };
-                return Line(explanation, request.Tool == "practice" ? "practice" :
-                    prefs.InstructionalAnimations ? "visualization" : "hint", "teaching",
+                return Line(explanation, prefs.InstructionalAnimations ? "visualization" : "hint", "teaching",
                     prefs.InstructionalAnimations ? lesson : null);
             default: return null;
         }
+    }
+
+    // Two teaching turns fit before the closing line. Vary the example without retaining an
+    // operand, an answer or a random seed. Model-requested practice uses this same local tool.
+    internal static PipVisualization? Exercise(string? topic, string band, int lines)
+    {
+        (string Type, int[] First, int[] Next) examples = (topic, band == "sprout") switch
+        {
+            ("counting", true) => ("counting", [3], [6]),
+            ("counting", false) => ("counting", [11], [15]),
+            ("subtraction", true) => ("subtraction", [5, 2], [7, 3]),
+            ("subtraction", false) => ("subtraction", [12, 3], [16, 7]),
+            ("division", true) => ("division", [6, 2], [8, 2]),
+            ("division", false) => ("division", [12, 3], [20, 4]),
+            ("multiplication", true) => ("multiplication", [2, 2], [2, 3]),
+            ("addition", false) => ("addition", [6, 5], [8, 6]),
+            (_, true) => ("addition", [2, 1], [4, 2]),
+            (_, false) => ("multiplication", [3, 4], [4, 5]),
+        };
+        return PipVisualization.Create(examples.Type, lines > 1 ? examples.Next : examples.First);
+    }
+
+    private static PipLine Practice(PipVisualization lesson, bool showLesson)
+    {
+        var a = lesson.Operands[0];
+        var b = lesson.Operands.ElementAtOrDefault(1);
+        var question = lesson.Type switch
+        {
+            "counting" => showLesson ? "How many coins can you count?" : $"How many dots can you count? {new string('●', a)}",
+            "addition" => $"Start with {a} apples. Add {b} more. How many in all?",
+            "subtraction" => $"{a} balloons float up. {b} fly away. How many are left?",
+            "multiplication" => $"Make {a} rows of {b} dots. How many dots in all?",
+            _ => $"Share {a} apples equally among {b} baskets. How many in each?",
+        };
+        return Line(question, "practice", "teaching", showLesson ? lesson : null);
     }
 
     internal static PipLine Describe(PipLine line) => line.Id switch
@@ -152,15 +189,21 @@ internal static partial class PipEducation
         "keyword-danger" or "keyword-secret" or "keyword-blocked" => line with { Intent = "safety", Animation = "encouraging" },
         "keyword-tired" or "idle-1" => line with { Intent = "break", Animation = "resting" },
         "riddle" or "riddle-answer" => line with { Intent = "riddle", Animation = "curious" },
-        "fun-fact" => line with { Intent = "trivia", Animation = "surprised" },
         "joke" => line with { Intent = "joke", Animation = "excited" },
         _ when line.Trigger is "celebrate" or "milestone" => line with { Intent = "celebration", Animation = "celebrating" },
         _ when line.ActionHref is not null => line with { Intent = "recommendation", Animation = "curious" },
         _ => line,
     };
 
+    internal static bool WantsFact(string? approved, string? lastTopic) =>
+        approved is not null && (approved.Split(' ').Any(word => word is "fact" or "facts") ||
+            (lastTopic == "fact" && (AnotherExample().IsMatch(approved) || approved is "more" or "tell me more")));
+
     [GeneratedRegex(@"^(?:please )?count (?:to )?([0-9]{1,2})[?!.]?$")]
     private static partial Regex Count();
+
+    [GeneratedRegex(@"^(?:please )?(?:give me |show me |can we try |can i try )?(?:another(?: one| example| problem| question)?|one more|again)(?: please)?$")]
+    private static partial Regex AnotherExample();
 
     [GeneratedRegex(@"^(?:(?:what is|show me|explain|help me with) )?([0-9]{1,2}) *(\+|plus|-|minus|times|x|×|\*|÷|/|divided by) *([0-9]{1,2}) *=?[?!.]?$")]
     private static partial Regex Arithmetic();

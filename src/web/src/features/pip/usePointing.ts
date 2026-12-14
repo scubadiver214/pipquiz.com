@@ -26,8 +26,10 @@ function measure(anchor: HTMLElement, target: Element) {
       : home;
     return { home, stop };
   }
+  // Pip's own close control overlaps the starting position.
+  const character = anchor.closest("[data-pip-character]") ?? anchor;
   const obstacles = Array.from(document.querySelectorAll(protectedElements))
-    .filter((el) => !el.contains(anchor))
+    .filter((el) => !el.contains(anchor) && !character.contains(el))
     .map((el) => el.getBoundingClientRect())
     .filter((r) => r.width && r.height && r.bottom > 0 && r.top < innerHeight);
   const stop = waypoint(home, box, obstacles, {

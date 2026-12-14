@@ -8,6 +8,7 @@ export type PlacePipInput = {
   insets: PipBox;
   obstacles: PipBox[];
   prefer?: Side;
+  help?: PipBox;
 };
 export function overlaps(a: PipBox, b: PipBox) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -22,14 +23,24 @@ export function placePip({
   insets,
   obstacles,
   prefer = "right",
+  help,
 }: PlacePipInput): PipPosition | null {
   if (viewport.width < breakpoint || size.width + edge * 2 + insets.left + insets.right > viewport.width)
     return null;
   const high = edge + insets.top;
-  const low = viewport.height - edge - insets.bottom - size.height;
+  const low =
+    Math.min(viewport.height - edge - insets.bottom, help ? help.top - gap : Infinity) - size.height;
   const choices: PipPosition[] = [];
-  for (const side of [prefer, prefer === "left" ? "right" : "left"] as const) {
-    const left = side === "left" ? edge + insets.left : viewport.width - edge - insets.right - size.width;
+  // When Help is docked, keep floating Pip above it, even after clicks on the right.
+  const sides: Side[] = help ? ["right"] : [prefer, prefer === "left" ? "right" : "left"];
+  for (const side of sides) {
+    const rightmost = viewport.width - edge - insets.right - size.width;
+    const left =
+      side === "left"
+        ? edge + insets.left
+        : help
+          ? Math.min(rightmost, (help.left + help.right - size.width) / 2)
+          : rightmost;
     const column = obstacles
       .filter((b) => b.left < left + size.width + gap && b.right > left - gap)
       .sort((a, b) => b.bottom - a.bottom);

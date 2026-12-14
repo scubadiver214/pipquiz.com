@@ -328,6 +328,8 @@ The checkpoint is `item_index` and `node_id` on the unfinished session. `POST /a
 
 A session start or resume returns the next available sequence number in the `X-Play-Next-Seq` response header. A hint uses the same `client_seq` space as attempts. The same seq and the same hint returns the stored hint. The same seq with a different body is 409. A hint increments `sessions.hints` once for that seq.
 
+On resume, `X-Play-Item-Hinted: 1` means a hint has already been charged for the current item. Pip uses that hint for additional coaching, including after a reload. This flag is independent of saved Pip history.
+
 The session service takes a `TimeProvider`. `item_shown_at` is set from that clock when an item is issued. Later slices must not replace it with `DateTime.UtcNow`.
 
 Starting a different activity or level while another session is still unfinished does not delete that checkpoint. Slice 16’s granter treats that start as a broken clear streak. Resuming the same unfinished session does not.
@@ -478,7 +480,7 @@ Record the command and the result in the slice’s phase notes. Do not claim a p
 | --- | --- |
 | Shipping the Kidza name or Nimora assets | The site logo is `assets/pipquiz-main.png`. Layout, type, icons, motion, and ornaments come from `assets/kidza`. Public pages do not say Kidza or Case-Themes. Demo photographs of people stay in the theme folder. |
 | Calling the site therapy | Footer and home copy say practice. No diagnosis field. No before/after medical claims. |
-| Public child data | No public board, no shareable child URL, no chat between children, no ads. The Pip companion in section 11 is a scripted household-only character. |
+| Public child data | No public board, no shareable child URL, no chat between children, no ads. The Pip companion in section 11 is scoped to an active child. External AI is disabled by default. |
 | Cookie proxy bug | Slice 03 tests login in the browser through the Next origin and checks that `/api/auth/me` stays 200 after refresh. |
 | Two agents, one file | Ownership table in section 7. Orchestrator rejects a diff outside the slice paths. |
 | Client-trusted scores | Attempts carry a response payload. Stars are computed in `Play/Scoring.cs`. |
@@ -492,17 +494,17 @@ The first run stops after slice 05 for review. Docker has to be running before s
 
 ## 11. Pip companion
 
-Specified on 2026-12-06. Slices 20–26 were completed locally on 2026-12-12. The slice prompt is [prompts/20-pip-companion.md](prompts/20-pip-companion.md).
+The [original companion](prompts/20-pip-companion.md) was completed locally on 2026-12-12. See the [animation and learning roadmap](pip-intelligent-animation/IMPLEMENTATION.md) and [integration review](pip-intelligent-animation/INTEGRATION.md) for the subsequent work.
 
-Pip is the pencil face in `assets/pip-mascot.svg` (viewBox 512×512), copied to `web/public/brand/pip-mascot.svg`. The favicon stays `pipquiz-pq.png`. The header logo stays `pipquiz-main.png`. Slice 17’s SVG face stays the small mood face beside a play card. `/play/**` does not mount Pip.
+The brand pencil stays in `assets/pip-mascot.svg` and `web/public/brand/pip-mascot.svg`. The favicon stays `pipquiz-pq.png`. The header logo stays `pipquiz-main.png`.
 
-Poses are CSS transforms of the whole SVG. Display size is 120px below 600px and 156px from 600px up.
+One provider owns the articulated character and conversation within a tab. The floating chat yields to an in-page coach during play. The shared game channel keeps temporary context on the device and sends no answers to a model. Only the game scores a turn.
 
-Speech is a bubble with a typewriter. The child answers with up to three quick replies or a text field of at most 280 characters. Pip’s sentences are catalog ids chosen on the server by `IPipReplySource`. The only implementation is `ScriptedPipReplySource`. The client never submits Pip’s text. A later model, if one is asked for, replaces that implementation on the server and does not add a browser key.
+The bubble supports skip, up to three quick replies and optional messages of at most 280 characters. The client never submits Pip’s text. The API uses the catalog and local teaching tools first. A reviewed backend gateway can handle eligible messages when a verified parent has confirmed typing and AI for that profile. See [conversation policy and configuration](pip-intelligent-animation/INTELLIGENCE.md).
 
 `IPipEventSink` is the only writer of celebration events. The play transaction records one event per clear. The browser cannot create those rows.
 
-Preferences live on the child: enabled, random appearances, game recommendations, achievement celebrations, conversation history, animations (`full` or `reduced`), and frequency (`low`, `normal`, `high`). Defaults are on, `full`, and `normal`. History off stops new writes and leaves old rows. Enabled off removes the character and blocks new turns. The parent deletes rows from `/account`.
+New profiles default to Balanced at low frequency. Each child has individual appearance, education, motion, voice, typing, AI and history settings. Saving can be turned off independently of deletion. Retention is 7, 30 or 90 days. Disabling Pip removes the character and blocks new turns. Parents can review and delete chats and play help in `/account`.
 
 Calm mode, reduced motion, and animations `reduced` use a still sticker. Calm mode also blocks unsolicited appearances. The launcher still opens Pip.
 
@@ -510,7 +512,7 @@ Unsolicited gaps and dismiss holds are in the slice prompt. They live in `web/sr
 
 ### Tables
 
-`pip_preferences` (one row per child), `pip_conversations`, `pip_messages`, `pip_events`. Child deletes cascade. Column lists, checks, and caps are in the slice prompt. Migration `202612061800_Pip`.
+`pip_preferences` (one row per child), `pip_conversations`, `pip_messages`, `pip_events` and `pip_assistance`. Child deletes cascade. See migrations `202612061800_Pip` and `202612130100_PipLearning`.
 
 ### HTTP
 
@@ -523,7 +525,9 @@ Live writes and event reads require the active child (`pq_child`). Preference re
 | GET | `/api/pip/children/{id}/preferences` | The row, creating defaults if needed |
 | PUT | `/api/pip/children/{id}/preferences` | The stored row |
 | POST | `/api/pip/children/{id}/dismiss` | 204, sets `dismissed_until` |
-| GET | `/api/pip/children/{id}/conversations?from&to` | Newest first |
+| POST | `/api/pip/children/{id}/assistance` | Record an offer, acceptance or decline for the current item. The scorer records subsequent success. |
+| DELETE | `/api/pip/children/{id}/assistance/{sessionId}` | 204, removes help for one owned play session |
+| GET | `/api/pip/children/{id}/conversations?from&to` | Conversations and game help for the selected dates |
 | GET | `/api/pip/children/{id}/conversations/{conversationId}` | One transcript |
 | DELETE | `/api/pip/children/{id}/conversations/{conversationId}` | 204 |
 | DELETE | `/api/pip/children/{id}/conversations` | 204, that child’s rows |
@@ -538,4 +542,4 @@ Logs omit message text and child display names. An email or a phone-like number 
 
 ### Account
 
-`/account` gains two cards after the children card: Pip preferences, and My conversations with Pip. They are passed through the existing `AccountSecurity` children slot. `AccountSecurity.tsx` stays as it is. The transcript labels come from the trigger and the browser’s local time, not from a title column.
+`/account` has per-child Pip preferences and Pip history. The transcript labels come from the trigger and the browser’s local time. Game help is grouped by play session.

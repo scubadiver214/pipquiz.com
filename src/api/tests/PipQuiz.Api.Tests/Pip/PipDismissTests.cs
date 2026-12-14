@@ -23,6 +23,35 @@ public sealed class PipDismissTests : IDisposable
     public void Dispose() => _factory.Dispose();
 
     [Theory]
+    [InlineData("later", true)]
+    [InlineData("quiet", false)]
+    [InlineData(null, false)]
+    public async Task Declining_in_chat_blocks_automatic_offers_but_allows_manual_requests(string? choice, bool persist)
+    {
+        var client = _factory.CreateClientWithIp("10.9.3.10");
+        await AuthTestHelpers.RegisterVerified(_factory, _db.ConnectionString, client, "10.9.3.11", prefix: "pip-decline");
+        var id = await PipTestHelpers.AddAndSelect(client, "Alex", "sprout");
+        var path = $"/api/pip/children/{id}";
+        var settings = new PutPipPreferencesRequest(true, true, true, true, persist, "full", "normal",
+            Preset: "friendly", FreeText: choice is null, ParentPassword: AuthTestHelpers.ValidPassword);
+        (await client.PutAsJsonAsync(path + "/preferences", settings)).EnsureSuccessStatusCode();
+        var start = await client.PostAsJsonAsync(path + "/conversations", new { trigger = "return" });
+        var chat = await start.Content.ReadFromJsonAsync<PipTurnResponse>();
+        var reply = new PipMessageRequest(choice, choice is null ? "Maybe later" : null);
+        var sent = await client.PostAsJsonAsync(path + $"/conversations/{chat!.ConversationId}/messages", reply);
+        var turn = await sent.Content.ReadFromJsonAsync<PipTurnResponse>();
+        Assert.True(turn!.Done);
+        Assert.Equal("dismissal", turn.Intent);
+        var prefs = await client.GetFromJsonAsync<PipPreferencesResponse>(path + "/preferences");
+        Assert.Equal(_start.AddMinutes(45), prefs!.DismissedUntil);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await client.PostAsJsonAsync(path + "/conversations", new { trigger = "return" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created,
+            (await client.PostAsJsonAsync(path + "/conversations", new { trigger = "manual" })).StatusCode);
+        if (!persist) Assert.Equal(0, PipTestHelpers.Count(_db.ConnectionString, "pip_messages", id));
+    }
+
+    [Theory]
     [InlineData("low", 90)]
     [InlineData("normal", 45)]
     [InlineData("high", 20)]

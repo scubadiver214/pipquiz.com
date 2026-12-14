@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import type { Child } from "../children/api";
 import { pipApi, preferences, type Preferences } from "./pipApi";
 import type { Frequency } from "./pipConfig";
 import ChildPanel from "./ChildPanel";
@@ -34,27 +35,40 @@ const consent = {
 };
 type Permission = keyof typeof consent;
 
-function Settings({ id }: { id: string }) {
+function Settings({ child, parentEmail }: { child: Child; parentEmail: string }) {
+  const id = child.id;
   const client = useQueryClient();
   const options = preferences(id);
   const { data, error } = useQuery(options);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState<Permission | null>(null);
+  const [granted, setGranted] = useState<Permission | null>(null);
+  const [customizing, setCustomizing] = useState(false);
 
   async function save(patch: Partial<Preferences>, parentPassword?: string) {
     if (!data || saving) return;
     setMessage("");
+    setGranted(null);
     setSaving(true);
     try {
       await client.cancelQueries({ queryKey: options.queryKey });
-      // Sensitive permissions take effect only after the server verifies the parent.
+      // Send the required fields and this edit only. A stale tab must never
+      // reapply a permission that was changed in another tab.
       const result = await pipApi<Preferences>(id, "preferences", "PUT", {
-        ...data,
+        enabled: data.enabled,
+        randomAppearances: data.randomAppearances,
+        gameRecommendations: data.gameRecommendations,
+        achievementCelebrations: data.achievementCelebrations,
+        persistHistory: data.persistHistory,
+        animations: data.animations,
+        frequency: data.frequency,
         ...patch,
         parentPassword,
       });
       client.setQueryData(options.queryKey, result);
+      if (patch.preset) setCustomizing(patch.preset === "custom" && patch.randomAppearances === undefined);
+      if (confirm && result[confirm]) setGranted(confirm);
       setConfirm(null);
       if (result.retentionDays !== data.retentionDays || result.persistHistory !== data.persistHistory)
         await client.invalidateQueries({ queryKey: ["pip", "history", id] });
@@ -69,6 +83,7 @@ function Settings({ id }: { id: string }) {
   if (!Object.hasOwn(modes, data.preset))
     return <p>These controls need the updated Pip service. Please try again later.</p>;
   const disabled = saving || confirm !== null;
+  const mode = data.enabled && customizing ? "custom" : intensity(data);
   const toggle = (key: keyof typeof switches, unavailable = false) => (
     <label className={styles.row}>
       {switches[key]}
@@ -81,6 +96,7 @@ function Settings({ id }: { id: string }) {
           const checked = e.target.checked;
           if (checked && (key === "freeText" || key === "microphone" || key === "aiConversations")) {
             setMessage("");
+            setGranted(null);
             setConfirm(key);
           } else if (!checked && key === "freeText") {
             void save({ freeText: false, microphone: false, aiConversations: false });
@@ -98,19 +114,19 @@ function Settings({ id }: { id: string }) {
       <label className={styles.row}>
         Interaction style
         <select
-          value={intensity(data)}
+          value={mode}
           disabled={disabled}
           onChange={(e) => void save(settingsFor(e.target.value as Intensity, data))}
         >
           {Object.entries(modes).map(([key, [name]]) => (
-            <option key={key} value={key} disabled={key === "custom"}>
+            <option key={key} value={key}>
               {name}
             </option>
           ))}
         </select>
       </label>
-      <p>{modes[intensity(data)][1]}</p>
-      <details>
+      <p>{modes[mode][1]}</p>
+      <details open={mode === "custom"}>
         <summary>Help and appearances</summary>
         {toggle("educationalHints")}
         {toggle("instructionalAnimations", !data.educationalHints)}
@@ -161,25 +177,39 @@ function Settings({ id }: { id: string }) {
         {toggle("freeText")}
         {toggle("aiConversations", !data.freeText)}
         {toggle("microphone", !data.freeText)}
+        {granted && data[granted] && (
+          <p role="status">
+            {switches[granted]} {granted === "microphone" ? "is" : "are"} on for {child.displayName}.
+          </p>
+        )}
         {confirm && (
           <form
+            method="post"
             onSubmit={(event) => {
               event.preventDefault();
               const form = event.currentTarget;
-              void save({ [confirm]: true }, String(new FormData(form).get("password")));
+              void save({ [confirm]: true }, String(new FormData(form).get("parentPassword") ?? ""));
               form.reset();
             }}
           >
-            <strong>Allow {switches[confirm].toLowerCase()}?</strong>
+            <strong>
+              Allow {switches[confirm].toLowerCase()} for {child.displayName}?
+            </strong>
             <p>{consent[confirm]}</p>
+            <p>
+              Enter the current PipQuiz password for <strong>{parentEmail}</strong>.
+            </p>
+            <input type="hidden" name="username" autoComplete="section-pip username" value={parentEmail} />
             <label className={styles.row}>
               Parent password
               <input
                 type="password"
-                autoComplete="current-password"
-                name="password"
+                autoComplete="section-pip current-password"
+                name="parentPassword"
                 required
-                maxLength={72}
+                maxLength={1024}
+                disabled={saving}
+                onChange={() => setMessage("")}
               />
             </label>
             {message && <p role="alert">{message}</p>}
@@ -233,6 +263,10 @@ function Settings({ id }: { id: string }) {
   );
 }
 
-export default function PipPreferencesCard() {
-  return <ChildPanel title="Pip settings">{(child) => <Settings id={child.id} />}</ChildPanel>;
+export default function PipPreferencesCard({ parentEmail }: { parentEmail: string }) {
+  return (
+    <ChildPanel title="Pip settings">
+      {(child) => <Settings child={child} parentEmail={parentEmail} />}
+    </ChildPanel>
+  );
 }

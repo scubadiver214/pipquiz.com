@@ -27,10 +27,25 @@ internal sealed class PipChatSessions : IDisposable
 
     public Chat? Find(Guid childId, Guid conversationId) => _sessions.Get<Chat>((childId, conversationId));
 
-    public static string? Topic(string question) =>
-        question.Split(' ').FirstOrDefault(word => word is "rainbow" or "rainbows" or "sky" or "octopus" or "octopuses"
+    public static string? Topic(string question)
+    {
+        var words = question.Split(' ');
+        // A specific skill takes precedence over a general topic such as "math".
+        foreach (var word in words)
+        {
+            switch (word)
+            {
+                case "count" or "counting": return "counting";
+                case "add" or "plus" or "addition": return "addition";
+                case "subtract" or "minus" or "subtraction": return "subtraction";
+                case "multiply" or "multiplication": return "multiplication";
+                case "divide" or "division": return "division";
+            }
+        }
+        return words.FirstOrDefault(word => word is "rainbow" or "rainbows" or "sky" or "octopus" or "octopuses"
             or "dinosaur" or "dinosaurs" or "animals" or "stars" or "moon" or "earth" or "sun" or "plants"
-            or "math" or "addition" or "multiplication" or "division" or "subtraction" or "shapes");
+            or "math" or "shapes");
+    }
 
     public void Dispose() => _sessions.Dispose();
 }

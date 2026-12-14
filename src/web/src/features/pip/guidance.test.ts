@@ -43,14 +43,14 @@ it("aims the wrist and gaze at the actual target in either direction and at stee
   }
 });
 
-it("leaves room for the Hide button and approaches the card along a free margin", () => {
-  const hide = { left: 1240, right: 1302, top: 637, bottom: 681 };
-  const stop = waypoint(home, target, [hide], screen);
+it("leaves room for nearby controls and approaches the card along a free margin", () => {
+  const control = { left: 1240, right: 1302, top: 637, bottom: 681 };
+  const stop = waypoint(home, target, [control], screen);
   expect(stop).toEqual({ x: 1332, y: 432, size: 168 });
   for (let i = 0; i <= 100; i++) {
     const { top, left, size } = pointFrame(i / 100, home, stop, target);
     const box = { top, left, right: left + size, bottom: top + size };
-    expect(overlaps(box, target) || overlaps(box, hide)).toBe(false);
+    expect(overlaps(box, target) || overlaps(box, control)).toBe(false);
     expect(box.right).toBeLessThanOrEqual(screen.width);
   }
   for (const t of [0, 1]) {

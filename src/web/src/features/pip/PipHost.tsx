@@ -69,7 +69,12 @@ function Companion({ child, prefs, path, active, still }: Props) {
   const sessions = useSchedules();
   const [withdrawn, setWithdrawn] = useState(false);
   const manualOnly =
-    quiet || hold || withdrawn || ["quiet", "minimal"].includes(intensity(prefs)) || path === "/account";
+    quiet ||
+    hold ||
+    withdrawn ||
+    !prefs.randomAppearances ||
+    ["quiet", "minimal"].includes(intensity(prefs)) ||
+    path === "/account";
   const actor = usePipMotion(active && visible, still, !manualOnly, prefs.frequency);
   const [practicing, setPracticing] = useState(false);
   const timing = useRef({ input: 0, appearance: null as number | null, gap: 0, lines: 0 });
@@ -102,6 +107,14 @@ function Companion({ child, prefs, path, active, still }: Props) {
           ? await provider.send(id, turn.conversationId, reply, controller.signal)
           : await provider.start(id, trigger, controller.signal);
       if (controller.signal.aborted) return;
+      if (result.intent === "dismissal") {
+        pending.current = null;
+        setBusy(false);
+        setHistory([]);
+        setTurn(null);
+        void dismiss(true);
+        return;
+      }
       if (reply && turn) {
         const label =
           "quickReplyId" in reply
@@ -153,12 +166,12 @@ function Companion({ child, prefs, path, active, still }: Props) {
     timing.current.input = Date.now();
     if (path === "/account") void client.invalidateQueries({ queryKey: ["pip", "history", id] });
   }
-  async function dismiss() {
+  async function dismiss(alreadySaved = false) {
     record(sessions(id), Date.now(), randomGap(prefs.frequency), "declined");
     close(true);
     setQuiet(true);
     try {
-      await pipApi(id, "dismiss", "POST");
+      if (!alreadySaved) await pipApi(id, "dismiss", "POST");
       await client.invalidateQueries({ queryKey: preferences(id).queryKey });
     } catch {
       setFailed(true);

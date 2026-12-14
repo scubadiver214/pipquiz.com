@@ -56,6 +56,11 @@ export default function PrivacyPage() {
         Pattern Lab saves guest games in the browser and a selected child’s progress to
         their profile. Guests using the same browser share game saves.
       </p>
+      <p>
+        PipQuiz Help matches questions in your browser. This tab remembers the last 20
+        Help topics and whether the panel is open. Your search words stay on your device
+        and aren’t saved in the chat. Choose Clear chat to remove the topics.
+      </p>
 
       <h2>How we run the site and send email</h2>
       <p>

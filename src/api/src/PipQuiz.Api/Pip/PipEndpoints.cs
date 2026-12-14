@@ -18,6 +18,7 @@ public static partial class PipEndpoints
             .RequireRateLimiting(PipServiceCollectionExtensions.RateLimitPolicy);
         group.MapPost("/assistance", RecordAssistance)
             .RequireRateLimiting(PipServiceCollectionExtensions.RateLimitPolicy);
+        group.MapDelete("/assistance/{sessionId:guid}", DeleteAssistance);
         group.MapPost("/dismiss", Dismiss);
         group.MapGet("/conversations", ListConversations);
         group.MapGet("/conversations/{conversationId:guid}", GetConversation);
@@ -44,7 +45,7 @@ public static partial class PipEndpoints
 
         var row = await PipStore.GetOrCreatePreferences(source, child!.Id, Utc(time), ct);
         http.Response.Headers.CacheControl = "no-store";
-        row.PreferredHelp = await PipStore.PreferredHelp(source, id, Utc(time), ct);
+        await PipStore.LoadPreferredHelp(source, row, Utc(time), ct);
         return Results.Ok(ToPreferences(row));
     }
 
@@ -88,14 +89,21 @@ public static partial class PipEndpoints
             || (settings.AiConversations == true && !current.AiConversations))
         {
             var parent = await households.GetById(http.HouseholdId(), ct);
-            if (parent?.EmailVerifiedAt is null || !AuthValidation.IsPasswordShape(body.ParentPassword, out _)
-                || hasher.VerifyHashedPassword(parent, parent.PasswordHash, body.ParentPassword!) == PasswordVerificationResult.Failed)
-                return Problem(403, "Parent confirmation needed", "Verify your email and confirm your account password.");
+            if (parent is null) return Results.Unauthorized();
+            if (parent.EmailVerifiedAt is null)
+                return Problem(403, "Email confirmation needed", "Confirm your email in Account before enabling this permission.");
+            // Check the existing credential as the parent dashboard does. New-password
+            // requirements apply only when a password is created or changed.
+            if (string.IsNullOrEmpty(body.ParentPassword))
+                return Problem(403, "Parent password needed", "Enter your current PipQuiz password.");
+            if (body.ParentPassword.Length > 1024 ||
+                hasher.VerifyHashedPassword(parent, parent.PasswordHash, body.ParentPassword) == PasswordVerificationResult.Failed)
+                return Problem(403, "Password did not match", "That password doesn’t match this PipQuiz account. Try again.");
         }
 
         var row = await PipStore.UpdatePreferences(source, current, settings, now, ct);
         if (row is null) return Problem(409, "Settings changed", "Reload your settings and try again.");
-        row.PreferredHelp = await PipStore.PreferredHelp(source, id, now, ct);
+        await PipStore.LoadPreferredHelp(source, row, now, ct);
         return Results.Ok(ToPreferences(row));
     }
 
@@ -338,7 +346,9 @@ public static partial class PipEndpoints
                     !current.Preferences.AiConversations || !current.Preferences.FreeText)
                     return Problem(StatusCodes.Status409Conflict, "Settings changed", "Please open a new chat.");
             }
-            var line = reply.Line;
+            var line = parsed.QuickReplyId is "later" or "quiet"
+                ? reply.Line with { Intent = "dismissal" }
+                : reply.Line;
             var rendered = PipCatalog.Render(line.Body, child.DisplayName);
             var done = line.QuickReplyIds.Count == 0 || chat.Lines + 1 >= PipLimits.MaxPipLines;
             var messageId = Guid.NewGuid();
@@ -349,6 +359,8 @@ public static partial class PipEndpoints
 
             chat.Topic = reply.Topic;
             chat.Lines = done ? PipLimits.MaxPipLines : chat.Lines + 1;
+            if (line.Intent == "dismissal")
+                await PipStore.SetDismissedUntil(source, id, now.Add(PipLimits.DismissHold(prefs.Frequency)), now, ct);
             http.Response.Headers.CacheControl = "no-store";
             return Results.Ok(Turn(conversationId, messageId, rendered, line, done));
         }
@@ -538,7 +550,8 @@ public static partial class PipEndpoints
         row.FreeText,
         row.AiConversations,
         row.RetentionDays,
-        row.PreferredHelp);
+        row.PreferredHelp,
+        row.PreferredHelpByActivity);
 
     private static PipConversationSummary ToSummary(PipConversationRow row) => new(
         row.Id,
@@ -610,13 +623,12 @@ public sealed record PutPipPreferencesRequest(
             {
                 RandomAppearances = Preset != "quiet",
                 FriendlyCheckIns = Preset == "friendly",
-                EducationalHints = true,
-                InstructionalAnimations = true,
                 BreakReminders = Preset != "quiet",
                 Frequency = Preset == "friendly" ? "normal" : "low",
             };
 
         if (values.RandomAppearances != current.RandomAppearances || values.FriendlyCheckIns != current.FriendlyCheckIns
+            || values.AchievementCelebrations != current.AchievementCelebrations
             || values.BreakReminders != current.BreakReminders || values.Frequency != current.Frequency
             || values.EducationalHints != current.EducationalHints || values.InstructionalAnimations != current.InstructionalAnimations)
             return values with { Preset = "custom" };
@@ -649,7 +661,8 @@ public sealed record PipPreferencesResponse(
     bool FreeText,
     bool AiConversations,
     int RetentionDays,
-    string? PreferredHelp);
+    string? PreferredHelp,
+    IReadOnlyDictionary<string, string> PreferredHelpByActivity);
 
 public sealed record PipConversationListResponse(
     IReadOnlyList<PipConversationSummary> Conversations,

@@ -33,3 +33,11 @@ All web paths below are relative to `src/web/src/features/pip`.
 - `pipState.test.ts`, `PipAvatar.test.tsx` and `lessons/lessons.test.tsx` verify transitions, scoped SVG references, reduced motion, strict input rejection, all authored examples and frames, arithmetic, clock angles, distribution, local voice selection and the absence of printed live answers.
 
 From `src/web`, run `pnpm exec vitest run src/features/pip/pipState.test.ts src/features/pip/PipAvatar.test.tsx src/features/pip/lessons`. The 12 tests passed along with focused ESLint and TypeScript checks. The browser suite covers the integrated experience separately. Device voice availability and subjective animation quality still require review on target hardware.
+
+## Guided Pirate Math · December 13, 2026
+
+For the [integration review](INTEGRATION.md), `Lesson.tsx` accepts a local `guided` prop for live counting, addition and subtraction. The validated lesson data still contains only the operation and operands. `GuidedCoins.tsx` uses the existing coin styles, reduced-motion rules and optional local `ReadAloud` control. Practice and ordinary playback remain separate.
+
+Tap each coin to mark it. Addition waits for the first group before showing more coins. Subtraction lets the child remove the ringed coins before counting the rest. The keyboard moves to the next available coin on activation. **Start over** clears the marks. The player waits at every step, never prints a total and invites the child to answer on the game board. Marks live only in this component. There is no saved step or game submission.
+
+`lessons.test.tsx` checks ordering, an empty tray, no printed answer, validation, narration visibility and separate practice playback. The 10 lesson tests, focused ESLint and TypeScript checks passed. An isolated Chrome check at a 320 px viewport with a 165 px lesson column covered keyboard completion, touch reset, reduced motion and overflow for counting, addition up to 20 and subtraction down to an empty tray. Physical devices and screen reader announcements remain unverified.

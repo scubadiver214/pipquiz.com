@@ -109,6 +109,28 @@ public sealed class PlaySessionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_resumed_coach_reuses_the_current_items_hint_only()
+    {
+        var (client, _) = await Player("10.25.0.5");
+        var start = await Start(client);
+        var id = start.GetProperty("sessionId").GetGuid();
+        async Task<bool> Hinted()
+        {
+            using var response = await client.PostAsJsonAsync(Sessions, new { activityId = "sample", level = 1 });
+            response.EnsureSuccessStatusCode();
+            return response.Headers.TryGetValues("X-Play-Item-Hinted", out var values) && values.Single() == "1";
+        }
+        Assert.False(await Hinted());
+        await Json(await client.PostAsJsonAsync($"{Sessions}/{id}/hint", new { seq = 1 }));
+        await Json(await Attempt(client, id, 2, "a"));
+        Assert.True(await Hinted());
+        await Json(await Attempt(client, id, 3, "b"));
+        Assert.False(await Hinted());
+        await Json(await client.PostAsJsonAsync($"{Sessions}/{id}/hint", new { seq = 4 }));
+        Assert.True(await Hinted());
+    }
+
+    [Fact]
     public async Task Issuing_an_item_uses_the_clock_and_repeating_a_turn_preserves_its_time()
     {
         var (client, _) = await Player("10.25.0.4");

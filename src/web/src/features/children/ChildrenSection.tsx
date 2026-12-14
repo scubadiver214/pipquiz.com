@@ -62,7 +62,7 @@ export default function ChildrenSection({
   }
 
   return (
-    <Paper elevation={0} sx={cardSx}>
+    <Paper id="children" elevation={0} sx={cardSx}>
       <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
         Children
       </Typography>

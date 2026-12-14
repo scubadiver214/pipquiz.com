@@ -131,7 +131,7 @@ export default function Lab({
     else channel.start({
       id: String(next.run.seed), prompt: "Match the pattern.",
       hint: "Find a corner in the target. Which tile could turn to fit it?",
-    }, { level: next.run.tier + 1, timed: next.run.timed, resumed: !!next.run.moves });
+    }, { level: next.run.tier + 1, timed: next.run.timed, resumed: !!next.run.moves, hinted: next.run.hints > 0 });
     setPlay(next);
     setDiscard(false);
     setNewBadges([]);
@@ -250,7 +250,12 @@ export default function Lab({
           )}
         </nav>
       </header>
-      <main ref={title} className={styles.main} data-pip-play="">
+      <main
+        ref={title}
+        className={styles.main}
+        data-pip-play=""
+        data-bonus-board={screen === "table" ? "" : undefined}
+      >
         {status && (
           <div className={styles.status} role="status">
             {status} {retry && <button onClick={retry}>Retry</button>}

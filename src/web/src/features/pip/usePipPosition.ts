@@ -33,7 +33,6 @@ export function usePipPosition(
     let inlineAt = "";
     let frame = 0;
     let travel: Animation | undefined;
-    let recent: Side | undefined;
     const requested =
       dock.dataset.pipSide ??
       document.querySelector<HTMLElement>("main [data-pip-prefer]")?.dataset.pipPrefer;
@@ -61,11 +60,16 @@ export function usePipPosition(
       const style = getComputedStyle(stage);
       const inset = (name: string) => parseFloat(style.getPropertyValue("--safe-" + name)) || 0;
       const size = { width: stage.offsetWidth, height: stage.offsetHeight };
+      const help = document.querySelector<HTMLElement>("[data-site-help]")?.getBoundingClientRect();
       const obstacles =
         w < pipConfig.placement.breakpoint
           ? []
           : [...document.querySelectorAll(protectedElements)]
-              .filter((el) => !el.closest("[data-pip-dock]") && !stage.contains(el))
+              // Keep protecting the footer text and links, leaving its empty margins usable.
+              .filter(
+                (el) =>
+                  !el.closest("[data-pip-dock]") && !stage.contains(el) && !(help && el.matches("footer")),
+              )
               .map((el) => el.getBoundingClientRect())
               .filter((b) => b.width && b.height && b.bottom > 0 && b.top < h);
       const position = placePip({
@@ -78,7 +82,8 @@ export function usePipPosition(
           left: inset("left"),
         },
         obstacles,
-        prefer: recent ?? base,
+        prefer: base,
+        help: !open && help?.width ? help : undefined,
       });
       if (
         position &&
@@ -109,10 +114,6 @@ export function usePipPosition(
       }
       last = position;
     }
-    function pointer(e: PointerEvent) {
-      if (!open && e.target instanceof Element && !e.target.closest("[data-pip-dock]"))
-        recent = e.clientX > innerWidth / 2 ? "left" : "right";
-    }
     const observer = new ResizeObserver(schedule);
     observer.observe(stage);
     observer.observe(document.body);
@@ -138,7 +139,6 @@ export function usePipPosition(
     update();
     const events = ["scroll", "resize", "focusin", "focusout", "toggle"];
     events.forEach((name) => window.addEventListener(name, schedule, true));
-    window.addEventListener("pointerdown", pointer, true);
     window.visualViewport?.addEventListener("resize", schedule);
     return () => {
       observer.disconnect();
@@ -146,7 +146,6 @@ export function usePipPosition(
       cancelAnimationFrame(frame);
       travel?.cancel();
       events.forEach((name) => window.removeEventListener(name, schedule, true));
-      window.removeEventListener("pointerdown", pointer, true);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
   }, [path, root, open, still]);

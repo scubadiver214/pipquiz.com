@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { difficulty, findValidAnswers, generatePuzzle } from "./engine";
 import { applyMove, currentGroup, elapsed, scoreRound, startRound, type RoundState } from "./round";
 import { deserialize, newGame, serialize, suggestion, updateRound, type Result } from "./progress";
+import { groupQuestion } from "./coaching";
+import { createGameEvents } from "../pip/gameEvents";
+import { practiceAnswer } from "../pip/lessons/practice";
 
 function initial(timed = false) {
   return startRound(generatePuzzle(difficulty("tiny", "add"), 57), timed, 100);
@@ -15,6 +18,22 @@ function pick(round: RoundState, correct: boolean, now = 200) {
 }
 
 describe("Pips round", () => {
+  it("offers a separate valid example for each operation and finale without copying the board", () => {
+    for (const operation of ["add", "multiply"] as const) {
+      const round = startRound(generatePuzzle(difficulty("master", operation), 57), false, 0);
+      const game = createGameEvents("pips");
+      for (let index = 0; index <= round.puzzle.groups.length; index++) {
+        const current = { ...round, index };
+        game.start(groupQuestion(current));
+        const question = game.snapshot().question!;
+        expect(question.config).toBeUndefined();
+        expect(question.example?.type).toBe(operation === "add" ? "addition" : "multiplication");
+        expect(new Set(question.example!.operands).size).toBe(2);
+        const values = currentGroup(current).map((tile) => tile.value);
+        expect(values).not.toContain(Number(practiceAnswer(question.example!)));
+      }
+    }
+  });
   it("counts real retries, caps hints and rejects duplicate, invalid and stale moves", () => {
     let state = initial();
     expect(applyMove(state, { type: "choose", index: 0, id: "unknown" }, 100)).toBe(state);

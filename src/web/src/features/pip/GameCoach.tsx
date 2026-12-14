@@ -5,7 +5,15 @@ import dynamic from "next/dynamic";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Child } from "../children/api";
-import { arithmetic, coachingLimits, helpSteps, intervention, type Offer } from "./coaching";
+import {
+  arithmetic,
+  coachingLimits,
+  helpSteps,
+  intervention,
+  prefersVisual,
+  workedExample,
+  type Offer,
+} from "./coaching";
 import type { Assistance, GameChannel, GameContext, Help } from "./gameEvents";
 import { pipApi, preferences, type Preferences } from "./pipApi";
 import PipAvatar, { type PipState } from "./PipAvatar";
@@ -95,21 +103,33 @@ function CoachPanel({
   const [engaged, setEngaged] = useState(false);
   const [offer, setOffer] = useState<Offer | "manual" | null>(null);
   const [step, setStep] = useState(-1);
-  const [showLesson, setLesson] = useState(false);
+  const [lesson, setLesson] = useState<"show" | "guided" | "example" | null>(null);
+  const [focusFirstCoin, setFocusFirstCoin] = useState(false);
   const [answer, setAnswer] = useState(false);
   const [spoken, setSpoken] = useState("");
   const [quiet, setQuiet] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
+  const pendingHelp = useRef(false);
+  useEffect(
+    () => () => {
+      pendingHelp.current = false;
+    },
+    [],
+  );
   const client = useQueryClient();
   const playing = game.phase === "playing";
   const canHelp = playing && prefs.educationalHints;
-  const math = canHelp && prefs.instructionalAnimations ? arithmetic(game) : null;
-  const steps = helpSteps(game, child.ageBand === "scout");
-  const visualFirst = math && (prefs.preferredHelp === "visual" || game.misses >= coachingLimits.visualAt);
+  const visuals = canHelp && prefs.instructionalAnimations;
+  const math = visuals ? arithmetic(game) : null;
+  const example = visuals ? game.question?.example : null;
+  const steps = helpSteps(game, child.ageBand === "scout", visuals);
+  const diagram = lesson === "example" && math ? workedExample(math)?.spec : (math ?? example);
+  const visualFirst = !!diagram && prefersVisual(game, prefs);
   const suggested = visualFirst ? "visual" : "clue";
   const canSpeak = prefs.narration && child.soundOn;
 
   function remember(action: Assistance) {
+    if (game.interactions.some((item) => item.kind === action.kind && item.stage === action.stage)) return;
     channel.interact(action);
     if (!prefs.persistHistory || !game.sessionId) return;
     // Best effort. A history outage cannot block a child's turn or affect scoring.
@@ -133,11 +153,16 @@ function CoachPanel({
       ? pick([prompts[decision], alternative], schedule.lastLine)
       : prompts[decision];
     setLine(schedule.lastLine);
-    if (decision !== "break" && canHelp) remember({ kind: suggested, stage: "offered" });
     if (prefs.persistHistory && game.sessionId && (decision === "break" || decision === "encourage"))
       recordSample(game.sessionId, decision === "break" ? "suggest" : "encourage");
     setOffer(decision);
   });
+  // The same bubble can change from a clue offer to a demonstration after
+  // another miss. Record what was actually offered without spending a hint.
+  const noteOffer = useEffectEvent(() => remember({ kind: suggested, stage: "offered" }));
+  useEffect(() => {
+    if (canHelp && step < 0 && offer && offer !== "manual" && offer !== "break") noteOffer();
+  }, [canHelp, offer, step, suggested]);
   useEffect(() => {
     if (busy || offer || quiet) return;
     const run = setTimeout(check, 0);
@@ -207,12 +232,14 @@ function CoachPanel({
     return () => clearTimeout(timer);
   }, [offer, engaged, step]);
   function close(dismiss = false) {
-    if (canHelp && step < 0 && offer !== "break") remember({ kind: suggested, stage: "declined" });
+    pendingHelp.current = false;
+    if (canHelp && step < 0 && offer !== "break" && offer !== "manual")
+      remember({ kind: suggested, stage: "declined" });
     setOffer(null);
     setSpoken("");
     setQuiet(true);
     setStep(-1);
-    setLesson(false);
+    setLesson(null);
     setAnswer(false);
     record(
       sessions(child.id),
@@ -228,20 +255,39 @@ function CoachPanel({
     launcher.current?.focus({ preventScroll: true });
   }
   async function accept(kind: Help) {
-    if (busy || !canHelp) return;
-    if (!game.hints && !(await hint())) return;
-    if (channel.snapshot().question?.id !== game.question?.id || channel.snapshot().phase !== "playing")
-      return;
+    if (busy || !canHelp || pendingHelp.current) return;
+    pendingHelp.current = true;
+    const granted = game.hints > 0 || (await hint());
+    if (!pendingHelp.current) return;
+    pendingHelp.current = false;
+    const current = channel.snapshot();
+    if (!granted || current.question?.id !== game.question?.id || current.phase !== "playing") return;
     remember({ kind, stage: "accepted" });
     setStep(kind === "visual" ? 1 : 0);
-    setLesson(kind === "visual");
+    setLesson(kind === "visual" ? "show" : null);
+  }
+  function advance(keyboard: boolean) {
+    if (step === 1 && math) {
+      remember({ kind: "visual", stage: "accepted" });
+      setFocusFirstCoin(keyboard);
+      setLesson("guided");
+    } else if (step === 2 && math) {
+      setLesson("example");
+    }
+    setStep(step + 1);
   }
   function message() {
+    if (lesson && example) {
+      const [a, b] = example.operands;
+      return example.type === "multiplication"
+        ? `A different example. Make ${a} groups of ${b}. What is the total?`
+        : `A different example. Start at ${a} and count on ${b} more.`;
+    }
     if (step >= 0) return steps[step];
     if (answer) return "A clock!";
     // Upgrade an existing offer in place. Never open another bubble on top of it.
-    if (offer === "slow" || offer === "encourage") {
-      if (game.misses >= coachingLimits.visualAt && math) return prompts.visual;
+    if (offer === "slow" || offer === "encourage" || offer === "check" || offer === "clue") {
+      if (game.misses >= coachingLimits.visualAt && diagram) return prompts.visual;
       if (game.misses >= coachingLimits.clueAt) return prompts.clue;
     }
     if (offer && offer !== "manual") return line;
@@ -252,10 +298,19 @@ function CoachPanel({
     return game.objective + ". Want to try it together?";
   }
   const text = message();
+  const showLesson = diagram && (!lesson || lesson === "example") && (
+    <button
+      data-pip-point={visualFirst ? "clue" : undefined}
+      disabled={busy}
+      onClick={() => void accept("visual")}
+    >
+      Show me how
+    </button>
+  );
   function pose(): PipState {
     if (game.phase === "paused") return "resting";
     if (game.phase === "complete" && prefs.achievementCelebrations) return "celebrating";
-    if (showLesson) return "teaching";
+    if (lesson) return "teaching";
     if (busy || (mood === "oops" && text !== spoken)) return "thinking";
     if (game.activity === "pencil" && mood === "think") return "writing";
     return text === spoken ? "listening" : "talking";
@@ -292,7 +347,7 @@ function CoachPanel({
               guide={
                 game.timed || busy || !prefs.instructionalAnimations || !canHelp
                   ? undefined
-                  : showLesson
+                  : lesson
                     ? "lesson"
                     : offer === "manual" && step < 0
                       ? "clue"
@@ -333,11 +388,20 @@ function CoachPanel({
           }}
         >
           <PipLine key={text} text={text} reduced={still} onFinish={() => setSpoken(text)} />
-          {showLesson && math && <Lesson spec={math} reduced={still} narration={canSpeak} />}
+          {lesson && diagram && (
+            <Lesson
+              spec={diagram}
+              reduced={still}
+              narration={canSpeak}
+              guided={lesson === "guided"}
+              focusFirstCoin={focusFirstCoin}
+            />
+          )}
           {(still || text === spoken) && (
             <div className={styles.actions}>
               {canHelp && offer !== "break" && (
                 <>
+                  {visualFirst && showLesson}
                   {step < 0 && (
                     <button
                       data-pip-point={!visualFirst ? "clue" : undefined}
@@ -348,25 +412,11 @@ function CoachPanel({
                     </button>
                   )}
                   {step >= 0 && step < steps.length - 1 && (
-                    <button
-                      onClick={() => {
-                        setStep(step + 1);
-                        if (step === 2) setLesson(false);
-                      }}
-                    >
+                    <button disabled={busy} onClick={(event) => advance(event.detail === 0)}>
                       {step === 0 ? "Guide me" : step === 1 ? "Step by step" : "A different example"}
                     </button>
                   )}
-                  {math && !showLesson && (
-                    <button
-                      data-pip-point={visualFirst ? "clue" : undefined}
-                      className={visualFirst ? styles.first : undefined}
-                      disabled={busy}
-                      onClick={() => void accept("visual")}
-                    >
-                      Show me how
-                    </button>
-                  )}
+                  {!visualFirst && showLesson}
                 </>
               )}
               {offer === "friendly" && !answer && <button onClick={() => setAnswer(true)}>Tell me!</button>}
@@ -380,8 +430,8 @@ function CoachPanel({
               <button onClick={() => close(true)}>Maybe later</button>
             </div>
           )}
-          {canHelp && game.sessionId && step < 0 && !game.hints && offer !== "break" && (
-            <small>A clue or a lesson uses one game hint.</small>
+          {canHelp && step < 0 && !game.hints && offer !== "break" && (
+            <small>{diagram ? "A clue or a lesson uses one game hint." : "A clue uses one game hint."}</small>
           )}
         </div>
       )}

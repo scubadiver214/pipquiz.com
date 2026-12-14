@@ -74,14 +74,14 @@ export default function AccountSecurity({
 
       {children}
 
-      <Paper elevation={0} sx={cardSx}>
+      <Paper id="session" elevation={0} sx={cardSx}>
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
           Session
         </Typography>
         <LogOutSection />
       </Paper>
 
-      <Paper elevation={0} sx={cardSx}>
+      <Paper id="password" elevation={0} sx={cardSx}>
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
           Change your password
         </Typography>

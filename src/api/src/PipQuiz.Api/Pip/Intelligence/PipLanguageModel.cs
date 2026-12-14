@@ -14,6 +14,8 @@ internal sealed class PipModelSettings
     public int MaxTokens { get; set; } = 128;
     public int RequestsPerMinute { get; set; } = 4;
     public int TimeoutSeconds { get; set; } = 5;
+    public decimal? InputUsdPerMillion { get; set; }
+    public decimal? OutputUsdPerMillion { get; set; }
 
     public bool Ready => Enabled && PrivacyReviewApproved
         && !string.IsNullOrWhiteSpace(Model) && !string.IsNullOrWhiteSpace(ApiKey)
@@ -24,7 +26,7 @@ internal sealed class PipModelSettings
 
 // Keep the provider boundary narrow. It receives no profile, identifiers, transcript or play data.
 internal sealed record PipModelInput(string Question, string AgeBand, string? Topic);
-internal sealed record PipCompletion(string Json, int Tokens);
+internal sealed record PipCompletion(string Json, int Tokens, decimal? EstimatedCostUsd = null);
 internal interface IPipLanguageModel
 {
     Task<PipCompletion> Complete(PipModelInput input, CancellationToken ct);
@@ -81,7 +83,30 @@ internal sealed class ChatCompletionModel(IHttpClientFactory clients, IOptions<P
         var choice = root.GetProperty("choices")[0];
         if (choice.GetProperty("finish_reason").GetString() != "stop") throw new JsonException();
         var json = choice.GetProperty("message").GetProperty("content").GetString() ?? throw new JsonException();
-        var tokens = root.GetProperty("usage").GetProperty("total_tokens").GetInt32();
-        return new(json, tokens);
+        var usage = root.GetProperty("usage");
+        var tokens = usage.GetProperty("total_tokens").GetInt32();
+        if (tokens < 0) throw new JsonException();
+        return new(json, tokens, EstimateCost(usage, tokens, options));
+    }
+
+    // A gateway can report only a total. Never guess the input/output split
+    // or let an unusable optional price prevent a valid response.
+    private static decimal? EstimateCost(JsonElement usage, int tokens, PipModelSettings options)
+    {
+        if (options.InputUsdPerMillion is not decimal input || input < 0 ||
+            options.OutputUsdPerMillion is not decimal output || output < 0 ||
+            !usage.TryGetProperty("prompt_tokens", out var prompt) || prompt.ValueKind != JsonValueKind.Number ||
+            !prompt.TryGetInt32(out var sent) || sent < 0 ||
+            !usage.TryGetProperty("completion_tokens", out var completion) || completion.ValueKind != JsonValueKind.Number ||
+            !completion.TryGetInt32(out var received) || received < 0 || sent != tokens - received)
+            return null;
+        try
+        {
+            return (sent * input + received * output) / 1_000_000m;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
     }
 }
