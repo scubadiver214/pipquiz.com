@@ -45,6 +45,7 @@ export default async function AccountPage() {
           <h2>Parent Dashboard</h2>
           <p>Explore progress by game, see how Pip helped and plan what to practice next.</p>
           <Link href="/account/reports">View progress →</Link>
+          <Link href="/account/reports/export">Charts and download →</Link>
           <Link href="/account/reports#preferences">Notifications &amp; Progress Reports</Link>
         </section>
       )}

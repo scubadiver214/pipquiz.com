@@ -138,7 +138,7 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 - [x] Mail provider chosen: Mailgun (SMTP). Locally Mailpit still catches mail under Aspire.
 - [ ] Finish GoDaddy DNS + SPF/DKIM/DMARC for the sending domain, then send one real verification email on Railway
 - [x] Password recovery that sends mail (2026-12-06). On Railway, redeploy `migrations` before the API that has these routes.
-- [ ] Parent export of the household’s data
+- [x] Parent export of the household’s progress counts, with charts and a CSV download (2026-12-14). Questions, answers, and chats are not in the file.
 - [ ] Legal review before any real child uses a public site
 - [ ] Membership billing behind `households.plan`
 - [ ] A small library of authored stories (still no open chat, no child photos, no generative story about the real child)

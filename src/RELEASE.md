@@ -33,8 +33,8 @@ Run migration `202612130200` before the updated API and web app. Open **Account 
 
 The release criterion from slice 19 remains in effect.
 
-> public launch still needs a mail provider with SPF, DKIM, and DMARC records behind the verification email that slice 03b built, password recovery that sends mail, a parent data export, and a legal review of children’s privacy, before any real child is invited
+> public launch still needs a mail provider with SPF, DKIM, and DMARC records behind the verification email that slice 03b built, password recovery that sends mail, and a legal review of children’s privacy, before any real child is invited
 
-Mailgun has been chosen and recovery exists locally. Production mail and recovery delivery still need verification. Complete sender DNS, provider configuration, a parent export, the privacy page and legal review. Verify Railway migrations, secure cookie-key storage across deploys, proxy forwarding and caller rate limits. Check the remaining environment, key rotation and deployment tasks in [todos.md](../ai/specs/todos.md) and [bugs.md](../ai/specs/bugs.md).
+Mailgun has been chosen and recovery exists locally. A verified parent can download progress counts from Account → Charts and download. Production mail and recovery delivery still need verification. Complete sender DNS, provider configuration, the privacy page and legal review. Verify Railway migrations, secure cookie-key storage across deploys, proxy forwarding and caller rate limits. Check the remaining environment, key rotation and deployment tasks in [todos.md](../ai/specs/todos.md) and [bugs.md](../ai/specs/bugs.md).
 
 Future additions such as levels four and five, more stories, certificates and membership billing are outside the numbered demo.

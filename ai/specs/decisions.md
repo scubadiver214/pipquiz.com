@@ -4,6 +4,14 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-14 — Parent progress export
+
+A verified parent opens **Charts and download** from Account or the Parent Dashboard. The page reads the same report as the dashboard. It draws puzzles solved as bars, a practice timeline by game and day (by week when the range is longer than three weeks), and a table grouped by game, skill, or week. **Download CSV** saves those counts.
+
+The file does not include questions, answers, message text, or Pip chats. The report query already keeps those in the database. This is the household progress export named for public launch. It is not a full copy of every stored row.
+
+Rejected: a spreadsheet application inside the site, and a chart library. The page uses the report the API already returns, plus one `marks` list of solved counts per game and day.
+
 ## 2026-12-14 — Open bugs in bugs.md
 
 Five open rows. Four are closed in code. The apex forwarder is not this app.

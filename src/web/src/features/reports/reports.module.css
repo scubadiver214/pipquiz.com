@@ -258,6 +258,68 @@
   min-height: 180px;
   background: linear-gradient(110deg, #fff, #eeeafa);
 }
+.bars {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0;
+}
+.track {
+  display: block;
+  height: 14px;
+  border-radius: 8px;
+  background: #efeff5;
+  overflow: hidden;
+}
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--pq-purple);
+  border-radius: 8px;
+}
+.scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.gantt,
+.sheet {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 36rem;
+}
+.gantt th,
+.sheet th,
+.sheet td,
+.gantt td {
+  padding: 8px 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+.gantt th[scope="row"],
+.sheet th[scope="row"] {
+  position: sticky;
+  left: 0;
+  background: var(--pq-paper);
+  padding-right: 12px;
+}
+.block {
+  display: block;
+  width: 28px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--pq-purple);
+}
+.quiet {
+  color: var(--pq-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
 @media (max-width: 760px) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));

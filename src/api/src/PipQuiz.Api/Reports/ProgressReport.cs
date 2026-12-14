@@ -26,6 +26,7 @@ internal sealed record Skill(string Category, string Objective)
 internal sealed record Reward(DateOnly Day, string Kind, string Name);
 internal sealed record WeekSummary(DateOnly From, DateOnly To, int Solved, int Hints, int Days);
 internal sealed record DaySummary(DateOnly Day, int Answers, int Correct, int Solved, int Hints, int? Active);
+internal sealed record PracticeMark(string Activity, DateOnly Day, int Solved);
 internal sealed record GameSummary(string Id, string Title, Skill Skill, Measures Stats, Measures? Previous,
     int Level, int Highest, int Stars, DateOnly LastPlayed);
 internal sealed record Measures(int Games, int Patterns, int Levels, int Answers, int Correct, int Hints,
@@ -37,7 +38,8 @@ internal sealed record Measures(int Games, int Patterns, int Levels, int Answers
 }
 
 internal sealed record ProgressReport(DateOnly From, DateOnly To, string Zone, Measures Stats, Measures? Previous,
-    GameSummary[] Games, DaySummary[] Days, WeekSummary[] Weeks, Reward[] Rewards, string Practice, bool Partial, bool PipLimited);
+    GameSummary[] Games, DaySummary[] Days, WeekSummary[] Weeks, Reward[] Rewards, string Practice, bool Partial, bool PipLimited,
+    PracticeMark[] Marks);
 
 internal sealed class ReportReader(PlayCatalog catalog, TimeProvider clock)
 {
@@ -134,6 +136,9 @@ internal sealed class ReportReader(PlayCatalog catalog, TimeProvider clock)
             var day = Sum(g.ToArray());
             return new DaySummary(g.Key, day.Answers, day.Correct, day.Solved, day.Hints, day.Active);
         }).ToArray();
+        var marks = current.GroupBy(r => (r.Activity, r.LocalDay)).Select(g => new PracticeMark(g.Key.Activity, g.Key.LocalDay,
+            g.Where(r => r.Kind is "correct" or "pattern").Sum(r => r.Occurrences)))
+            .OrderBy(m => m.Day).ThenBy(m => m.Activity, StringComparer.Ordinal).ToArray();
         var focus = games.Where(g => g.Stats.Answers >= 3).OrderBy(g => g.Stats.Accuracy)
             .ThenByDescending(g => g.Stats.Hints).FirstOrDefault();
         string practice = focus is null
@@ -147,6 +152,6 @@ internal sealed class ReportReader(PlayCatalog catalog, TimeProvider clock)
                     : $"Revisit {focus.Title} together. {focus.Skill.Objective}";
         return new(start ?? days.FirstOrDefault()?.Day ?? end, end, zone.Id, stats,
             previous.Length > 0 ? Sum(previous) : null, games, days, weeks, rewards, practice,
-            end >= Day(now, zone) || (start.HasValue && Day(joined, zone) > from), limited);
+            end >= Day(now, zone) || (start.HasValue && Day(joined, zone) > from), limited, marks);
     }
 }

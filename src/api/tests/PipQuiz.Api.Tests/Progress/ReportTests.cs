@@ -70,6 +70,8 @@ public sealed class ReportTests(PipQuizDbFixture db) : IDisposable
         var week = Assert.Single(report.Weeks);
         Assert.Equal((2, 1, 1), (week.Solved, week.Hints, week.Days));
         Assert.Equal(week.Solved, Assert.Single(report.Days).Solved);
+        var mark = Assert.Single(report.Marks);
+        Assert.Equal(("math", DateOnly.FromDateTime(to), 2), (mark.Activity, mark.Day, mark.Solved));
         Assert.False(data.GetProperty("settings").GetProperty("enabled").GetBoolean());
         (await client.PutAsJsonAsync(Root + "/settings", new Preferences(false, false, "UTC", 0, 480, [child]))).EnsureSuccessStatusCode();
         var preview = await client.PostAsync(Root + "/preview", null);

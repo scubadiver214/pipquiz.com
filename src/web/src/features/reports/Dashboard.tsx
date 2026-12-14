@@ -73,6 +73,7 @@ export default function Dashboard() {
       </div>
       <div className={styles.row}>
         <h1>Parent Dashboard</h1>
+        <Link href="/account/reports/export">Charts and download →</Link>
         <a href="#preferences">Weekly email settings ↓</a>
       </div>
       {data && (

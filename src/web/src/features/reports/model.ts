@@ -61,6 +61,7 @@ export type Report = {
     active: number | null;
   }[];
   rewards: { day: string; name: string; kind: string }[];
+  marks?: { activity: string; day: string; solved: number }[];
 };
 export type Summary = {
   saved: boolean;

@@ -17,7 +17,7 @@ Brought in from the archive, because this plan did not already say them:
 - Sound starts off. A parent turns it on.
 - A parent can hide the other children’s stars and see only the child who is playing.
 - The archive’s abuse checks are in section 8.
-- A public launch also needs a working data export and password recovery. Those sit with the legal review. They are not part of the first demo.
+- A public launch also needs password recovery that sends mail, and a legal review. A verified parent can download progress counts from Charts and download. That file is counts and dates, not questions or chats. It is not part of the first demo’s play path.
 - Email verification is built, in slice 03b, added on 2026-11-28. A parent confirms the address from a link before adding a child. A public launch still needs a mail provider and DNS records behind it.
 
 The archive’s four worlds are the activities already named Pirate Math, Memory Garden, Kindness Table, and Story Dock. Spot-the-difference from its memory outline is the focus activity. Its levels 4 and 5 stay in [todos.md](todos.md).
@@ -484,7 +484,7 @@ Record the command and the result in the slice’s phase notes. Do not claim a p
 | Cookie proxy bug | Slice 03 tests login in the browser through the Next origin and checks that `/api/auth/me` stays 200 after refresh. |
 | Two agents, one file | Ownership table in section 7. Orchestrator rejects a diff outside the slice paths. |
 | Client-trusted scores | Attempts carry a response payload. Stars are computed in `Play/Scoring.cs`. |
-| Real children on a half-built site | Slice 19 blocks a public launch until email verification sends mail through a real provider with SPF, DKIM, and DMARC set, password recovery works, a parent can export the household’s data, and a lawyer has reviewed consent. Local demo is fine. Product analytics stay off until that review. |
+| Real children on a half-built site | Slice 19 blocks a public launch until email verification sends mail through a real provider with SPF, DKIM, and DMARC set, password recovery works, and a lawyer has reviewed consent. A verified parent can download progress counts. Local demo is fine. Product analytics stay off until that review. |
 
 ## 10. How a slice starts
 

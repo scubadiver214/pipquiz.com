@@ -29,6 +29,18 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
 
 **Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
+## Parent progress export · 2026-12-14
+
+- [x] Verified parents can open `/account/reports/export`, compare games, see a practice timeline, group a table by game, skill, or week, and download a CSV of the counts.
+
+| Check | Result |
+| --- | --- |
+| `pnpm exec vitest run src/features/reports/exportView.test.ts` | 4 passed |
+| `pnpm exec tsc --noEmit` in `src/web` | exit 0 |
+| `dotnet test … --filter ReportTests` | 10 passed |
+
+The page was not opened in a browser. No local site was running.
+
 ## Open bug fixes · 2026-12-14
 
 - [x] Mailed links whose configured host is `pipquiz.com` use `www`. This app 308s that host to `www`.
