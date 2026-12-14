@@ -4,47 +4,47 @@ Product code starts with slice 01 on 2026-11-26.
 
 ## Open
 
-### Confirmation links use `https://pipquiz.com` and that host 404s
+### The apex host still 404s every path except `/`
 
-Found on 2026-12-03. The user opened a live confirmation link and got 404. Checked with curl the same day.
+Found on 2026-12-03. Checked again with curl on 2026-12-14.
 
-`https://www.pipquiz.com/verify` is 200 and is the Next.js app (`server: railway-hikari`). `https://pipquiz.com/` is a 301 to `https://www.pipquiz.com`. `https://pipquiz.com/verify` is a 404 from a different host (`Server: ip-10-123-124-143.ec2.internal`, body “HTTP Status: 404 (not found)”). Login, register, contact, and account on the apex host 404 the same way. The request never reaches the app.
+`https://www.pipquiz.com/verify` is 200 (`server: railway-hikari`). `https://pipquiz.com/` is a 301 to `https://www.pipquiz.com`. `https://pipquiz.com/verify` is still a 404 from a different host (`Server: ip-10-123-124-91.ec2.internal`). The request never reaches this app, so the redirect in `proxy.ts` does not run.
 
-The mailed link is `{Email:PublicBaseUrl}/verify?token=…`. Production has that base set to `https://pipquiz.com`, which the runbook used to recommend. The token itself is fine. The same path on `www` opens the confirm page.
+New mail no longer uses that host. `NormalizePublicBaseUrl` rewrites `https://pipquiz.com` to `https://www.pipquiz.com` before a link is built. This row closes when the apex DNS record points at the web service, or the forwarder sends every path to `www`.
 
-Fix: set `Email__PublicBaseUrl` on the Railway `api` service to `https://www.pipquiz.com`, then use “Send it again”. Also make the apex host redirect every path to `www`, so an old link still works. The runbook now says `www`.
+## Closed
+
+### Confirmation links were built on `https://pipquiz.com`
+
+Found on 2026-12-03. Closed on 2026-12-14.
+
+`Email:PublicBaseUrl` of `https://pipquiz.com` or `https://PIPQUIZ.com/` is rewritten to `https://www.pipquiz.com` when mail settings load. A request that does reach this app with that host is a 308 to the same path on `www`. Checked by `An_apex_public_base_url_is_rewritten_to_www` and `src/server/apexHost.test.ts`. The live forwarder in the open row above is a different host.
 
 ### On Railway every visitor shares one rate-limit bucket
 
-Found on 2026-12-03 by the lead, reading the Railway setup after the deploy. Not measured on the live site.
+Found on 2026-12-03. Closed on 2026-12-14.
 
-The API trusts `X-Forwarded-For` only when its TCP peer is loopback. On Railway the web service calls the API over the private network, so the API’s peer is the web container. The header is ignored, and the limiter keys every request on that one address. The auth bucket allows 10 calls a minute, shared by register, login, password change, account delete, email verify, resend, and the contact form. Across the whole site, the eleventh of those calls in a minute is 429 for everyone.
+The web process replaces `X-Forwarded-For` before the app reads it. A direct connection uses the socket address, so a caller cannot invent a bucket. A private-network peer, which is what the Railway edge looks like to the web container, uses `X-Real-IP` because that edge overwrites it. The API trusts that header from loopback and from private networks, one hop, and still ignores it from a public peer.
 
-The fix is a decision about which proxy addresses to trust on Railway’s private network, or a different key. The rule that the header is not trusted from the public internet must hold. To confirm the bug, make eleven failed logins in a minute on the live site, then try one more from another network.
+Checked: a public peer with a rotating header is limited (`203.0.113.3`), and a private peer (`10.8.8.8`) is limited on the rightmost entry. `clientIp.test.ts` covers the header choice. Not measured on the live site.
 
 ### Verify browser sessions across a Railway redeploy
 
-Found on 2026-12-03. The API used container-local cookie keys. The 2026-12-13 fix stores the production key ring in PostgreSQL. A local test recreates the API with the same database and certificate and checks that it still accepts the cookie.
+Found on 2026-12-03. Closed on 2026-12-14.
 
-The live rollout and key encryption check remain open. See [Railway browser sessions](../../deploy/railway.md#browser-sessions).
+Production stores the key ring in PostgreSQL and does not start unless `DataProtection:CertificatePem` contains a certificate and its private key. `Production_does_not_start_without_a_data_protection_certificate` throws. `A_new_production_host_accepts_the_previous_hosts_cookie_with_shared_encrypted_keys` still passes: a second host with the same database and certificate accepts the cookie, and the stored XML contains `encryptedSecret`. A click-through on the live site after a redeploy is still a launch check in [todos.md](todos.md).
 
 ### The auth rate limit can be skipped when nothing sits in front of the Next server
 
-Found on 2026-11-28 in the slice 03 review. Twelve wrong logins in a row through the web origin gave ten 401s and then 429 twice. The same twelve, each sent with a different invented `X-Forwarded-For`, gave twelve 401s.
+Found on 2026-11-28. Closed on 2026-12-14, together with the shared bucket above.
 
-The API trusts that header only from a loopback peer and takes the rightmost entry. Locally the Next server is the outermost listener. Its server code fills the header from the socket only when the request has none, so a value the caller sends is kept and relayed, and the API counts each invented address as a new caller. A route handler has no access to the socket, so the proxy in `route.ts` cannot correct it.
-
-It does not affect the local demo. It matters on a public site, where it removes the limit on password guessing. It closes when a proxy in front of the Next server appends the real caller address, and the twelve-login check is run again through that proxy. The two deployment todos are in [todos.md](todos.md).
-
-On Railway (2026-12-03) the API ignores the header altogether, because its peer is the web container. So this bypass does not happen there. The shared bucket above happens instead. Whatever fixes that one must not reopen this one.
+`installClientIp` runs at server startup and overwrites `X-Forwarded-For` on each Node request. A loopback peer keeps the socket address and drops a caller-supplied `X-Real-IP`. The same twelve logins with a different invented header no longer become twelve buckets. Checked in `clientIp.test.ts` with a local server.
 
 ### The logo file has an opaque background
 
-Found on 2026-11-26 during the slice 01 review. `assets/pipquiz-main.png` has an alpha channel, and every pixel in it is fully opaque. The background is off-white `#FDFDFD`. The art also touches the top edge of the file. On the white scaffold page it shows as a faint box. On the cream page `#F6F3E6` in slice 02 it will show as a pale rectangle behind the hero logo. `assets/pipquiz-pq.png` is transparent and is fine.
+Found on 2026-11-26. Closed on 2026-12-14.
 
-The file is not changed. The user chose on 2026-11-26 to keep it and set the logo on a white surface. Slice 02 does that: the header row is white, and the hero logo sits on a white panel. A browser check at 1280 and 390 shows no box. The row stays open because any later screen that puts the logo on cream or on a color will show the box again. It closes if a transparent export replaces the asset.
-
-## Closed
+The canvas of `assets/pipquiz-main.png`, and the same file at `src/web/public/brand/pipquiz-main.png`, is transparent. The corner pixel’s alpha is 0. The sticker outline, letters, and pencil stay. This reverses the 2026-11-26 choice to keep the opaque file.
 
 ### The home page always said Log in
 

@@ -31,9 +31,12 @@ internal sealed class KeyRepository(NpgsqlDataSource source) : IXmlRepository
         var protection = builder.Services.AddDataProtection().SetApplicationName("PipQuiz.Api");
         builder.Services.AddOptions<KeyManagementOptions>().Configure<NpgsqlDataSource>(
             (options, source) => options.XmlRepository = new KeyRepository(source));
-        if (builder.Configuration["DataProtection:CertificatePem"] is { Length: > 0 } pem)
+        var pem = builder.Configuration["DataProtection:CertificatePem"];
+        if (string.IsNullOrWhiteSpace(pem) || !pem.Contains("PRIVATE KEY", StringComparison.Ordinal))
         {
-            protection.ProtectKeysWithCertificate(X509Certificate2.CreateFromPem(pem, pem));
+            throw new InvalidOperationException(
+                "DataProtection:CertificatePem must be a PEM certificate and its private key in Production.");
         }
+        protection.ProtectKeysWithCertificate(X509Certificate2.CreateFromPem(pem, pem));
     }
 }

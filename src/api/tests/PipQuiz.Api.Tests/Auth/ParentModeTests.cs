@@ -142,4 +142,13 @@ public sealed class ParentModeTests(PipQuizDbFixture db)
         var me = await second.SendAsync(AuthTestHelpers.WithCookie(HttpMethod.Get, "/api/auth/me", cookie));
         Assert.Equal(email, (await me.Content.ReadFromJsonAsync<MeResponse>())!.Email);
     }
+
+    [Fact]
+    public void Production_does_not_start_without_a_data_protection_certificate()
+    {
+        using var factory = new PipQuizApiFactory(db.ConnectionString, "Production",
+            emailSettings: PipQuizApiFactory.DefaultEmailSettings, encryptKeys: false);
+        var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+        Assert.Contains("CertificatePem", ex.ToString(), StringComparison.Ordinal);
+    }
 }

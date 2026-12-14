@@ -11,7 +11,7 @@ type LogoProps = {
 };
 
 /**
- * The PipQuiz logo. The file is opaque off-white, so place it on a white surface only.
+ * The PipQuiz logo. The file’s canvas is transparent.
  * `overrideSrc` keeps the `src` attribute on the original file while `srcSet` serves resized copies.
  */
 export default function Logo({ width = 160, className }: LogoProps) {

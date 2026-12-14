@@ -33,7 +33,7 @@ Aspire names the connection string `pipquiz`, so the env key is `ConnectionStrin
 
 Run migration `202612130300` before updating the API. In Production, all API replicas use the same ASP.NET Core Data Protection key ring in the `data_protection_keys` table. Keep that table and its backups private. A cookie issued by an older container whose local keys were lost will need one fresh login.
 
-For key encryption at rest, set the API secret `DataProtection__CertificatePem` before the first start. Supply a PEM certificate and its matching RSA private key together, with newlines intact. Keep this secret outside the database and use the same value across replicas and redeploys. Without it the application writes unencrypted key XML and relies on database storage protection. Adding a certificate later only protects newly generated keys. Keep the certificate available to read existing keys.
+Set the API secret `DataProtection__CertificatePem` before the first start. Supply a PEM certificate and its matching RSA private key together, with newlines intact. Production does not start without that private key. Keep this secret outside the database and use the same value across replicas and redeploys. Adding a certificate later only protects newly generated keys. Keep the certificate available to read existing keys.
 
 After rollout, sign in, choose a child, redeploy the API and reopen `/hub` in the same browser. Check that the same player resumes and that opening Account requires only the parent password. Reopen reports twice to verify that the password prompt stays gone until the next **Play as**.
 
@@ -71,7 +71,7 @@ Switch off the sandbox. Use the SMTP user for the verified domain (create the us
 | `Email__Smtp__Password` | that SMTP password. Not committed here. |
 | `Email__Smtp__UseTls` | `true` |
 
-`Email__PublicBaseUrl` is the origin of the confirmation link. The site that serves pages is `https://www.pipquiz.com`. `https://pipquiz.com/` redirects there, but `https://pipquiz.com/verify` does not: it 404s before it reaches the app. A link built from the apex host is a dead link.
+`Email__PublicBaseUrl` is the origin of the confirmation link. The site that serves pages is `https://www.pipquiz.com`. If this value is still `https://pipquiz.com`, the API rewrites the host to `www` before it builds a link. `https://pipquiz.com/verify` still 404s on the apex forwarder, which is not this app. Point that name at the web service, or forward every path, before an old link will open.
 
 `POST /api/contact` always sends **To** `support@mg.pipquiz.com`. The address typed in the form is Reply-To. Mailgun’s route on that recipient forwards the message to Gmail. Sandbox SMTP will not deliver this unless `support@mg.pipquiz.com` is an authorized sandbox recipient, and that path does not exercise the verified domain. Use the credentials above for the live test.
 
@@ -108,6 +108,7 @@ Day-to-day development still uses `cd src && aspire run`.
 
 These stay open in `ai/specs/todos.md` until hosting is hardened:
 
-- Every visitor shares one rate-limit bucket, because the API sees the web container as the caller. Open in `ai/specs/bugs.md`.
-- Verify key encryption and session continuity across a live API redeploy as described above.
+- Confirm on the live site that two networks do not share one auth rate-limit bucket, and that one network is limited.
+- Point `pipquiz.com` at the web service, or forward every path to `www`. `/verify` on the apex host still 404s.
+- Verify session continuity across a live API redeploy as described above. The process now refuses to start without `DataProtection__CertificatePem`.
 - Finish DNS for `mg.pipquiz.com` (SPF / DKIM / DMARC / MX) and send one real verification email.

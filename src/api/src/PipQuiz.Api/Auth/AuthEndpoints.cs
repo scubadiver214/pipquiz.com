@@ -47,10 +47,11 @@ public static class AuthEndpoints
         // live here so AddPipQuizAuth stays the one call Program.cs makes for auth + email.
         builder.AddPipQuizEmail();
 
-        // Trust an X-Forwarded-For header only when the TCP peer is loopback. From any other
-        // peer the header is ignored and the real peer address is kept. One hop (the Next
-        // proxy on the same box). .NET 10 renamed the known-network property to KnownIPNetworks;
-        // we explicitly re-seed both lists so a later framework default change does not widen trust.
+        // One hop. The Next server replaces X-Forwarded-For with the client address before
+        // it calls us. Trust that header from loopback and from a private-network peer
+        // (the web container on Railway). A public peer keeps its own address, so a caller
+        // on the internet cannot pick a bucket by sending the header.
+        // shortcut: any private-network peer may set the client IP, a second service on Railway's private network can pick a bucket
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
@@ -63,7 +64,13 @@ public static class AuthEndpoints
             options.KnownIPNetworks.Clear();
             // Qualify the type: there is also a Microsoft.AspNetCore.HttpOverrides.IPNetwork
             // kept for compatibility. KnownIPNetworks is System.Net.IPNetwork.
-            options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.Parse("127.0.0.0"), 8));
+            foreach (var (address, prefix) in new (string, int)[]
+            {
+                ("127.0.0.0", 8), ("10.0.0.0", 8), ("172.16.0.0", 12), ("192.168.0.0", 16), ("fc00::", 7),
+            })
+            {
+                options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.Parse(address), prefix));
+            }
             options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.IPv6Loopback, 128));
         });
 

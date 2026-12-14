@@ -4,6 +4,18 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-14 — Open bugs in bugs.md
+
+Five open rows. Four are closed in code. The apex forwarder is not this app.
+
+Mail. `Email:PublicBaseUrl` whose host is `pipquiz.com` is stored as `https://www.pipquiz.com` (scheme kept). `proxy.ts` answers that host with 308 to the same path on `www`. The live apex name still points at an EC2 forwarder that only redirects `/`. That row stays open until DNS changes.
+
+Caller IP. On each Node request, `X-Forwarded-For` is replaced. A public or loopback socket uses that socket address and ignores `X-Real-IP`. A private socket uses `X-Real-IP` when it is one address, because Railway’s public edge overwrites that header. The API trusts the header from loopback and from private networks (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), one hop, and ignores it from a public peer. A second service on the private network can still name a bucket.
+
+Session keys. Production does not start unless `DataProtection:CertificatePem` contains a certificate and a private key. The key ring stays in PostgreSQL. A second process with the same database and certificate still accepts the cookie.
+
+Logo. The canvas of `pipquiz-main.png` is transparent. The sticker outline stays. This reverses the 2026-11-26 choice to keep the opaque file and put it only on white.
+
 ## 2026-12-06 — Pip’s lines live on the server
 
 Slice 23 stores preferences, transcripts, and celebration events per child. Pip’s sentences are catalog ids. A request cannot include the sentence Pip will say. With history off, the two turns still return lines and write no conversation or message rows. Recent starter ids are still updated.

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using PipQuiz.Api.Email;
 using PipQuiz.Api.Tests.Fixtures;
 
 namespace PipQuiz.Api.Tests.Auth;
@@ -62,6 +63,15 @@ public sealed class EmailConfigurationTests
         using var client = factory.CreateClient();
         var health = await client.GetAsync("/health");
         Assert.Equal(System.Net.HttpStatusCode.OK, health.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("https://pipquiz.com", "https://www.pipquiz.com")]
+    [InlineData("https://PIPQUIZ.com/", "https://www.pipquiz.com")]
+    [InlineData("http://web.test", "http://web.test")]
+    public void An_apex_public_base_url_is_rewritten_to_www(string configured, string mailed)
+    {
+        Assert.Equal(mailed, EmailServiceCollectionExtensions.NormalizePublicBaseUrl(configured));
     }
 
     [Fact]

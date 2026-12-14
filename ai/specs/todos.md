@@ -37,8 +37,8 @@ The remaining work was authorized together for a single review.
 - [ ] First successful Railway deploy of migrations, then api, then web. Record a check of the live site: `/health`, register, the verification mail, and a contact message
 - [x] Mail provider chosen: Mailgun (2026-11-29). Since 2026-12-03 the API uses Mailgun’s HTTP API when `Email__Mailgun__ApiKey` is set, because Railway blocks SMTP on its cheaper plans. Values in [deploy/railway.md](../../deploy/railway.md)
 - [ ] Set `Email__Mailgun__ApiKey`, `Email__From`, and `Email__PublicBaseUrl` on the Railway `api` service (sandbox domain until DNS verifies, then `mg.pipquiz.com`)
-- [ ] Fix the shared rate-limit bucket on Railway. Open row in [bugs.md](bugs.md)
-- [ ] Verify key encryption and cookie continuity across a live API redeploy. Open row in [bugs.md](bugs.md)
+- [x] Fix the shared rate-limit bucket on Railway. The web process sets the client address, and the API trusts it from a private-network peer (2026-12-14). Not measured on the live site
+- [ ] On the live API, sign in, redeploy, and confirm the same browser is still signed in. The process now refuses to start without `DataProtection__CertificatePem`
 - [ ] Rotate any Mailgun keys that were pasted into chat
 - [ ] After GoDaddy verification: switch From/SMTP login to `pipquiz.com`, confirm SPF/DKIM/DMARC, send one real verification email
 
@@ -56,9 +56,9 @@ The remaining work was authorized together for a single review.
 
 Before a public launch. None of these blocks the local demo.
 
-- [ ] Put a proxy in front of the Next server that appends the real caller address to `X-Forwarded-For`, and check the auth limit again through it. Without one, a caller who sends that header picks their own bucket. This is the open row in [bugs.md](bugs.md).
-- [x] The API trusts `X-Forwarded-For` only from loopback, so separate containers share one bucket. Hosting is now Railway, and this is an open row in [bugs.md](bugs.md) (2026-12-03). Tracked under Railway hosting above.
-- [x] Keep the cookie keys. Railway now redeploys the API from a fresh container, so this is an open row in [bugs.md](bugs.md) (2026-12-03). Tracked under Railway hosting above.
+- [x] The Next server replaces `X-Forwarded-For` from the socket, or from `X-Real-IP` when that socket is a private proxy (2026-12-14). A caller-supplied header is not the bucket.
+- [x] The API trusts `X-Forwarded-For` from loopback and from a private-network peer (2026-12-14). A public peer is not trusted.
+- [x] Cookie keys are stored in PostgreSQL and must be encrypted in Production. A live redeploy check is still under Railway hosting above.
 - [ ] Decide whether Log out should cancel the session on the server. Today it clears the cookie in that browser only. The entry in [decisions.md](decisions.md) says why and what it would take.
 - [ ] Decide whether login also needs a limit per email. The limit today is per caller IP, so guesses spread across many addresses are not slowed.
 
@@ -94,7 +94,7 @@ Answered on 2026-11-26. The entry is in [decisions.md](decisions.md).
 
 - [x] Design shell, slice [02](prompts/02-design-shell.md)
 - [x] Parent auth, including password change, slice [03](prompts/03-parent-auth.md)
-  - [x] Settle who sets the caller IP. Handled in the API: the rightmost `X-Forwarded-For` entry, trusted only from a loopback peer. `route.ts` is unchanged, because a route handler cannot tell an invented header from a real one. What is still open is under “Left over from slice 03”.
+  - [x] Settle who sets the caller IP. The Next server replaces `X-Forwarded-For` before the API sees it. The API trusts one hop from loopback or a private-network peer (2026-12-14).
   - [x] The Testcontainers tests run the real migration runner, so a broken migration fails a test and not only `aspire run`.
 - [x] Child profiles, slice [04](prompts/04-child-profiles.md)
 

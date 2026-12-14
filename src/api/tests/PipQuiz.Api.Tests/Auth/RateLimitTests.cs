@@ -70,9 +70,9 @@ public sealed class RateLimitTests : IDisposable
     [Fact]
     public async Task A_rotating_X_Forwarded_For_from_a_non_loopback_peer_does_not_escape_the_limit()
     {
-        // The TCP peer is not loopback, so the forwarded-headers middleware ignores
-        // the X-Forwarded-For header and the limiter still buckets by 10.0.5.3.
-        var client = _factory.CreateClientWithIp("10.0.5.3");
+        // A public peer is not a proxy, so the header is ignored and the limiter
+        // still buckets by 203.0.113.3.
+        var client = _factory.CreateClientWithIp("203.0.113.3");
 
         for (var i = 0; i < 10; i++)
         {
@@ -104,6 +104,26 @@ public sealed class RateLimitTests : IDisposable
 
         // A different entry on the right, from the same loopback peer, is another caller.
         var otherCaller = await loopback.SendAsync(LoginWithForwardedFor("203.0.113.1, 198.51.100.11"));
+        Assert.Equal(HttpStatusCode.Unauthorized, otherCaller.StatusCode);
+    }
+
+    [Fact]
+    public async Task From_a_private_network_peer_the_rightmost_X_Forwarded_For_entry_is_the_bucket()
+    {
+        // Railway's web container calls the API from a private address. The header is
+        // trusted one hop, the same as loopback. Changing the left entry must not escape.
+        var web = _factory.CreateClientWithIp("10.8.8.8");
+
+        for (var i = 0; i < 10; i++)
+        {
+            var r = await web.SendAsync(LoginWithForwardedFor($"203.0.113.{i + 1}, 198.51.100.20"));
+            Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode);
+        }
+
+        var eleventh = await web.SendAsync(LoginWithForwardedFor("203.0.113.250, 198.51.100.20"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, eleventh.StatusCode);
+
+        var otherCaller = await web.SendAsync(LoginWithForwardedFor("203.0.113.1, 198.51.100.21"));
         Assert.Equal(HttpStatusCode.Unauthorized, otherCaller.StatusCode);
     }
 

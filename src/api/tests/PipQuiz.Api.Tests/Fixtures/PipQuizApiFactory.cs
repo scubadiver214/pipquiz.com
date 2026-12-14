@@ -30,6 +30,7 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
     private readonly string _environment;
     private readonly TimeProvider? _clock;
     private readonly IReadOnlyDictionary<string, string?>? _emailSettings;
+    private readonly bool _encryptKeys;
 
     /// <summary>The recording sender this factory's API wrote to. One per factory.</summary>
     public RecordingEmailSender Email { get; } = new();
@@ -51,12 +52,14 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
         string connectionString,
         string environment = "Development",
         TimeProvider? clock = null,
-        IReadOnlyDictionary<string, string?>? emailSettings = null)
+        IReadOnlyDictionary<string, string?>? emailSettings = null,
+        bool encryptKeys = true)
     {
         _connectionString = connectionString;
         _environment = environment;
         _clock = clock;
         _emailSettings = emailSettings;
+        _encryptKeys = encryptKeys;
     }
 
     /// <summary>Standard Email: section that lets a non-Development host start without SMTP settings of its own.</summary>
@@ -74,7 +77,7 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(_environment);
         builder.UseSetting("ConnectionStrings:pipquiz", _connectionString);
 
-        if (_environment == "Production")
+        if (_environment == "Production" && _encryptKeys)
             builder.UseSetting("DataProtection:CertificatePem", TestCertificate.Value);
 
         if (_emailSettings is not null)

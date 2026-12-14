@@ -26,7 +26,7 @@ describe("api proxy", () => {
     fetchMock.mockResolvedValue(Response.json({ ok: true }));
 
     const request = new NextRequest("http://web.test/api/auth/me?x=1", {
-      headers: { cookie: "pq_session=abc; pq_child=def" },
+      headers: { cookie: "pq_session=abc; pq_child=def", "x-forwarded-for": "203.0.113.10" },
     });
     const response = await GET(request, context("auth", "me"));
 
@@ -35,6 +35,7 @@ describe("api proxy", () => {
     expect(String(url)).toBe(`${API_URL}/api/auth/me?x=1`);
     const sent = new Headers(init?.headers);
     expect(sent.get("cookie")).toBe("pq_session=abc; pq_child=def");
+    expect(sent.get("x-forwarded-for")).toBe("203.0.113.10");
     expect(sent.has("host")).toBe(false);
     expect(init?.body).toBeUndefined();
   });

@@ -34,6 +34,7 @@ internal static class EmailServiceCollectionExtensions
                 {
                     options.PublicBaseUrl = "http://localhost:3000";
                 }
+                options.PublicBaseUrl = NormalizePublicBaseUrl(options.PublicBaseUrl);
             })
             .Validate(
                 options => FindProblem(options, isDevelopment) is null,
@@ -107,5 +108,17 @@ internal static class EmailServiceCollectionExtensions
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// <c>https://pipquiz.com</c> answers <c>/</c> and 404s every other path. Mail www.
+    /// </summary>
+    internal static string NormalizePublicBaseUrl(string value)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var url)) return value;
+        if (!url.Host.Equals("pipquiz.com", StringComparison.OrdinalIgnoreCase)) return value;
+        return new UriBuilder(url) { Host = "www.pipquiz.com" }.Uri.GetComponents(
+            UriComponents.Scheme | UriComponents.Host | UriComponents.Port | UriComponents.Path,
+            UriFormat.UriEscaped).TrimEnd('/');
     }
 }

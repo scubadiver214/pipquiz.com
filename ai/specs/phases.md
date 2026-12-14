@@ -29,6 +29,22 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
 
 **Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
+## Open bug fixes · 2026-12-14
+
+- [x] Mailed links whose configured host is `pipquiz.com` use `www`. This app 308s that host to `www`.
+- [x] Rate limits use one client address. A direct caller cannot invent `X-Forwarded-For`. A private-network peer is trusted one hop.
+- [x] Production refuses to start without `DataProtection:CertificatePem`. A second host with the same database and certificate still accepts the cookie.
+- [x] `pipquiz-main.png` canvas is transparent. Both copies match.
+- [ ] Apex DNS still 404s `/verify`. The forwarder is not this app.
+
+| Check | Result |
+| --- | --- |
+| `pnpm exec vitest run src/server/clientIp.test.ts src/server/apexHost.test.ts src/app/api/[...path]/route.test.ts` | 10 passed |
+| `dotnet test … --filter RateLimitTests\|EmailConfigurationTests\|Production_does_not_start_without_a_data_protection_certificate` | 18 passed |
+| `dotnet test … --filter A_new_production_host_accepts_the_previous_hosts_cookie` | 1 passed |
+| `pnpm exec tsc --noEmit` in `src/web` | exit 0 |
+| `dotnet test` excluding `RateLimitTests` (already run above) | 254 passed |
+
 ## Pip companion
 
 [Prompt 20](prompts/20-pip-companion.md) covers slices 20–26. Earlier checks below describe the state when each foundation was built.
