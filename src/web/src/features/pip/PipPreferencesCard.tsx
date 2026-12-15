@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Child } from "../children/api";
 import { pipApi, preferences, type Preferences } from "./pipApi";
 import type { Frequency } from "./pipConfig";
+import VoiceSpeedSetting from "../play/VoiceSpeedSetting";
 import ChildPanel from "./ChildPanel";
 import styles from "../progress/progress.module.css";
 
@@ -162,6 +163,7 @@ function Settings({ child }: { child: Child }) {
         <p>Turn on sound in your child’s profile to hear Pip.</p>
         {toggle("sound")}
         {toggle("narration")}
+        <VoiceSpeedSetting playerId={id} />
       </details>
       <details
         onToggle={(event) => {

@@ -7,28 +7,74 @@
     {
       "id": "shapes-sprout-3-1",
       "renderer": "choose-one",
-      "prompt": "Which shape is different?",
-      "hint": "Look at the edges and corners.",
+      "prompt": "Which shape appears only once?",
+      "hint": "Check one kind of shape at a time. Look for repeats.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "pentagon"
           },
           {
             "id": "b",
+            "label": "square"
+          },
+          {
+            "id": "c",
+            "label": "hexagon"
+          },
+          {
+            "id": "d",
+            "label": "octagon"
+          }
+        ],
+        "group": [
+          "hexagon",
+          "square",
+          "square",
+          "pentagon",
+          "octagon",
+          "pentagon",
+          "octagon"
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    },
+    {
+      "id": "shapes-sprout-3-2",
+      "renderer": "choose-one",
+      "prompt": "Which shape appears only once?",
+      "hint": "Check one kind of shape at a time. Look for repeats.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
             "label": "triangle"
+          },
+          {
+            "id": "b",
+            "label": "octagon"
           },
           {
             "id": "c",
             "label": "square"
+          },
+          {
+            "id": "d",
+            "label": "pentagon"
           }
         ],
         "group": [
+          "square",
+          "octagon",
+          "octagon",
+          "pentagon",
           "triangle",
-          "circle",
-          "triangle",
-          "triangle"
+          "pentagon",
+          "square"
         ],
         "shadow": false
       },
@@ -37,67 +83,42 @@
       }
     },
     {
-      "id": "shapes-sprout-3-2",
-      "renderer": "choose-one",
-      "prompt": "Which shape is different?",
-      "hint": "Look at the edges and corners.",
-      "config": {
-        "choices": [
-          {
-            "id": "a",
-            "label": "circle"
-          },
-          {
-            "id": "b",
-            "label": "triangle"
-          },
-          {
-            "id": "c",
-            "label": "square"
-          }
-        ],
-        "group": [
-          "square",
-          "square",
-          "triangle",
-          "square"
-        ],
-        "shadow": false
-      },
-      "answer": {
-        "choiceId": "b"
-      }
-    },
-    {
       "id": "shapes-sprout-3-3",
       "renderer": "choose-one",
-      "prompt": "Which shape is different?",
-      "hint": "Look at the edges and corners.",
+      "prompt": "Which shape appears only once?",
+      "hint": "Check one kind of shape at a time. Look for repeats.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
-          },
-          {
-            "id": "b",
             "label": "triangle"
           },
           {
+            "id": "b",
+            "label": "octagon"
+          },
+          {
             "id": "c",
+            "label": "hexagon"
+          },
+          {
+            "id": "d",
             "label": "square"
           }
         ],
         "group": [
-          "circle",
-          "circle",
-          "circle",
-          "square"
+          "octagon",
+          "hexagon",
+          "triangle",
+          "square",
+          "hexagon",
+          "triangle",
+          "octagon"
         ],
         "shadow": false
       },
       "answer": {
-        "choiceId": "c"
+        "choiceId": "d"
       }
     }
   ]

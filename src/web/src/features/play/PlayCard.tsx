@@ -1,5 +1,6 @@
 "use client";
 
+import Speak from "./Speak";
 import GameCoach from "../pip/GameCoach";
 import type { Child } from "../children/api";
 import type { ReactNode } from "react";
@@ -73,7 +74,7 @@ export default function PlayCard<Config>({ title, play, children, side, child }:
               <button disabled={play.busy} onClick={play.hint}>
                 Hint
               </button>
-              <button onClick={play.speak}>Speak</button>
+              <Speak key={item.id} playerId={child.id} parts={[item.prompt]} />
               <button disabled={play.busy} onClick={() => play.setPaused(true)}>
                 Break
               </button>

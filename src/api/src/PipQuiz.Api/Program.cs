@@ -56,6 +56,7 @@ app.MapPatternLab();
 app.MapProgressEndpoints();
 app.MapAvatarEndpoints();
 app.MapReports();
+await PipQuiz.Api.StarWatch.WatchEndpoints.MapAsync(app);
 
 app.Run();
 

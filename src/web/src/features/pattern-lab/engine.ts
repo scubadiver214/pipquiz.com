@@ -184,12 +184,21 @@ export function signature(puzzle: Puzzle) {
   return [puzzle.columns, puzzle.slots.join(""), ...puzzle.target].join("/");
 }
 
-export function freshPuzzle(tier: number, seed: number, recent: readonly string[]) {
+// Pick harder boards without changing the layout of any saved seed.
+export function freshPuzzle(tier: number, seed: number, recent: readonly string[], band?: "sprout" | "scout") {
+  let fallback: Puzzle | undefined;
   for (let i = 0; i < 24; i++) {
     const candidate = generate(tier, seed);
-    if (!recent.includes(signature(candidate))) return candidate;
+    if (!recent.includes(signature(candidate))) {
+      if (!band) return candidate;
+      fallback ??= candidate;
+      const rotations = candidate.target.filter(pattern => !candidate.tiles.includes(pattern)).length;
+      const minimum = band === "scout" && tier > 0 ? tier + 1 : 1;
+      if (candidate.tiles.length >= 3 && rotations >= minimum) return candidate;
+    }
     seed = (seed % 0x7fffffff) + 1;
   }
+  if (fallback) return fallback;
   throw Error("No fresh target");
 }
 

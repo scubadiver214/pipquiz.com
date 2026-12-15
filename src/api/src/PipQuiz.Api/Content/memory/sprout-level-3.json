@@ -8,10 +8,13 @@
       "id": "memory-sprout-3-1",
       "renderer": "sequence",
       "prompt": "Watch the flowers. Tap them in order.",
-      "hint": "Watch again",
+      "hint": "Group the colors into pairs. Say each pair in order.",
       "config": {
         "sequence": [
           "yellow",
+          "green",
+          "blue",
+          "red",
           "green",
           "blue"
         ]
@@ -19,6 +22,9 @@
       "answer": {
         "sequence": [
           "yellow",
+          "green",
+          "blue",
+          "red",
           "green",
           "blue"
         ]
@@ -28,19 +34,25 @@
       "id": "memory-sprout-3-2",
       "renderer": "sequence",
       "prompt": "Watch the flowers. Tap them in order.",
-      "hint": "Watch again",
+      "hint": "Group the colors into pairs. Say each pair in order.",
       "config": {
         "sequence": [
-          "blue",
           "red",
-          "blue"
+          "blue",
+          "green",
+          "yellow",
+          "blue",
+          "red"
         ]
       },
       "answer": {
         "sequence": [
-          "blue",
           "red",
-          "blue"
+          "blue",
+          "green",
+          "yellow",
+          "blue",
+          "red"
         ]
       }
     },
@@ -48,19 +60,25 @@
       "id": "memory-sprout-3-3",
       "renderer": "sequence",
       "prompt": "Watch the flowers. Tap them in order.",
-      "hint": "Watch again",
+      "hint": "Group the colors into pairs. Say each pair in order.",
       "config": {
         "sequence": [
           "blue",
+          "red",
+          "blue",
           "green",
-          "red"
+          "yellow",
+          "green"
         ]
       },
       "answer": {
         "sequence": [
           "blue",
+          "red",
+          "blue",
           "green",
-          "red"
+          "yellow",
+          "green"
         ]
       }
     }

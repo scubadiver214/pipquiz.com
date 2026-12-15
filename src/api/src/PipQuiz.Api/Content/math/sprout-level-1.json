@@ -7,25 +7,30 @@
     {
       "id": "math-sprout-1-1",
       "renderer": "choose-one",
-      "prompt": "Count the coins.",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "8 + 5 = ? How many coins?",
+      "hint": "Make a ten first. Then add the rest.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "3"
+            "label": "12"
           },
           {
             "id": "b",
-            "label": "2"
+            "label": "13"
           },
           {
             "id": "c",
-            "label": "1"
+            "label": "14"
+          },
+          {
+            "id": "d",
+            "label": "15"
           }
         ],
-        "count": 2,
-        "change": 0
+        "expression": "8 + 5",
+        "count": 8,
+        "change": 5
       },
       "answer": {
         "choiceId": "b"
@@ -34,25 +39,30 @@
     {
       "id": "math-sprout-1-2",
       "renderer": "choose-one",
-      "prompt": "Count the coins.",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "9 + 7 = ? How many coins?",
+      "hint": "Make a ten first. Then add the rest.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "4"
+            "label": "16"
           },
           {
             "id": "b",
-            "label": "3"
+            "label": "15"
           },
           {
             "id": "c",
-            "label": "5"
+            "label": "18"
+          },
+          {
+            "id": "d",
+            "label": "17"
           }
         ],
-        "count": 4,
-        "change": 0
+        "expression": "9 + 7",
+        "count": 9,
+        "change": 7
       },
       "answer": {
         "choiceId": "a"
@@ -61,25 +71,30 @@
     {
       "id": "math-sprout-1-3",
       "renderer": "choose-one",
-      "prompt": "Count the coins.",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "6 + 9 = ? How many coins?",
+      "hint": "Make a ten first. Then add the rest.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "4"
+            "label": "14"
           },
           {
             "id": "b",
-            "label": "6"
+            "label": "16"
           },
           {
             "id": "c",
-            "label": "5"
+            "label": "15"
+          },
+          {
+            "id": "d",
+            "label": "13"
           }
         ],
-        "count": 5,
-        "change": 0
+        "expression": "6 + 9",
+        "count": 6,
+        "change": 9
       },
       "answer": {
         "choiceId": "c"

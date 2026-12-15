@@ -1,3 +1,5 @@
+import { getPlayer } from "@/features/star-watch/server";
+import VisitOffer from "@/features/star-watch/VisitOffer";
 import BonusSection from "@/features/bonus/BonusSection";
 import PencilKid,{starter} from "@/features/avatar/PencilKid";
 import {StudioProgress,Badges} from "@/features/progress/Rewards";
@@ -9,7 +11,7 @@ import PlayAs from "@/features/children/PlayAs";
 import { getHub } from "@/features/hub/server";
 import styles from "@/features/hub/hub.module.css";
 
-export default async function HubPage({ searchParams }: { searchParams: Promise<{ choose?: string }> }) {
+export default async function HubPage({ searchParams }: { searchParams: Promise<{ choose?: string; skipWatch?: string }> }) {
   const choose = (await searchParams).choose === "1";
   const hub = choose ? null : await getHub();
   if (!hub) {
@@ -32,6 +34,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
     );
   }
 
+  const offer = (await searchParams).skipWatch ? null : await getPlayer(hub.child.id);
   const complete = hub.plan.length > 0 && hub.plan.every(activity => activity.done);
   return (
     <div className={styles.hub}>
@@ -39,6 +42,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
         <h1>Today for {hub.child.displayName}{complete && <span>Today is done.</span>}</h1>
         <Link className={styles.switch} href="/hub?choose=1"><Icon name="doubleUser" /> Switch player</Link>
       </div>
+      {offer?.available && <VisitOffer id={offer.id} first={offer.first} />}
       <p className={styles.intro}>{complete
         ? "Nice work! Come back tomorrow for another pair, or pick a favorite below."
         : "Pick either game to start, or choose from All activities below. You can stop after any level."}</p>

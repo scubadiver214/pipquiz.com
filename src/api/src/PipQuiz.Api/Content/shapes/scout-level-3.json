@@ -7,29 +7,80 @@
     {
       "id": "shapes-scout-3-1",
       "renderer": "choose-one",
-      "prompt": "Which shape is different?",
-      "hint": "Look at the edges and corners.",
+      "prompt": "Which shape appears only once?",
+      "hint": "Check one kind of shape at a time. Look for repeats.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
-          },
-          {
-            "id": "b",
             "label": "triangle"
           },
           {
+            "id": "b",
+            "label": "octagon"
+          },
+          {
             "id": "c",
+            "label": "pentagon"
+          },
+          {
+            "id": "d",
+            "label": "hexagon"
+          }
+        ],
+        "group": [
+          "pentagon",
+          "octagon",
+          "hexagon",
+          "octagon",
+          "triangle",
+          "triangle",
+          "hexagon",
+          "hexagon",
+          "triangle",
+          "octagon"
+        ],
+        "shadow": false
+      },
+      "answer": {
+        "choiceId": "c"
+      }
+    },
+    {
+      "id": "shapes-scout-3-2",
+      "renderer": "choose-one",
+      "prompt": "Which shape appears only once?",
+      "hint": "Check one kind of shape at a time. Look for repeats.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "pentagon"
+          },
+          {
+            "id": "b",
+            "label": "hexagon"
+          },
+          {
+            "id": "c",
+            "label": "octagon"
+          },
+          {
+            "id": "d",
             "label": "square"
           }
         ],
         "group": [
-          "triangle",
-          "circle",
-          "triangle",
-          "triangle",
-          "triangle"
+          "hexagon",
+          "hexagon",
+          "pentagon",
+          "square",
+          "octagon",
+          "square",
+          "square",
+          "hexagon",
+          "octagon",
+          "octagon"
         ],
         "shadow": false
       },
@@ -38,69 +89,45 @@
       }
     },
     {
-      "id": "shapes-scout-3-2",
-      "renderer": "choose-one",
-      "prompt": "Which shape is different?",
-      "hint": "Look at the edges and corners.",
-      "config": {
-        "choices": [
-          {
-            "id": "a",
-            "label": "circle"
-          },
-          {
-            "id": "b",
-            "label": "triangle"
-          },
-          {
-            "id": "c",
-            "label": "square"
-          }
-        ],
-        "group": [
-          "square",
-          "square",
-          "triangle",
-          "square",
-          "square"
-        ],
-        "shadow": false
-      },
-      "answer": {
-        "choiceId": "b"
-      }
-    },
-    {
       "id": "shapes-scout-3-3",
       "renderer": "choose-one",
-      "prompt": "Which shape is different?",
-      "hint": "Look at the edges and corners.",
+      "prompt": "Which shape appears only once?",
+      "hint": "Check one kind of shape at a time. Look for repeats.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
-          },
-          {
-            "id": "b",
             "label": "triangle"
           },
           {
-            "id": "c",
+            "id": "b",
             "label": "square"
+          },
+          {
+            "id": "c",
+            "label": "octagon"
+          },
+          {
+            "id": "d",
+            "label": "hexagon"
           }
         ],
         "group": [
-          "circle",
-          "circle",
-          "circle",
           "square",
-          "circle"
+          "triangle",
+          "hexagon",
+          "octagon",
+          "square",
+          "octagon",
+          "square",
+          "triangle",
+          "octagon",
+          "triangle"
         ],
         "shadow": false
       },
       "answer": {
-        "choiceId": "c"
+        "choiceId": "d"
       }
     }
   ]

@@ -15,7 +15,7 @@ const FACTS: readonly { icon: IconName; title: string; text: string; tint: strin
   {
     icon: "doubleUser",
     title: "Two age bands",
-    text: "Sprout for ages 4 to 6. Scout for ages 7 to 10.",
+    text: "Sprout for ages 7 to 9. Scout for ages 10 to 12.",
     tint: "rgba(103, 84, 233, 0.14)",
     color: "var(--pq-purple)",
   },

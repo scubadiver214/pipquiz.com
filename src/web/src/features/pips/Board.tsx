@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Speak from "../play/Speak";
 import Icon from "@/components/Icon";
 import { Pip } from "../bonus/Pip";
 import { findValidAnswers, type NumberGroup, type Operation, type Tier } from "./engine";
@@ -77,27 +78,13 @@ function Tiles({ group, dots, wrong, highlight, solved, choose }: TilesProps) {
   );
 }
 
-function Speak({ text }: { text: string }) {
-  const [failed, setFailed] = useState(false);
-  function speak() {
-    if (!window.speechSynthesis) return setFailed(true);
-    window.speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(text);
-    voice.lang = "en-US";
-    voice.onerror = (e) => {
-      if (e.error !== "interrupted" && e.error !== "canceled") setFailed(true);
-    };
-    window.speechSynthesis.speak(voice);
-  }
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
-  return failed ? <span role="status">Read aloud unavailable.</span> : <button onClick={speak}>Speak</button>;
-}
-
 export function Tutorial({
+  playerId,
   operation,
   start,
   resume,
 }: {
+  playerId?: string;
   operation: Operation;
   start: () => void;
   resume: boolean;
@@ -142,7 +129,7 @@ export function Tutorial({
         </div>
       ) : (
         <div className={styles.row}>
-          <Speak text={prompt} />
+          <Speak playerId={playerId} parts={[prompt]} />
           <button onClick={start}>Skip example</button>
         </div>
       )}
@@ -186,13 +173,14 @@ function Collection({ round }: { round: RoundState }) {
 }
 
 type BoardProps = {
+  playerId?: string;
   round: RoundState;
   move: (move: PlayerMove) => void;
   sound: boolean;
   toggleSound?: () => void;
 };
 
-export function Board({ round, move, sound, toggleSound }: BoardProps) {
+export function Board({ playerId, round, move, sound, toggleSound }: BoardProps) {
   const { puzzle, index, phase, hintLevel, wrong } = round;
   const { operation, tier } = puzzle.config;
   const group = currentGroup(round);
@@ -209,6 +197,12 @@ export function Board({ round, move, sound, toggleSound }: BoardProps) {
     `Try ${choices.join(" or ")}. Look for a pair that makes one of them.`,
     `Start with ${a.value}. What can you ${sum ? "add to" : "multiply by"} it?`,
     equation,
+  ];
+  const spokenHints = [
+    [],
+    ["Try", choices[0], "or", choices[1], "Look for a pair that makes one of them."],
+    ["Start with", a.value, sum ? "What can you add to it?" : "What can you multiply by it?"],
+    [a.value, sum ? "plus" : "times", b.value, "equals", answer.value],
   ];
   const marked =
     solved || hintLevel === 3
@@ -271,8 +265,9 @@ export function Board({ round, move, sound, toggleSound }: BoardProps) {
                   </button>
                 )}
                 <Speak
-                  key={index}
-                  text={`${label}. ${prompt} ${group.map((c) => c.value).join(", ")}. ${hints[hintLevel]}`}
+                  playerId={playerId}
+                  key={`${index}-${hintLevel}`}
+                  parts={[label, prompt, ...group.map(c => c.value), ...spokenHints[hintLevel]]}
                 />
                 {toggleSound && (
                   <button aria-pressed={sound} onClick={toggleSound}>

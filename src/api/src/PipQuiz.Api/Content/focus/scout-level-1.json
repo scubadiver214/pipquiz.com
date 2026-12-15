@@ -10,10 +10,27 @@
       "prompt": "Find the hollow star.",
       "hint": "Look for a star with an empty middle.",
       "config": {
-        "cells": ["star", "star", "star-dim", "star"]
+        "cells": [
+          "sun",
+          "sun",
+          "cloud",
+          "moon",
+          "star",
+          "moon",
+          "sun",
+          "star-dim",
+          "sun",
+          "moon",
+          "star",
+          "moon",
+          "moon",
+          "star",
+          "star",
+          "moon"
+        ]
       },
       "answer": {
-        "index": 2
+        "index": 7
       }
     },
     {
@@ -22,10 +39,27 @@
       "prompt": "Find the spiral shell.",
       "hint": "Look for a shape that curls inward.",
       "config": {
-        "cells": ["spiral", "coral", "coral", "coral"]
+        "cells": [
+          "coral",
+          "crab",
+          "coral",
+          "coral",
+          "coral",
+          "crab",
+          "crab",
+          "crab",
+          "fish",
+          "spiral",
+          "crab",
+          "crab",
+          "crab",
+          "crab",
+          "crab",
+          "crab"
+        ]
       },
       "answer": {
-        "index": 0
+        "index": 9
       }
     },
     {
@@ -34,10 +68,27 @@
       "prompt": "Find the maple leaf.",
       "hint": "Look for the leaf with several pointed tips.",
       "config": {
-        "cells": ["leaf", "leaf", "leaf", "maple"]
+        "cells": [
+          "butterfly",
+          "butterfly",
+          "seedling",
+          "leaf",
+          "leaf",
+          "seedling",
+          "flower",
+          "butterfly",
+          "seedling",
+          "seedling",
+          "butterfly",
+          "flower",
+          "leaf",
+          "flower",
+          "leaf",
+          "maple"
+        ]
       },
       "answer": {
-        "index": 3
+        "index": 15
       }
     }
   ]

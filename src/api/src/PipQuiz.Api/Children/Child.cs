@@ -54,8 +54,8 @@ internal sealed record PatchChildRequest(
     bool? SoundOn);
 
 /// <summary>
-/// Age band constants. The two allowed values match the plan's Sprout (ages 4–6) and
-/// Scout (ages 7–10) and the <c>children_age_band_check</c> constraint on the table.
+/// Age band constants. The two allowed values represent Sprout (ages 7–9) and
+/// Scout (ages 10–12) and the <c>children_age_band_check</c> constraint on the table.
 /// </summary>
 internal static class AgeBands
 {

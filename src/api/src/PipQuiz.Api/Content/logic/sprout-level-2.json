@@ -7,46 +7,54 @@
     {
       "id": "logic-sprout-2-1",
       "renderer": "choose-one",
-      "prompt": "sun, moon, sun, moon, sun, ?",
-      "hint": "Say the first two words again.",
+      "prompt": "4, 7, 10, 13, ?",
+      "hint": "Compare each pair of neighbors.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "sun"
+            "label": "14"
           },
           {
             "id": "b",
-            "label": "moon"
+            "label": "15"
           },
           {
             "id": "c",
-            "label": "rain"
+            "label": "16"
+          },
+          {
+            "id": "d",
+            "label": "17"
           }
         ]
       },
       "answer": {
-        "choiceId": "b"
+        "choiceId": "c"
       }
     },
     {
       "id": "logic-sprout-2-2",
       "renderer": "choose-one",
-      "prompt": "clap, tap, clap, tap, clap, ?",
-      "hint": "Say the first two words again.",
+      "prompt": "25, 21, 17, 13, ?",
+      "hint": "Count back by the same amount each time.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "tap"
+            "label": "9"
           },
           {
             "id": "b",
-            "label": "hop"
+            "label": "10"
           },
           {
             "id": "c",
-            "label": "clap"
+            "label": "8"
+          },
+          {
+            "id": "d",
+            "label": "7"
           }
         ]
       },
@@ -57,26 +65,30 @@
     {
       "id": "logic-sprout-2-3",
       "renderer": "choose-one",
-      "prompt": "fish, shell, fish, shell, fish, ?",
-      "hint": "Say the first two words again.",
+      "prompt": "3, 6, 5, 8, 7, 10, ?",
+      "hint": "The jumps alternate. Compare the first two jumps.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "crab"
+            "label": "13"
           },
           {
             "id": "b",
-            "label": "fish"
+            "label": "11"
           },
           {
             "id": "c",
-            "label": "shell"
+            "label": "8"
+          },
+          {
+            "id": "d",
+            "label": "9"
           }
         ]
       },
       "answer": {
-        "choiceId": "c"
+        "choiceId": "d"
       }
     }
   ]

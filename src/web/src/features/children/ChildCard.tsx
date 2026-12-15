@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Icon from "@/components/Icon";
+import PencilKid, { starter } from "../avatar/PencilKid";
+import type { FocusSummary } from "../star-watch/server";
 import PlayAs from "./PlayAs";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -15,9 +18,13 @@ import { ageBandLabel } from "./validation";
 /** Parent controls for a profile. Choosing Play as leaves this page and locks Account. */
 export default function ChildCard({
   child,
+  focusEnabled,
+  focus,
   onChange,
 }: {
   child: Child;
+  focusEnabled?: boolean;
+  focus?: FocusSummary;
   onChange: () => Promise<void> | void;
 }) {
   const [mode, setMode] = useState<"view" | "edit" | "confirmDelete">("view");
@@ -45,7 +52,9 @@ export default function ChildCard({
       elevation={0}
       sx={{
         p: 2.5,
-        borderRadius: 2,
+        alignSelf: "start",
+        borderRadius: "var(--pq-radius-card)",
+        boxShadow: "0 8px 20px rgb(56 84 105 / 6%)",
         border: "1px solid rgba(22, 22, 31, 0.1)",
         bgcolor: "background.paper",
       }}
@@ -53,23 +62,33 @@ export default function ChildCard({
       <Box
         sx={{
           display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
-          alignItems: { sm: "center" },
+          flexDirection: "column",
+          alignItems: "stretch",
           gap: 2,
         }}
       >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        {focus ? <PencilKid look={focus.avatar ?? starter} size={68} /> : (
+          <Box sx={{ bgcolor: "#e8f8f2", color: "#157559", width: 56, height: 56,
+            display: "grid", placeItems: "center", borderRadius: "50%" }}>
+            <Icon name="boy" size={30} />
+          </Box>
+        )}
+        <Box sx={{ minWidth: 0 }}>
           <Typography variant="h4" component="h3" sx={{ mb: 0.25 }}>
             {child.displayName}
           </Typography>
           <Typography sx={{ color: "text.secondary", fontSize: "0.9375rem" }}>
             {ageBandLabel(child.ageBand)}
           </Typography>
+          {focus && <Typography variant="body2">{focus.description}</Typography>}
         </Box>
 
         {mode === "view" ? (
-          <Box sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 1 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, pt: 2, borderTop: "1px solid #e4e1ee" }}>
             <PlayAs child={child} />
+            {focusEnabled && <Button href={"/account/focus?child=" + child.id} variant="outlined">
+              Focus &amp; Growth{focus && " · " + focus.action}
+            </Button>}
             <Button
               type="button"
               variant="outlined"

@@ -10,7 +10,7 @@
       "prompt": "Two warm oat cookies are cooling on Pip’s windowsill. There’s a knock at the door.",
       "hint": "Think about how both friends feel.",
       "config": {
-        "textSprout": "Pip baked two cookies.",
+        "textSprout": "Two cookies cool by the window. Someone knocks.",
         "textScout": "Two warm oat cookies are cooling on Pip’s windowsill. There’s a knock at the door.",
         "choices": [
           {
@@ -38,15 +38,23 @@
     {
       "id": "story-scout-1-2",
       "renderer": "story",
-      "prompt": "Jo waves from the garden, carrying an empty plate.",
-      "hint": "Think about how both friends feel.",
+      "prompt": "Jo waves from the garden. Yesterday Pip promised a taste of the new recipe. Which detail best explains the empty plate?",
+      "hint": "Look for a clue about sharing food.",
       "config": {
-        "textSprout": "It’s Jo!",
-        "textScout": "Jo waves from the garden, carrying an empty plate.",
+        "textSprout": "Jo waves from the garden with an empty plate. What suggests Jo came for a snack?",
+        "textScout": "Jo waves from the garden. Yesterday Pip promised a taste of the new recipe. Which detail best explains the empty plate?",
         "choices": [
           {
             "id": "a",
-            "label": "Welcome Jo in"
+            "label": "Yesterday’s promise"
+          },
+          {
+            "id": "b",
+            "label": "The time of day"
+          },
+          {
+            "id": "c",
+            "label": "The shape of the plate"
           }
         ],
         "next": {
@@ -63,19 +71,23 @@
     {
       "id": "story-scout-1-3",
       "renderer": "story",
-      "prompt": "Jo has a glass of milk but no cookie. Pip sets both cookies on the table.",
-      "hint": "Think about how both friends feel.",
+      "prompt": "Pip has two cookies. Jo wants to taste both flavors. How can they each try both and get an equal share?",
+      "hint": "Make sure both friends get the same amount.",
       "config": {
-        "textSprout": "Jo has no cookie.",
-        "textScout": "Jo has a glass of milk but no cookie. Pip sets both cookies on the table.",
+        "textSprout": "Jo has milk but no cookie. How can Pip split two cookies equally with Jo?",
+        "textScout": "Pip has two cookies. Jo wants to taste both flavors. How can they each try both and get an equal share?",
         "choices": [
           {
             "id": "a",
-            "label": "Share one"
+            "label": "Split each cookie in half"
           },
           {
             "id": "b",
-            "label": "Keep both"
+            "label": "Give Jo one whole cookie"
+          },
+          {
+            "id": "c",
+            "label": "Give Jo half of one cookie"
           }
         ],
         "next": {
@@ -93,15 +105,15 @@
     {
       "id": "story-scout-1-4",
       "renderer": "story",
-      "prompt": "Jo looks down at the empty plate. Pip still has time to offer a cookie.",
+      "prompt": "Jo wants to try both flavors. How can they share equally?",
       "hint": "Think about how both friends feel.",
       "config": {
-        "textSprout": "Jo looks sad. Try again?",
-        "textScout": "Jo looks down at the empty plate. Pip still has time to offer a cookie.",
+        "textSprout": "Jo still has an empty plate. How can they share equally?",
+        "textScout": "Jo wants to try both flavors. How can they share equally?",
         "choices": [
           {
             "id": "a",
-            "label": "Offer one to Jo"
+            "label": "Divide both cookies equally"
           }
         ],
         "next": {
@@ -118,23 +130,23 @@
     {
       "id": "story-scout-1-5",
       "renderer": "story",
-      "prompt": "Pip started with two cookies and gave one to Jo. How many does Pip have left?",
-      "hint": "Count what Pip keeps.",
+      "prompt": "Pip and Jo each get half of each cookie. Pip eats one of those halves. What fraction of the original two cookies is left on Pip’s plate?",
+      "hint": "Think about how many equal pieces made up the whole batch.",
       "config": {
-        "textSprout": "Two cookies. Give one. How many are left?",
-        "textScout": "Pip started with two cookies and gave one to Jo. How many does Pip have left?",
+        "textSprout": "Each friend gets one cookie. What fraction of the two cookies is left for Pip?",
+        "textScout": "Pip and Jo each get half of each cookie. Pip eats one of those halves. What fraction of the original two cookies is left on Pip’s plate?",
         "choices": [
           {
             "id": "a",
-            "label": "2"
+            "label": "One half"
           },
           {
             "id": "b",
-            "label": "1"
+            "label": "One quarter"
           },
           {
             "id": "c",
-            "label": "0"
+            "label": "Three quarters"
           }
         ],
         "next": {
@@ -151,46 +163,56 @@
     {
       "id": "story-scout-1-6",
       "renderer": "story",
-      "prompt": "Jo pours milk for Pip. What could Pip say at the table?",
-      "hint": "Think about how both friends feel.",
+      "prompt": "Jo quietly pushes the last glass of milk toward Pip and glances at the empty jug. Which reply checks what Jo wants without assuming?",
+      "hint": "Look for a thank you and a question.",
       "config": {
-        "textSprout": "Jo passes the milk.",
-        "textScout": "Jo pours milk for Pip. What could Pip say at the table?",
+        "textSprout": "Jo pours the last of the milk for Pip. Which reply thanks Jo and offers to share?",
+        "textScout": "Jo quietly pushes the last glass of milk toward Pip and glances at the empty jug. Which reply checks what Jo wants without assuming?",
         "choices": [
           {
             "id": "a",
-            "label": "Thank you!"
+            "label": "Thanks. Would you like some too?"
           },
           {
             "id": "b",
-            "label": "Thanks, Jo!"
+            "label": "I know you don’t like milk."
+          },
+          {
+            "id": "c",
+            "label": "You clearly want it back."
           }
         ],
         "next": {
-          "a": "story-scout-1-7",
-          "b": "story-scout-1-7"
+          "a": "story-scout-1-7"
         },
         "illustration": "shared"
       },
       "answer": {
         "accepted": [
-          "a",
-          "b"
+          "a"
         ]
       }
     },
     {
       "id": "story-scout-1-7",
       "renderer": "story",
-      "prompt": "Two little star-shaped crumbs are left. Pip and Jo make a wish together.",
-      "hint": "Think about how both friends feel.",
+      "prompt": "Two crumbs look like stars. Pip sketches them beside the recipe and writes “double next time.” How many cookies would the new batch make?",
+      "hint": "Use the clues in the last sentence.",
       "config": {
-        "textSprout": "Crumbs look like stars!",
-        "textScout": "Two little star-shaped crumbs are left. Pip and Jo make a wish together.",
+        "textSprout": "Two crumbs look like stars. Pip closes both eyes and whispers a hope. What is Pip doing?",
+        "textScout": "Two crumbs look like stars. Pip sketches them beside the recipe and writes “double next time.” How many cookies would the new batch make?",
         "choices": [
           {
             "id": "a",
-            "label": "Make a wish"
+            "label": "Four"
+          },
+          {
+            "id": "b",
+            "label": "Two"
+          },
+          {
+            "id": "c",
+            "label": "Six"
           }
         ],
         "next": {
@@ -210,7 +232,7 @@
       "prompt": "Pip and Jo draw two stars for their next cookie recipe. The end.",
       "hint": "Think about how both friends feel.",
       "config": {
-        "textSprout": "Two friends. Two stars.",
+        "textSprout": "Pip and Jo plan a batch of star cookies for tomorrow. The end.",
         "textScout": "Pip and Jo draw two stars for their next cookie recipe. The end.",
         "choices": [
           {

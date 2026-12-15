@@ -5,6 +5,8 @@
   "packageManager": "pnpm@11.18.0",
   "scripts": {
     "dev": "next dev",
+    "demo:focus": "PIPQUIZ_FOCUS_DEMO=1 vite --config dev/focus/vite.config.mjs",
+    "test:focus": "playwright test --config dev/focus/playwright.config.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

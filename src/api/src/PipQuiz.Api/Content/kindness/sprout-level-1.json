@@ -8,27 +8,30 @@
       "id": "kindness-sprout-1-1",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Decline without judging their lunch.",
       "config": {
-        "scene": "A friend offers you a roll.",
+        "scene": "A friend offers half a sandwich. You already ate.",
         "choices": [
           {
             "id": "a",
-            "label": "Yes, thank you"
+            "label": "I’d rather have yours."
           },
           {
             "id": "b",
-            "label": "Yes please"
+            "label": "No thanks, I’m full."
           },
           {
             "id": "c",
-            "label": "Give me that"
+            "label": "I’ll take it and leave it."
+          },
+          {
+            "id": "d",
+            "label": "You should eat less."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
           "b"
         ]
       }
@@ -37,28 +40,31 @@
       "id": "kindness-sprout-1-2",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Keep your promise and include Sam.",
       "config": {
-        "scene": "Grandma offers you soup.",
+        "scene": "Sam saved a seat for you. You promised to sit with Lee.",
         "choices": [
           {
             "id": "a",
-            "label": "Hurry up!"
+            "label": "Lee can sit alone."
           },
           {
             "id": "b",
-            "label": "Yes ma’am"
+            "label": "I’ll tell Lee you made me."
           },
           {
             "id": "c",
-            "label": "Yes, please"
+            "label": "Save two more just in case."
+          },
+          {
+            "id": "d",
+            "label": "I promised Lee. Can we all sit together?"
           }
         ]
       },
       "answer": {
         "accepted": [
-          "b",
-          "c"
+          "d"
         ]
       }
     },
@@ -66,28 +72,31 @@
       "id": "kindness-sprout-1-3",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Explain what you still need.",
       "config": {
-        "scene": "Someone fills your cup.",
+        "scene": "Someone is about to clear your plate. You’re still eating.",
         "choices": [
           {
             "id": "a",
-            "label": "Thanks!"
+            "label": "Could you leave mine a little longer, please?"
           },
           {
             "id": "b",
-            "label": "More, now!"
+            "label": "You never listen."
           },
           {
             "id": "c",
-            "label": "Thank you"
+            "label": "Why are you so fast?"
+          },
+          {
+            "id": "d",
+            "label": "Everyone should stop clearing."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "c"
+          "a"
         ]
       }
     }

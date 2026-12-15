@@ -7,54 +7,25 @@
     {
       "id": "logic-scout-2-1",
       "renderer": "choose-one",
-      "prompt": "1, 3, 5, ?",
-      "hint": "Add 2 each time.",
+      "prompt": "2, 5, 10, 17, 26, ?",
+      "hint": "Compare the jumps. How do they grow?",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "7"
+            "label": "35"
           },
           {
             "id": "b",
-            "label": "6"
+            "label": "36"
           },
           {
             "id": "c",
-            "label": "8"
+            "label": "37"
           },
           {
             "id": "d",
-            "label": "9"
-          }
-        ]
-      },
-      "answer": {
-        "choiceId": "a"
-      }
-    },
-    {
-      "id": "logic-scout-2-2",
-      "renderer": "choose-one",
-      "prompt": "2, 5, 8, ?",
-      "hint": "Add 3 each time.",
-      "config": {
-        "choices": [
-          {
-            "id": "a",
-            "label": "12"
-          },
-          {
-            "id": "b",
-            "label": "13"
-          },
-          {
-            "id": "c",
-            "label": "11"
-          },
-          {
-            "id": "d",
-            "label": "10"
+            "label": "39"
           }
         ]
       },
@@ -63,32 +34,61 @@
       }
     },
     {
-      "id": "logic-scout-2-3",
+      "id": "logic-scout-2-2",
       "renderer": "choose-one",
-      "prompt": "3, 5, 7, ?",
-      "hint": "Add 2 each time.",
+      "prompt": "5, 10, 7, 14, 11, 22, ?",
+      "hint": "Look for two operations that alternate.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "8"
+            "label": "19"
           },
           {
             "id": "b",
-            "label": "9"
+            "label": "25"
           },
           {
             "id": "c",
-            "label": "11"
+            "label": "18"
           },
           {
             "id": "d",
-            "label": "10"
+            "label": "44"
           }
         ]
       },
       "answer": {
-        "choiceId": "b"
+        "choiceId": "a"
+      }
+    },
+    {
+      "id": "logic-scout-2-3",
+      "renderer": "choose-one",
+      "prompt": "2, 3, 5, 8, 13, 21, ?",
+      "hint": "Try combining the previous two numbers.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "29"
+          },
+          {
+            "id": "b",
+            "label": "32"
+          },
+          {
+            "id": "c",
+            "label": "33"
+          },
+          {
+            "id": "d",
+            "label": "34"
+          }
+        ]
+      },
+      "answer": {
+        "choiceId": "d"
       }
     }
   ]

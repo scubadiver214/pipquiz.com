@@ -8,32 +8,36 @@
       "id": "pencil-scout-2-1",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner.",
       "config": {
         "points": [
           [
-            9,
-            77
+            5,
+            80
           ],
           [
-            26,
-            21
+            20,
+            20
           ],
           [
-            42,
-            75
+            35,
+            65
           ],
           [
-            58,
-            24
+            50,
+            15
           ],
           [
-            74,
-            77
+            65,
+            85
           ],
           [
-            91,
-            21
+            80,
+            35
+          ],
+          [
+            95,
+            70
           ]
         ],
         "closed": false
@@ -41,65 +45,73 @@
       "answer": {
         "points": [
           [
-            9,
-            77
+            5,
+            80
           ],
           [
-            26,
-            21
+            20,
+            20
           ],
           [
-            42,
-            75
+            35,
+            65
           ],
           [
-            58,
-            24
+            50,
+            15
           ],
           [
-            74,
-            77
+            65,
+            85
           ],
           [
-            91,
-            21
+            80,
+            35
+          ],
+          [
+            95,
+            70
           ]
         ],
         "closed": false,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 10,
+        "coverage": 0.88
       }
     },
     {
       "id": "pencil-scout-2-2",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner.",
       "config": {
         "points": [
           [
-            91,
-            77
+            5,
+            35
           ],
           [
-            74,
-            21
-          ],
-          [
-            58,
+            20,
             75
           ],
           [
-            42,
-            24
+            35,
+            25
           ],
           [
-            26,
-            77
+            50,
+            55
           ],
           [
-            9,
-            21
+            65,
+            15
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            95,
+            45
           ]
         ],
         "closed": false
@@ -107,65 +119,77 @@
       "answer": {
         "points": [
           [
-            91,
-            77
+            5,
+            35
           ],
           [
-            74,
-            21
-          ],
-          [
-            58,
+            20,
             75
           ],
           [
-            42,
-            24
+            35,
+            25
           ],
           [
-            26,
-            77
+            50,
+            55
           ],
           [
-            9,
-            21
+            65,
+            15
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            95,
+            45
           ]
         ],
         "closed": false,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 10,
+        "coverage": 0.88
       }
     },
     {
       "id": "pencil-scout-2-3",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner.",
       "config": {
         "points": [
           [
-            9,
-            23
+            5,
+            80
           ],
           [
-            26,
-            79
+            15,
+            20
           ],
           [
-            42,
-            25
+            30,
+            75
           ],
           [
-            58,
-            76
+            45,
+            30
           ],
           [
-            74,
-            23
+            60,
+            80
           ],
           [
-            91,
-            79
+            75,
+            15
+          ],
+          [
+            85,
+            65
+          ],
+          [
+            95,
+            35
           ]
         ],
         "closed": false
@@ -173,33 +197,41 @@
       "answer": {
         "points": [
           [
-            9,
-            23
+            5,
+            80
           ],
           [
-            26,
-            79
+            15,
+            20
           ],
           [
-            42,
-            25
+            30,
+            75
           ],
           [
-            58,
-            76
+            45,
+            30
           ],
           [
-            74,
-            23
+            60,
+            80
           ],
           [
-            91,
-            79
+            75,
+            15
+          ],
+          [
+            85,
+            65
+          ],
+          [
+            95,
+            35
           ]
         ],
         "closed": false,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 10,
+        "coverage": 0.88
       }
     }
   ]

@@ -23,9 +23,9 @@ export type Game = {
   history: Result[];
 };
 
-export function newGame(): Game {
+export function newGame(tier: Tier = "tiny"): Game {
   return {
-    options: { tier: "tiny", operation: "add", timed: false },
+    options: { tier, operation: "add", timed: false },
     preferences: { sound: false, calm: false, large: false },
     round: null,
     history: [],

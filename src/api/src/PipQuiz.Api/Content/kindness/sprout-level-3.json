@@ -8,27 +8,30 @@
       "id": "kindness-sprout-3-1",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Give them a choice without drawing attention.",
       "config": {
-        "scene": "Someone is telling a story.",
+        "scene": "A new classmate eats alone. You don’t know if they want company.",
         "choices": [
           {
             "id": "a",
-            "label": "I’ll listen"
+            "label": "You must be lonely."
           },
           {
             "id": "b",
-            "label": "What happened next?"
+            "label": "Would you like company or some quiet?"
           },
           {
             "id": "c",
-            "label": "Stop talking!"
+            "label": "Everyone, look who’s alone!"
+          },
+          {
+            "id": "d",
+            "label": "I’ll move your things to our table."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
           "b"
         ]
       }
@@ -37,27 +40,30 @@
       "id": "kindness-sprout-3-2",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Keep your boundary clear and kind.",
       "config": {
-        "scene": "You need a break from the table.",
+        "scene": "A friend asks you to trade food after you already said no.",
         "choices": [
           {
             "id": "a",
-            "label": "Get out of my way!"
+            "label": "Fine, but you owe me."
           },
           {
             "id": "b",
-            "label": "May I go?"
+            "label": "Nobody likes your snack."
           },
           {
             "id": "c",
-            "label": "Excuse me"
+            "label": "No thanks. Please stop asking."
+          },
+          {
+            "id": "d",
+            "label": "I’ll ask everyone else to say no."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "b",
           "c"
         ]
       }
@@ -66,28 +72,31 @@
       "id": "kindness-sprout-3-3",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Include the helper and offer a solution.",
       "config": {
-        "scene": "A friend asks how your day went.",
+        "scene": "Your team forgot to save a plate for the helper.",
         "choices": [
           {
             "id": "a",
-            "label": "Good, and yours?"
+            "label": "You were late."
           },
           {
             "id": "b",
-            "label": "Go away!"
+            "label": "Someone else should have remembered."
           },
           {
             "id": "c",
-            "label": "Thanks for asking"
+            "label": "You can just watch."
+          },
+          {
+            "id": "d",
+            "label": "We missed you. Can we put a plate together?"
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "c"
+          "d"
         ]
       }
     }

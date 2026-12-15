@@ -8,21 +8,25 @@
       "id": "memory-scout-2-1",
       "renderer": "sequence",
       "prompt": "Watch the flowers. Tap them in order.",
-      "hint": "Watch again",
+      "hint": "Group the colors into pairs. Say each pair in order.",
       "config": {
         "sequence": [
           "green",
           "red",
+          "blue",
           "yellow",
-          "blue"
+          "red",
+          "green"
         ]
       },
       "answer": {
         "sequence": [
           "green",
           "red",
+          "blue",
           "yellow",
-          "blue"
+          "red",
+          "green"
         ]
       }
     },
@@ -30,20 +34,24 @@
       "id": "memory-scout-2-2",
       "renderer": "sequence",
       "prompt": "Watch the flowers. Tap them in order.",
-      "hint": "Watch again",
+      "hint": "Group the colors into pairs. Say each pair in order.",
       "config": {
         "sequence": [
-          "yellow",
           "blue",
           "yellow",
+          "green",
+          "yellow",
+          "blue",
           "red"
         ]
       },
       "answer": {
         "sequence": [
-          "yellow",
           "blue",
           "yellow",
+          "green",
+          "yellow",
+          "blue",
           "red"
         ]
       }
@@ -52,12 +60,14 @@
       "id": "memory-scout-2-3",
       "renderer": "sequence",
       "prompt": "Watch the flowers. Tap them in order.",
-      "hint": "Watch again",
+      "hint": "Group the colors into pairs. Say each pair in order.",
       "config": {
         "sequence": [
           "yellow",
           "red",
+          "green",
           "blue",
+          "red",
           "yellow"
         ]
       },
@@ -65,7 +75,9 @@
         "sequence": [
           "yellow",
           "red",
+          "green",
           "blue",
+          "red",
           "yellow"
         ]
       }

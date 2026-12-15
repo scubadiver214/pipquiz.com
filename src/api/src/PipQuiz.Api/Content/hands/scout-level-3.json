@@ -7,20 +7,27 @@
     {
       "id": "hands-scout-3-1",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the opposite side for each step.",
+      "hint": "Read from the start. Switch every left to right and every right to left.",
       "config": {
         "pattern": [
           "left",
+          "left",
           "right",
           "left",
-          "left"
-        ]
+          "right",
+          "right",
+          "right"
+        ],
+        "rule": "swap"
       },
       "answer": {
         "taps": [
+          "right",
+          "right",
           "left",
           "right",
+          "left",
           "left",
           "left"
         ]
@@ -29,19 +36,26 @@
     {
       "id": "hands-scout-3-2",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the opposite side for each step.",
+      "hint": "Read from the start. Switch every left to right and every right to left.",
       "config": {
         "pattern": [
+          "right",
+          "right",
           "left",
           "left",
           "right",
-          "left"
-        ]
+          "left",
+          "right"
+        ],
+        "rule": "swap"
       },
       "answer": {
         "taps": [
           "left",
+          "left",
+          "right",
+          "right",
           "left",
           "right",
           "left"
@@ -51,22 +65,29 @@
     {
       "id": "hands-scout-3-3",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the opposite side for each step.",
+      "hint": "Read from the start. Switch every left to right and every right to left.",
       "config": {
         "pattern": [
-          "right",
           "left",
           "right",
+          "right",
+          "right",
+          "left",
+          "left",
           "right"
-        ]
+        ],
+        "rule": "swap"
       },
       "answer": {
         "taps": [
           "right",
           "left",
+          "left",
+          "left",
           "right",
-          "right"
+          "right",
+          "left"
         ]
       }
     }

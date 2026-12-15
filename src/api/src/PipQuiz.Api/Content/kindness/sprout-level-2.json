@@ -8,28 +8,31 @@
       "id": "kindness-sprout-2-1",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Suggest a plan that works for both.",
       "config": {
-        "scene": "Two friends reach for the last pear.",
+        "scene": "Two people reach for the last roll. Both want some.",
         "choices": [
           {
             "id": "a",
-            "label": "Let’s share"
+            "label": "I saw it first."
           },
           {
             "id": "b",
-            "label": "You go first"
+            "label": "You had one yesterday."
           },
           {
             "id": "c",
-            "label": "Mine!"
+            "label": "Want to split it with me?"
+          },
+          {
+            "id": "d",
+            "label": "I’ll decide who gets it."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "b"
+          "c"
         ]
       }
     },
@@ -37,28 +40,31 @@
       "id": "kindness-sprout-2-2",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Take responsibility and offer a repair.",
       "config": {
-        "scene": "The rice is across the table.",
+        "scene": "You bump a tray and spill juice on a friend’s book.",
         "choices": [
           {
             "id": "a",
-            "label": "Move your plate!"
+            "label": "I’m sorry. Can I help dry it?"
           },
           {
             "id": "b",
-            "label": "Rice, please?"
+            "label": "It was only a little."
           },
           {
             "id": "c",
-            "label": "I can wait"
+            "label": "You left it too close."
+          },
+          {
+            "id": "d",
+            "label": "Let’s hide the stain."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "b",
-          "c"
+          "a"
         ]
       }
     },
@@ -66,28 +72,31 @@
       "id": "kindness-sprout-2-3",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Let the speaker finish first.",
       "config": {
-        "scene": "Your brother is using the spoon.",
+        "scene": "Jo is telling a story. You remember a funny detail.",
         "choices": [
           {
             "id": "a",
-            "label": "I’ll wait"
+            "label": "Wait, I tell it better."
           },
           {
             "id": "b",
-            "label": "I’ll grab it!"
+            "label": "That part is boring."
           },
           {
             "id": "c",
-            "label": "Me next, please"
+            "label": "Let me start over for you."
+          },
+          {
+            "id": "d",
+            "label": "Can I add something when you finish?"
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "c"
+          "d"
         ]
       }
     }

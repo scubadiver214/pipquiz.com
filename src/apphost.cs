@@ -13,9 +13,12 @@
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+// Keep the opt-in integration sandbox separate from the normal local family database.
+var mode = Environment.GetEnvironmentVariable("PIPQUIZ_FOCUS_PILOT");
+var pilot = mode is "1" or "read";
 var postgres = builder.AddPostgres("postgres")
     .WithImageTag("17")
-    .WithDataVolume("pipquiz-postgres")
+    .WithDataVolume(pilot ? "pipquiz-focus-sandbox" : "pipquiz-postgres")
     .WithPgWeb();
 
 var database = postgres.AddDatabase("pipquiz");
@@ -53,6 +56,12 @@ var web = builder.AddNextJsApp("web", "web")
     .WaitFor(api)
     .WithEnvironment("API_URL", api.GetEndpoint("http"))
     .WithExternalHttpEndpoints();
+
+if (pilot)
+{
+    api.WithEnvironment("PIPQUIZ_FOCUS_PILOT", mode!);
+    web.WithEnvironment("PIPQUIZ_FOCUS_PILOT", mode!);
+}
 
 api.WithEnvironment("Email__PublicBaseUrl", web.GetEndpoint("http"));
 

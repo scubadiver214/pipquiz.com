@@ -4,9 +4,19 @@ import { Game, Choices, type Options } from "../play/Game";
 import ui from "../play/activities.module.css";
 export default function MathPlay(props: GameProps) {
   return (
-    <Game<Options & { count: number; change: number }> {...props}>
+    <Game<Options & { count?: number; change?: number; expression: string }> {...props}>
       {(board) => {
-        const { count, change } = board.config;
+        const { count, change, expression } = board.config;
+        if (count === undefined || change === undefined || count > 20 || count + change > 20) {
+          return (
+            <>
+              <div className={ui.coins} aria-hidden="true">
+                <i /><strong>{expression} = ?</strong>
+              </div>
+              <Choices {...board} />
+            </>
+          );
+        }
         return (
           <>
             <div className={ui.coins} aria-hidden="true">

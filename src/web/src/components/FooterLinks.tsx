@@ -5,6 +5,7 @@ import Icon from "@/components/Icon";
 const links = [
   { href: "/privacy", label: "Privacy", icon: "checkCircle" },
   { href: "/about", label: "About Us", icon: "doubleUser" },
+  { href: "/blog", label: "Blog", icon: "list" },
   { href: "/contact", label: "Contact", icon: "envelope" },
 ] as const;
 
@@ -18,6 +19,7 @@ export default function FooterLinks() {
         p: 0,
         display: "flex",
         flexWrap: "wrap",
+        justifyContent: "center",
         flexShrink: 0,
         maxWidth: "100%",
         columnGap: { xs: 1.5, sm: 3 },

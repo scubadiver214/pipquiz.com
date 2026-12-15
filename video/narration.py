@@ -57,7 +57,7 @@ def narrate(selected):
             before = round(fps * (0.68 if i == 0 else 0.18))
             after = round(fps * (0.8 if scene in ["guess", "shape", "corners", "bye"] else 0.43))
             # Give children a beat to point or count before the next action.
-            if scene in {"shape", "guess", "corners", "triangle", "square", "circle", "coins", "lesson",
+            if scene in {"shape", "guess", "corners", "triangle", "square", "pentagon", "coins", "lesson",
                          "demo", "two", "break", "four", "five", "total", "bye"}:
                 after += fps
             speech = math.ceil(len(data)/unit)

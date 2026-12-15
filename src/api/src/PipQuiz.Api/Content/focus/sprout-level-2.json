@@ -10,10 +10,27 @@
       "prompt": "Find the butterfly.",
       "hint": "Look for two pairs of wings.",
       "config": {
-        "cells": ["flower", "leaf", "flower", "leaf", "flower", "butterfly", "leaf", "flower", "leaf"]
+        "cells": [
+          "leaf",
+          "leaf",
+          "butterfly",
+          "seedling",
+          "seedling",
+          "flower",
+          "leaf",
+          "seedling",
+          "flower",
+          "flower",
+          "leaf",
+          "leaf",
+          "leaf",
+          "flower",
+          "seedling",
+          "maple"
+        ]
       },
       "answer": {
-        "index": 5
+        "index": 2
       }
     },
     {
@@ -22,10 +39,27 @@
       "prompt": "Find the moon.",
       "hint": "Look for a curved crescent.",
       "config": {
-        "cells": ["star", "cloud", "star", "moon", "cloud", "star", "cloud", "star", "cloud"]
+        "cells": [
+          "cloud",
+          "cloud",
+          "sun",
+          "sun",
+          "cloud",
+          "star-dim",
+          "star-dim",
+          "moon",
+          "sun",
+          "sun",
+          "star-dim",
+          "sun",
+          "sun",
+          "sun",
+          "cloud",
+          "sun"
+        ]
       },
       "answer": {
-        "index": 3
+        "index": 7
       }
     },
     {
@@ -34,10 +68,27 @@
       "prompt": "Find the crab.",
       "hint": "Look for two pincers.",
       "config": {
-        "cells": ["coral", "fish", "coral", "fish", "coral", "fish", "coral", "crab", "fish"]
+        "cells": [
+          "coral",
+          "crab",
+          "coral",
+          "fish",
+          "spiral",
+          "coral",
+          "coral",
+          "spiral",
+          "fish",
+          "spiral",
+          "coral",
+          "fish",
+          "coral",
+          "spiral",
+          "fish",
+          "coral"
+        ]
       },
       "answer": {
-        "index": 7
+        "index": 1
       }
     }
   ]

@@ -25,7 +25,7 @@ export default function AgeBandPicker({
   name?: string;
 }) {
   return (
-    <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, mt: 2 }}>
+    <Box component="fieldset" sx={{ border: 0, minWidth: 0, p: 0, m: 0, mt: 2 }}>
       <FormLabel component="legend" sx={{ mb: 1, fontWeight: 700, color: "text.primary" }}>
         {legend}
       </FormLabel>
@@ -34,7 +34,7 @@ export default function AgeBandPicker({
         sx={{
           display: "grid",
           gap: 1.5,
-          gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))",
         }}
       >
         {AGE_BANDS.map((band) => {

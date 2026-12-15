@@ -10,10 +10,36 @@
       "prompt": "Find the star with a filled center.",
       "hint": "Compare the middle of each star.",
       "config": {
-        "cells": ["star-dim", "moon", "star-dim", "moon", "star-dim", "moon", "star", "moon", "star-dim"]
+        "cells": [
+          "moon",
+          "cloud",
+          "moon",
+          "cloud",
+          "moon",
+          "sun",
+          "sun",
+          "star",
+          "cloud",
+          "cloud",
+          "cloud",
+          "star-dim",
+          "moon",
+          "moon",
+          "sun",
+          "cloud",
+          "star-dim",
+          "star-dim",
+          "star-dim",
+          "sun",
+          "star-dim",
+          "star-dim",
+          "star-dim",
+          "moon",
+          "star-dim"
+        ]
       },
       "answer": {
-        "index": 6
+        "index": 7
       }
     },
     {
@@ -22,10 +48,36 @@
       "prompt": "Find the spiral shell among the tide-pool shapes.",
       "hint": "Follow the shell that curls inward.",
       "config": {
-        "cells": ["coral", "fish", "coral", "fish", "spiral", "coral", "coral", "fish", "coral"]
+        "cells": [
+          "fish",
+          "fish",
+          "fish",
+          "crab",
+          "fish",
+          "crab",
+          "crab",
+          "fish",
+          "coral",
+          "fish",
+          "fish",
+          "fish",
+          "fish",
+          "fish",
+          "coral",
+          "fish",
+          "fish",
+          "fish",
+          "fish",
+          "coral",
+          "fish",
+          "fish",
+          "fish",
+          "spiral",
+          "coral"
+        ]
       },
       "answer": {
-        "index": 4
+        "index": 23
       }
     },
     {
@@ -34,10 +86,36 @@
       "prompt": "Find the seedling with two leaves.",
       "hint": "Look for a pair of leaves on one stem.",
       "config": {
-        "cells": ["leaf", "maple", "seedling", "maple", "leaf", "maple", "leaf", "maple", "leaf"]
+        "cells": [
+          "maple",
+          "maple",
+          "flower",
+          "flower",
+          "butterfly",
+          "leaf",
+          "maple",
+          "flower",
+          "butterfly",
+          "flower",
+          "butterfly",
+          "flower",
+          "leaf",
+          "leaf",
+          "leaf",
+          "seedling",
+          "maple",
+          "maple",
+          "butterfly",
+          "butterfly",
+          "butterfly",
+          "leaf",
+          "leaf",
+          "butterfly",
+          "maple"
+        ]
       },
       "answer": {
-        "index": 2
+        "index": 15
       }
     }
   ]

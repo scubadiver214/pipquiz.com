@@ -208,7 +208,7 @@ public sealed class PipLearningTests : IDisposable
         Assert.Equal(HttpStatusCode.NoContent, await Help(math, "accepted", "clue", "math-sprout-1-3"));
         var focus = await Play("focus");
         Assert.Equal(HttpStatusCode.NoContent, await Help(focus, "accepted", "clue", "focus-sprout-1-1"));
-        await Solve(focus, 1, new { index = 1 });
+        await Solve(focus, 1, new { index = 7 });
 
         var prefs = await Preferences();
         Assert.Equal("visual", prefs.PreferredHelp); // The profile-wide value remains for older clients.
@@ -240,7 +240,7 @@ public sealed class PipLearningTests : IDisposable
         await Solve(math, 3, new { choiceId = "c" });
         var focus = await Play("focus");
         Assert.Equal(HttpStatusCode.NoContent, await Help(focus, "accepted", "clue", "focus-sprout-1-1"));
-        await Solve(focus, 1, new { index = 1 });
+        await Solve(focus, 1, new { index = 7 });
         await using var conn = new NpgsqlConnection(db.ConnectionString);
         await conn.ExecuteAsync("""
             INSERT INTO report_samples VALUES (@math, gen_random_uuid(), @at, 'encourage', 0, 0),

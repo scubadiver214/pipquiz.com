@@ -7,85 +7,100 @@
     {
       "id": "shapes-scout-1-1",
       "renderer": "choose-one",
-      "prompt": "Match the shadow.",
-      "hint": "Look at the edges and corners.",
+      "prompt": "Find a shape with one more side.",
+      "hint": "Count the sides of the shadow first, then use the rule.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "hexagon"
           },
           {
             "id": "b",
-            "label": "triangle"
+            "label": "octagon"
           },
           {
             "id": "c",
-            "label": "square"
-          }
-        ],
-        "group": [
-          "triangle"
-        ],
-        "shadow": true
-      },
-      "answer": {
-        "choiceId": "b"
-      }
-    },
-    {
-      "id": "shapes-scout-1-2",
-      "renderer": "choose-one",
-      "prompt": "Match the shadow.",
-      "hint": "Look at the edges and corners.",
-      "config": {
-        "choices": [
-          {
-            "id": "a",
-            "label": "circle"
+            "label": "pentagon"
           },
           {
-            "id": "b",
-            "label": "triangle"
-          },
-          {
-            "id": "c",
+            "id": "d",
             "label": "square"
           }
         ],
         "group": [
           "square"
         ],
-        "shadow": true
+        "shadow": true,
+        "rotation": 40
       },
       "answer": {
         "choiceId": "c"
       }
     },
     {
-      "id": "shapes-scout-1-3",
+      "id": "shapes-scout-1-2",
       "renderer": "choose-one",
-      "prompt": "Match the shadow.",
-      "hint": "Look at the edges and corners.",
+      "prompt": "Find a shape with two more sides.",
+      "hint": "Count the sides of the shadow first, then use the rule.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "hexagon"
           },
           {
             "id": "b",
-            "label": "triangle"
+            "label": "octagon"
           },
           {
             "id": "c",
+            "label": "pentagon"
+          },
+          {
+            "id": "d",
             "label": "square"
           }
         ],
         "group": [
-          "circle"
+          "hexagon"
         ],
-        "shadow": true
+        "shadow": true,
+        "rotation": 45
+      },
+      "answer": {
+        "choiceId": "b"
+      }
+    },
+    {
+      "id": "shapes-scout-1-3",
+      "renderer": "choose-one",
+      "prompt": "Find a shape with twice as many sides.",
+      "hint": "Count the sides of the shadow first, then use the rule.",
+      "config": {
+        "choices": [
+          {
+            "id": "a",
+            "label": "hexagon"
+          },
+          {
+            "id": "b",
+            "label": "octagon"
+          },
+          {
+            "id": "c",
+            "label": "pentagon"
+          },
+          {
+            "id": "d",
+            "label": "square"
+          }
+        ],
+        "group": [
+          "triangle"
+        ],
+        "shadow": true,
+        "rotation": 24
       },
       "answer": {
         "choiceId": "a"

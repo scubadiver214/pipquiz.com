@@ -7,40 +7,20 @@
     {
       "id": "stopgo-scout-2-1",
       "renderer": "stop-go",
-      "prompt": "Tap the star.",
-      "hint": "Take your time. Read the instruction again.",
-      "config": {
-        "pictures": [
-          {
-            "shape": "heart",
-            "word": "heart"
-          },
-          {
-            "shape": "star",
-            "word": "star"
-          }
-        ],
-        "instruction": "Tap the star.",
-        "ageBand": "scout"
-      },
-      "answer": {
-        "action": "tap",
-        "target": "star"
-      }
-    },
-    {
-      "id": "stopgo-scout-2-2",
-      "renderer": "stop-go",
       "prompt": "Wait. Keep still.",
-      "hint": "Let the picture rest.",
+      "hint": "Let the pictures rest until the next turn.",
       "config": {
         "pictures": [
           {
-            "shape": "heart",
+            "shape": "star",
             "word": "heart"
           },
           {
-            "shape": "star",
+            "shape": "heart",
+            "word": "circle"
+          },
+          {
+            "shape": "circle",
             "word": "star"
           }
         ],
@@ -53,27 +33,143 @@
       }
     },
     {
+      "id": "stopgo-scout-2-2",
+      "renderer": "stop-go",
+      "prompt": "Tap the shape circle.",
+      "hint": "Look at the outline. Ignore the letters.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "star",
+            "word": "circle"
+          },
+          {
+            "shape": "heart",
+            "word": "star"
+          },
+          {
+            "shape": "circle",
+            "word": "heart"
+          }
+        ],
+        "instruction": "Tap the shape circle.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "circle"
+      }
+    },
+    {
       "id": "stopgo-scout-2-3",
       "renderer": "stop-go",
-      "prompt": "Tap the heart.",
-      "hint": "Take your time. Read the instruction again.",
+      "prompt": "Tap the word star.",
+      "hint": "Read the letters. Ignore the outline.",
       "config": {
         "pictures": [
           {
             "shape": "heart",
+            "word": "circle"
+          },
+          {
+            "shape": "circle",
+            "word": "star"
+          },
+          {
+            "shape": "star",
+            "word": "heart"
+          }
+        ],
+        "instruction": "Tap the word star.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "star"
+      }
+    },
+    {
+      "id": "stopgo-scout-2-4",
+      "renderer": "stop-go",
+      "prompt": "Tap the shape heart.",
+      "hint": "Look at the outline. Ignore the letters.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "circle",
             "word": "heart"
           },
           {
             "shape": "star",
+            "word": "circle"
+          },
+          {
+            "shape": "heart",
             "word": "star"
           }
         ],
-        "instruction": "Tap the heart.",
+        "instruction": "Tap the shape heart.",
         "ageBand": "scout"
       },
       "answer": {
         "action": "tap",
         "target": "heart"
+      }
+    },
+    {
+      "id": "stopgo-scout-2-5",
+      "renderer": "stop-go",
+      "prompt": "Wait. Keep still.",
+      "hint": "Let the pictures rest until the next turn.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "circle",
+            "word": "star"
+          },
+          {
+            "shape": "star",
+            "word": "heart"
+          },
+          {
+            "shape": "heart",
+            "word": "circle"
+          }
+        ],
+        "instruction": "Wait. Keep still.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "wait",
+        "holdMs": 1000
+      }
+    },
+    {
+      "id": "stopgo-scout-2-6",
+      "renderer": "stop-go",
+      "prompt": "Tap the shape star.",
+      "hint": "Look at the outline. Ignore the letters.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "star",
+            "word": "heart"
+          },
+          {
+            "shape": "circle",
+            "word": "star"
+          },
+          {
+            "shape": "heart",
+            "word": "circle"
+          }
+        ],
+        "instruction": "Tap the shape star.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "star"
       }
     }
   ]

@@ -9,6 +9,7 @@ import Scallop from "@/components/Scallop";
 import { getSession } from "@/features/auth/session";
 import SessionSync from "@/features/auth/SessionSync";
 import { getChildren } from "@/features/children/server";
+import { focusEnabled } from "@/features/star-watch/server";
 import SiteNav from "@/components/SiteNav";
 import SiteHelp from "@/features/help/SiteHelp";
 
@@ -114,7 +115,7 @@ export default async function Shell({
             >
               <Box component="li" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <Icon name="star" size={14} />
-                <span>Practice and play, ages 4 to 10</span>
+                <span>Practice and play, ages 7 to 12</span>
               </Box>
               <Box
                 component="li"
@@ -184,7 +185,9 @@ export default async function Shell({
           ) : null}
           <Box sx={{ ml: "auto", flexShrink: 0 }}>
             <SiteNav
-              links={NAV_LINKS}
+              links={focusEnabled && session?.emailVerified
+                ? [...NAV_LINKS, { href: "/account/focus", label: "Focus & Growth" }]
+                : NAV_LINKS}
               cta={cta}
               tour={hideTour ? undefined : audience}
             />
@@ -198,28 +201,30 @@ export default async function Shell({
 
       <Box
         component="footer"
-        sx={{ color: "navy.main", borderTop: "1px solid rgba(56, 84, 105, 0.18)", mt: 10 }}
+        sx={{ color: "navy.main", borderTop: "1px solid rgba(56, 84, 105, 0.18)", mt: 10, py: 5 }}
       >
         <Box
           sx={{
             ...inner,
-            py: 5,
             display: "flex",
-            flexDirection: { xs: "column", md: "row" },
-            alignItems: { xs: "flex-start", md: "center" },
-            justifyContent: "space-between",
-            gap: 3,
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "center",
+            columnGap: 3,
+            rowGap: 1,
           }}
         >
-          <Box sx={{ maxWidth: 560 }}>
-            <Typography sx={{ color: "inherit", fontWeight: 500, display: "flex", gap: 1.25 }}>
-              <Icon name="heart" size={18} style={{ marginTop: 5 }} />
-              <span>
-                PipQuiz is practice and play. It is not a medical treatment and it does not diagnose
-                ADHD.
-              </span>
+          <Box sx={{ display: "grid", gap: 0.5, minWidth: 0, textAlign: "center", textWrap: "pretty" }}>
+            <Typography variant="body2" sx={{ color: "inherit", fontWeight: 500, px: "26px" }}>
+              <Box component="span" sx={{ display: "inline-block", position: "relative" }}>
+                <Icon name="heart" size={18} style={{ position: "absolute", right: "100%", marginRight: 8, top: 2 }} />
+                <span>
+                  PipQuiz is practice and play. It is not a medical treatment and it does not diagnose
+                  ADHD.
+                </span>
+              </Box>
             </Typography>
-            <Typography variant="body2" sx={{ color: "inherit", mt: 1 }}>
+            <Typography variant="body2" sx={{ color: "inherit" }}>
               © 2026 PipQuiz. Parent accounts only. No ads, no player-to-player chat, no public profiles.
             </Typography>
           </Box>

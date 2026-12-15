@@ -95,4 +95,5 @@ export async function selectChild(id: string): Promise<void> {
     { method: "POST" },
     "Could not switch who is playing.",
   );
+  try { sessionStorage.removeItem("watch-skipped"); } catch { /* Optional visit preference. */ }
 }

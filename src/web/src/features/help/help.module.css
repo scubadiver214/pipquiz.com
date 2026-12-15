@@ -26,6 +26,13 @@
 .launcher:hover { background: #402aa7; }
 .launcher[aria-expanded="true"] { visibility: hidden; }
 
+@media (max-width: 959px) {
+  /* Leave room to scroll the last footer link above the fixed Help button. */
+  .launcher ~ footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Use the existing right margin first, then reserve only the remaining space
    for Pip and Help. Active games have their own in-page coach and no dock. */
 @media (min-width: 960px) {

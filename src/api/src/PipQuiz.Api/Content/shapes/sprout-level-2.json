@@ -7,88 +7,104 @@
     {
       "id": "shapes-sprout-2-1",
       "renderer": "choose-one",
-      "prompt": "Pick the group with 2 shapes.",
-      "hint": "Look at the edges and corners.",
+      "prompt": "How many sides are there in all?",
+      "hint": "Count the sides of each shape. Add those counts together.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle",
-            "count": 1
+            "label": "5"
           },
           {
             "id": "b",
-            "label": "triangle",
-            "count": 3
+            "label": "8"
           },
           {
             "id": "c",
-            "label": "square",
-            "count": 2
+            "label": "6"
+          },
+          {
+            "id": "d",
+            "label": "7"
           }
+        ],
+        "group": [
+          "square",
+          "triangle"
         ],
         "shadow": false
       },
       "answer": {
-        "choiceId": "c"
+        "choiceId": "d"
       }
     },
     {
       "id": "shapes-sprout-2-2",
       "renderer": "choose-one",
-      "prompt": "Pick the group with 3 shapes.",
-      "hint": "Look at the edges and corners.",
+      "prompt": "How many sides are there in all?",
+      "hint": "Count the sides of each shape. Add those counts together.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle",
-            "count": 3
+            "label": "10"
           },
           {
             "id": "b",
-            "label": "triangle",
-            "count": 2
+            "label": "7"
           },
           {
             "id": "c",
-            "label": "square",
-            "count": 4
+            "label": "8"
+          },
+          {
+            "id": "d",
+            "label": "9"
           }
+        ],
+        "group": [
+          "pentagon",
+          "square"
         ],
         "shadow": false
       },
       "answer": {
-        "choiceId": "a"
+        "choiceId": "d"
       }
     },
     {
       "id": "shapes-sprout-2-3",
       "renderer": "choose-one",
-      "prompt": "Pick the group with 4 shapes.",
-      "hint": "Look at the edges and corners.",
+      "prompt": "How many sides are there in all?",
+      "hint": "Count the sides of each shape. Add those counts together.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle",
-            "count": 3
+            "label": "13"
           },
           {
             "id": "b",
-            "label": "triangle",
-            "count": 4
+            "label": "11"
           },
           {
             "id": "c",
-            "label": "square",
-            "count": 5
+            "label": "12"
+          },
+          {
+            "id": "d",
+            "label": "10"
           }
+        ],
+        "group": [
+          "triangle",
+          "hexagon",
+          "triangle"
         ],
         "shadow": false
       },
       "answer": {
-        "choiceId": "b"
+        "choiceId": "c"
       }
     }
   ]

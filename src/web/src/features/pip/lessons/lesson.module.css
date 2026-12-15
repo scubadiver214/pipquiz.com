@@ -212,8 +212,8 @@
 .numberLine {
   display: flex;
   width: 100%;
-  overflow-x: auto;
-  background: linear-gradient(transparent 47%, #574799 47%, #574799 53%, transparent 53%);
+  flex-wrap: wrap;
+  justify-content: center;
   padding: .5rem;
   gap: .25rem;
 }

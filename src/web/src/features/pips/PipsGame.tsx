@@ -33,17 +33,17 @@ type Props = {
 type Screen = "home" | "tutorial" | "play" | "settings" | "progress";
 
 const storageWarning = "Saving is unavailable. You can still play until you leave this page.";
-function load(key: string) {
+function load(key: string, tier: Game["options"]["tier"]) {
   let raw: string | null;
   try {
     raw = localStorage.getItem(key);
   } catch {
-    return { game: newGame(), message: storageWarning };
+    return { game: newGame(tier), message: storageWarning };
   }
   try {
-    return { game: raw ? deserialize(raw) : newGame(), message: "" };
+    return { game: raw ? deserialize(raw) : newGame(tier), message: "" };
   } catch {
-    return { game: newGame(), message: "This save couldn’t be opened. You can start a new puzzle." };
+    return { game: newGame(tier), message: "This save couldn’t be opened. You can start a new puzzle." };
   }
 }
 
@@ -83,7 +83,8 @@ export default function PipsGame(props: Props) {
 }
 
 function Session({ storageKey, player, signedIn }: Props) {
-  const [{ game, message }, setSession] = useState(() => load(storageKey));
+  const tier = player?.ageBand === "scout" ? "brainy" : player ? "little" : "tiny";
+  const [{ game, message }, setSession] = useState(() => load(storageKey, tier));
   const [screen, setScreen] = useState<Screen>(game.round ? "play" : "home");
   const [channel] = useState(() => createGameEvents("pips"));
   useEffect(() => () => channel.exit(), [channel]);
@@ -151,7 +152,7 @@ function Session({ storageKey, player, signedIn }: Props) {
     } catch {
       message = "This device didn’t allow us to clear the saved puzzle.";
     }
-    setSession({ game: newGame(), message });
+    setSession({ game: newGame(tier), message });
     setScreen("home");
   }
 
@@ -255,7 +256,7 @@ function Session({ storageKey, player, signedIn }: Props) {
           <Settings player={player} prefs={prefs} change={(preferences) => save({ ...game, preferences })} />
         )}
         {screen === "progress" && <Progress game={game} clear={clear} />}
-        {screen === "tutorial" && <Tutorial operation={options.operation} resume={!!round} start={start} />}
+        {screen === "tutorial" && <Tutorial playerId={player?.id} operation={options.operation} resume={!!round} start={start} />}
         {screen === "play" &&
           round &&
           (complete ? (
@@ -271,6 +272,7 @@ function Session({ storageKey, player, signedIn }: Props) {
             </section>
           ) : (
             <Board
+              playerId={player?.id}
               round={round}
               move={move}
               sound={prefs.sound}

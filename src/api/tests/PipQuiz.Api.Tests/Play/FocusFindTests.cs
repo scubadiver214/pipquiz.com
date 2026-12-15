@@ -43,7 +43,7 @@ public sealed class FocusFindTests(PipQuizDbFixture db)
                 var config = item.GetProperty("config");
                 Assert.False(config.TryGetProperty("changedIndex", out _));
                 var cells = config.GetProperty("cells").Deserialize<string[]>()!;
-                var columns = level switch { 1 => 2, 3 when band == "scout" => 4, _ => 3 };
+                var columns = (band == "sprout" ? 3 : 4) + (level == 1 ? 0 : 1);
                 Assert.Equal(columns * columns, cells.Length);
                 var positions = Enumerable.Range(0, cells.Length);
                 int target;

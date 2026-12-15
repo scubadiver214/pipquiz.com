@@ -10,11 +10,45 @@
       "prompt": "Which sky picture changed?",
       "hint": "Look across the rows, one at a time.",
       "config": {
-        "before": ["star", "moon", "cloud", "moon", "cloud", "star", "star", "moon", "cloud"],
-        "cells": ["star", "moon", "cloud", "moon", "sun", "star", "star", "moon", "cloud"]
+        "before": [
+          "star-dim",
+          "cloud",
+          "moon",
+          "moon",
+          "cloud",
+          "sun",
+          "star",
+          "moon",
+          "moon",
+          "star-dim",
+          "sun",
+          "moon",
+          "sun",
+          "star-dim",
+          "sun",
+          "cloud"
+        ],
+        "cells": [
+          "star-dim",
+          "cloud",
+          "moon",
+          "moon",
+          "cloud",
+          "sun",
+          "star",
+          "star",
+          "moon",
+          "star-dim",
+          "sun",
+          "moon",
+          "sun",
+          "star-dim",
+          "sun",
+          "cloud"
+        ]
       },
       "answer": {
-        "index": 4
+        "index": 7
       }
     },
     {
@@ -23,11 +57,45 @@
       "prompt": "Which garden picture changed?",
       "hint": "Remember the shapes you saw in the garden.",
       "config": {
-        "before": ["leaf", "flower", "leaf", "flower", "leaf", "flower", "leaf", "flower", "leaf"],
-        "cells": ["leaf", "flower", "leaf", "flower", "leaf", "flower", "butterfly", "flower", "leaf"]
+        "before": [
+          "leaf",
+          "seedling",
+          "butterfly",
+          "leaf",
+          "butterfly",
+          "flower",
+          "flower",
+          "maple",
+          "flower",
+          "leaf",
+          "leaf",
+          "fish",
+          "leaf",
+          "seedling",
+          "leaf",
+          "maple"
+        ],
+        "cells": [
+          "leaf",
+          "seedling",
+          "butterfly",
+          "leaf",
+          "butterfly",
+          "flower",
+          "flower",
+          "maple",
+          "flower",
+          "leaf",
+          "leaf",
+          "fish",
+          "leaf",
+          "leaf",
+          "leaf",
+          "maple"
+        ]
       },
       "answer": {
-        "index": 6
+        "index": 13
       }
     },
     {
@@ -36,11 +104,45 @@
       "prompt": "Which sea picture changed?",
       "hint": "Picture each row as you first saw it.",
       "config": {
-        "before": ["fish", "coral", "crab", "coral", "fish", "coral", "crab", "coral", "fish"],
-        "cells": ["fish", "coral", "fish", "coral", "fish", "coral", "crab", "coral", "fish"]
+        "before": [
+          "coral",
+          "crab",
+          "coral",
+          "crab",
+          "crab",
+          "fish",
+          "spiral",
+          "coral",
+          "fish",
+          "coral",
+          "fish",
+          "crab",
+          "crab",
+          "leaf",
+          "fish",
+          "fish"
+        ],
+        "cells": [
+          "coral",
+          "crab",
+          "coral",
+          "crab",
+          "crab",
+          "fish",
+          "spiral",
+          "coral",
+          "fish",
+          "coral",
+          "fish",
+          "fish",
+          "crab",
+          "leaf",
+          "fish",
+          "fish"
+        ]
       },
       "answer": {
-        "index": 2
+        "index": 11
       }
     }
   ]

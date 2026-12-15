@@ -1,0 +1,80 @@
+/* The shell and its floating Help control both use this width to size the main area. */
+main:has(> .account) {
+  --pq-column: 100vw;
+}
+
+@media (min-width: 960px) {
+  main:has(> .account) {
+    /* Match the space reserved on the right for the floating Pip and Help controls. */
+    padding-left: var(--dock-width, 24px);
+  }
+}
+
+.account {
+  --panel-gap: clamp(1rem, 2vw, 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: .5rem;
+}
+
+.avatar {
+  background: #e8e3ff;
+  color: #5340b8;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.description {
+  margin: -.35rem auto 1.25rem;
+  color: var(--pq-muted);
+  max-width: 80ch;
+  text-align: center;
+}
+
+.heading {
+  font: 700 clamp(1.3rem, 2.5vw, 1.7rem)/1.2 var(--font-quicksand);
+  color: var(--pq-navy);
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--panel-gap);
+}
+
+.row > * {
+  flex: 1 1 19rem;
+  max-width: min(100%, 26rem);
+  min-width: 0;
+}
+
+.row > form:only-child {
+  max-width: 38rem;
+}
+
+.row > :empty {
+  display: none;
+}
+
+.row > div > section {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid rgb(56 84 105 / 9%);
+  box-shadow: 0 8px 20px rgb(56 84 105 / 6%);
+}

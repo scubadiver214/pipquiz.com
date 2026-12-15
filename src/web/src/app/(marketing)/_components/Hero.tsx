@@ -64,7 +64,7 @@ export default function Hero({ audience, playing }: { audience: Audience; playin
             }}
           >
             <Icon name="star" size={13} />
-            For ages 4 to 10
+            For ages 7 to 12
           </Box>
           <Typography
             id="hero-title"

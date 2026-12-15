@@ -135,13 +135,13 @@ function spotlight(bounds, x, y, w, h, u) {
 }
 
 function diagram(t, kind) {
-  const count = { two: 2, four: 4, five: 5 }[kind];
+  const count = { two: 13, four: 16, five: 15 }[kind];
   if (count) {
-    const start = 474 - (count - 1) * 70;
+    const start = 474 - 3 * 70;
     for (let i = 0; i < count; i++) {
-      const x = start + 140 * i;
+      const x = start + 140 * (i % 4);
       const arrive = ease((t - 0.05 - 0.5 * i / count) * 6);
-      const y = 540 - 30 * arrive;
+      const y = 330 + 134 * Math.floor(i / 4) - 30 * arrive;
       circle(x, y, 57, "#D88B26");
       circle(x, y, 51, gold);
       circle(x, y, 40, "#FFE585");

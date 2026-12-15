@@ -8,16 +8,16 @@ type Activity = { id: string; title: string; text: string; icon: IconName };
 
 // One card per activity id in plan.md section 2.
 const ACTIVITIES: readonly Activity[] = [
-  { id: "focus", title: "Focus", text: "Spot the picture that changed, or find the one that matches.", icon: "view" },
-  { id: "memory", title: "Memory", text: "Watch a short run of colors or shapes, then repeat it.", icon: "refresh" },
-  { id: "logic", title: "Logic", text: "Finish a pattern, then find a path through a small maze.", icon: "grid" },
-  { id: "math", title: "Math", text: "Count, add, and take away with picture choices on a treasure map.", icon: "map" },
-  { id: "kindness", title: "Manners", text: "Pick a kind thing to say or do at the dinner table.", icon: "heart" },
-  { id: "story", title: "Story", text: "Choose what happens next in a short picture story.", icon: "comment" },
-  { id: "pencil", title: "Pencil control", text: "Trace a thick path from the start to the end.", icon: "drawnArrow" },
-  { id: "hands", title: "Both hands", text: "Copy a left and right pattern on two big buttons.", icon: "hand" },
-  { id: "shapes", title: "Shapes and color", text: "Match a shadow, sort by color, or count the shapes.", icon: "bricks" },
-  { id: "stopgo", title: "Stop and go", text: "Tap when it says tap. Wait when it says wait.", icon: "clockSolid" },
+  { id: "focus", title: "Focus", text: "Scan a grid of similar pictures to find a match or spot a change.", icon: "view" },
+  { id: "memory", title: "Memory", text: "Watch the flowers light up, then recall up to seven colors in order.", icon: "refresh" },
+  { id: "logic", title: "Logic", text: "Crack a number pattern or chart a route through a rocky maze.", icon: "grid" },
+  { id: "math", title: "Math", text: "Solve coin puzzles from addition to multi-step multiplication and division.", icon: "map" },
+  { id: "kindness", title: "Manners", text: "Work through a tricky moment with friends and decide what to say.", icon: "heart" },
+  { id: "story", title: "Story", text: "Follow clues, share cookies and work out fractions in a branching story.", icon: "comment" },
+  { id: "pencil", title: "Pencil control", text: "Follow sharp turns and close a loop with increasing precision.", icon: "drawnArrow" },
+  { id: "hands", title: "Both hands", text: "Repeat a left and right pattern, reverse it or switch sides.", icon: "hand" },
+  { id: "shapes", title: "Geometry", text: "Study rotated shapes, total their sides or find the only one of its kind.", icon: "bricks" },
+  { id: "stopgo", title: "Stop and go", text: "Follow the shape or the word, even when they disagree. Pause on cue.", icon: "clockSolid" },
 ];
 
 const ACCENTS = [

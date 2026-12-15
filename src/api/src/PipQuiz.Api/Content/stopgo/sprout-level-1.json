@@ -7,16 +7,24 @@
     {
       "id": "stopgo-sprout-1-1",
       "renderer": "stop-go",
-      "prompt": "Tap the star.",
-      "hint": "Take your time. Read the instruction again.",
+      "prompt": "Tap the shape star.",
+      "hint": "Look at the outline. Ignore the letters.",
       "config": {
         "pictures": [
           {
             "shape": "star",
             "word": "star"
+          },
+          {
+            "shape": "heart",
+            "word": "heart"
+          },
+          {
+            "shape": "circle",
+            "word": "circle"
           }
         ],
-        "instruction": "Tap the star.",
+        "instruction": "Tap the shape star.",
         "ageBand": "sprout"
       },
       "answer": {
@@ -28,9 +36,17 @@
       "id": "stopgo-sprout-1-2",
       "renderer": "stop-go",
       "prompt": "Wait. Keep still.",
-      "hint": "Let the picture rest.",
+      "hint": "Let the pictures rest until the next turn.",
       "config": {
         "pictures": [
+          {
+            "shape": "circle",
+            "word": "circle"
+          },
+          {
+            "shape": "star",
+            "word": "star"
+          },
           {
             "shape": "heart",
             "word": "heart"
@@ -47,21 +63,85 @@
     {
       "id": "stopgo-sprout-1-3",
       "renderer": "stop-go",
-      "prompt": "Tap the heart.",
-      "hint": "Take your time. Read the instruction again.",
+      "prompt": "Tap the shape heart.",
+      "hint": "Look at the outline. Ignore the letters.",
       "config": {
         "pictures": [
           {
             "shape": "heart",
             "word": "heart"
+          },
+          {
+            "shape": "circle",
+            "word": "circle"
+          },
+          {
+            "shape": "star",
+            "word": "star"
           }
         ],
-        "instruction": "Tap the heart.",
+        "instruction": "Tap the shape heart.",
         "ageBand": "sprout"
       },
       "answer": {
         "action": "tap",
         "target": "heart"
+      }
+    },
+    {
+      "id": "stopgo-sprout-1-4",
+      "renderer": "stop-go",
+      "prompt": "Tap the shape circle.",
+      "hint": "Look at the outline. Ignore the letters.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "heart",
+            "word": "heart"
+          },
+          {
+            "shape": "circle",
+            "word": "circle"
+          },
+          {
+            "shape": "star",
+            "word": "star"
+          }
+        ],
+        "instruction": "Tap the shape circle.",
+        "ageBand": "sprout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "circle"
+      }
+    },
+    {
+      "id": "stopgo-sprout-1-5",
+      "renderer": "stop-go",
+      "prompt": "Wait. Keep still.",
+      "hint": "Let the pictures rest until the next turn.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "star",
+            "word": "star"
+          },
+          {
+            "shape": "heart",
+            "word": "heart"
+          },
+          {
+            "shape": "circle",
+            "word": "circle"
+          }
+        ],
+        "instruction": "Wait. Keep still.",
+        "ageBand": "sprout"
+      },
+      "answer": {
+        "action": "wait",
+        "holdMs": 700
       }
     }
   ]

@@ -8,12 +8,12 @@
       "id": "shapes-sprout-1-1",
       "renderer": "choose-one",
       "prompt": "Match the shadow.",
-      "hint": "Look at the edges and corners.",
+      "hint": "Count the straight edges, even if the shadow is turned.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "pentagon"
           },
           {
             "id": "b",
@@ -22,12 +22,17 @@
           {
             "id": "c",
             "label": "square"
+          },
+          {
+            "id": "d",
+            "label": "hexagon"
           }
         ],
         "group": [
           "triangle"
         ],
-        "shadow": true
+        "shadow": true,
+        "rotation": 40
       },
       "answer": {
         "choiceId": "b"
@@ -37,12 +42,12 @@
       "id": "shapes-sprout-1-2",
       "renderer": "choose-one",
       "prompt": "Match the shadow.",
-      "hint": "Look at the edges and corners.",
+      "hint": "Count the straight edges, even if the shadow is turned.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "pentagon"
           },
           {
             "id": "b",
@@ -51,12 +56,17 @@
           {
             "id": "c",
             "label": "square"
+          },
+          {
+            "id": "d",
+            "label": "hexagon"
           }
         ],
         "group": [
           "square"
         ],
-        "shadow": true
+        "shadow": true,
+        "rotation": 45
       },
       "answer": {
         "choiceId": "c"
@@ -66,12 +76,12 @@
       "id": "shapes-sprout-1-3",
       "renderer": "choose-one",
       "prompt": "Match the shadow.",
-      "hint": "Look at the edges and corners.",
+      "hint": "Count the straight edges, even if the shadow is turned.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "pentagon"
           },
           {
             "id": "b",
@@ -80,12 +90,17 @@
           {
             "id": "c",
             "label": "square"
+          },
+          {
+            "id": "d",
+            "label": "hexagon"
           }
         ],
         "group": [
-          "circle"
+          "pentagon"
         ],
-        "shadow": true
+        "shadow": true,
+        "rotation": 24
       },
       "answer": {
         "choiceId": "a"

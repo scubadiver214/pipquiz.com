@@ -44,8 +44,8 @@ describe("age band helpers", () => {
   });
 
   it("labels both bands with their age ranges", () => {
-    expect(ageBandLabel("sprout")).toBe("Sprout (ages 4–6)");
-    expect(ageBandLabel("scout")).toBe("Scout (ages 7–10)");
+    expect(ageBandLabel("sprout")).toBe("Sprout (ages 7–9)");
+    expect(ageBandLabel("scout")).toBe("Scout (ages 10–12)");
   });
 
   it("isAgeBand narrows to the allowed values", () => {

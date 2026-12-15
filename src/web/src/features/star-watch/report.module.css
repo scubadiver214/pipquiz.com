@@ -1,0 +1,95 @@
+.report {
+  container-type: inline-size;
+  --star: #5843cb;
+  --moon: #006c71;
+  color: #252249;
+  min-width: 0;
+}
+.report h2, .report h3, .report p { margin: 0 0 .65rem; }
+.report p { color: #435368; }
+.report small { display: block; font-size: .93rem; color: #435368; }
+.controls, .legend { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 1.25rem 0; }
+.controls { justify-content: space-between; }
+.controls > div { display: flex; flex-wrap: wrap; gap: .3rem; }
+.controls label { padding: .6rem 0; cursor: pointer; }
+.controls input { height: 1.2rem; width: 1.2rem; vertical-align: middle; accent-color: var(--star); }
+.controls button {
+  min-height: 44px;
+  font: inherit;
+  font-weight: 500;
+  border: 1px solid #c6c1ec;
+  background: white;
+  color: #3f3488;
+  padding: .5rem .9rem;
+  border-radius: 1.6rem;
+  cursor: pointer;
+}
+.controls button[aria-pressed=true] { color: white; background: var(--star); border-color: var(--star); }
+.controls button:hover { text-decoration: underline; }
+.scores { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .8rem; margin: 1rem 0; }
+.scores > div { background: #f2efff; border-radius: 1.2rem; padding: 1.1rem 1.4rem; }
+.scores > div + div { background: #edf9f6; }
+.scores strong { display: block; font-size: 1.1rem; color: var(--star); margin-top: .4rem; }
+.scores strong + strong { color: var(--moon); }
+.comparison { margin: 1.25rem 0; }
+.comparison p { color: #252249; font-size: 1.18rem; }
+.reportContent { max-width: 100%; overflow-wrap: anywhere; }
+.report table { width: 100%; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.report caption { text-align: left; color: #435368; padding: .35rem 0; }
+.report th, .report td { padding: .75rem; border-bottom: 1px solid #d8deeb; white-space: normal; }
+.report thead { background: #f6f7fc; }
+.comparison :is(th, td) { white-space: normal; }
+.comparison th:first-child { width: 40%; }
+.report th small { font-weight: 400; }
+.legend span { display: inline-flex; align-items: center; gap: .5rem; font-weight: 500; }
+.legend i { margin: 0 .7rem; position: relative; }
+.legend i::after { content: ""; position: absolute; width: 2.2rem; border-top: 2px solid var(--star); left: -.85rem; top: .2rem; }
+.legend .moons::after { border-top: 2px dashed var(--moon); transform: rotate(-45deg); left: -.88rem; }
+.frame { padding: 22px 32px 62px 62px; }
+.plot { position: relative; height: 220px; }
+.line { position: absolute; width: 100%; border-top: 1px solid #d6d9e6; }
+.line span { position: absolute; right: calc(100% + 18px); transform: translateY(-50%); font-size: .88rem; }
+.band { position: absolute; height: 100%; background-color: #edeaff; box-shadow: 10px 0 #edeaff, -10px 0 #edeaff; }
+.band + .band { background-color: #ddf5f2; box-shadow: 10px 0 #ddf5f2, -10px 0 #ddf5f2; }
+.plot svg { position: absolute; overflow: visible; }
+.point {
+  cursor: pointer;
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 36px;
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.point:hover, .point[aria-pressed=true] { background: rgb(88 67 203 / 9%); }
+.point span { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); font-size: .82rem; white-space: nowrap; }
+.point b { display: block; }
+.point i { position: absolute; left: 50%; margin: -7px; }
+.stars, .moons { display: block; width: 14px; height: 14px; background: var(--star); border: 2px solid white; border-radius: 50%; }
+.moons { background: var(--moon); border-radius: 0; transform: rotate(45deg); }
+.point:has(.moons) .stars { outline: 1px solid var(--star); }
+.point[data-overlap=true] .stars { width: 22px; height: 22px; margin: -11px; }
+.date { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 500; }
+.date select { max-width: 100%; font: inherit; border: 1px solid #afa4e8; padding: .5rem; min-height: 44px; color: inherit; border-radius: .8rem; background: white; }
+.detail { padding: 1rem; background: #f6f7fc; border-radius: 1rem; margin-top: .5rem; }
+.history { margin: .6rem 0 1rem; }
+.history summary { color: #4939af; font-weight: 700; padding-block: .7rem; cursor: pointer; }
+.history td details { max-width: 15rem; white-space: normal; }
+@container (max-width: 910px) {
+  .point[data-label=""] span { display: none; }
+}
+@container (max-width: 540px) {
+  .controls button { padding: .4rem .6rem; font-size: .93rem; }
+  .report th, .report td { padding: .55rem .25rem; font-size: .94rem; }
+  .report th small { font-size: .85rem; }
+  .comparison th:first-child { width: 35%; }
+  .plot { height: 180px; }
+  .point i { width: 10px; height: 10px; margin: -5px; border-width: 1px; }
+  .frame { padding-inline: 52px 26px; }
+  .line span { right: calc(100% + 10px); }
+}

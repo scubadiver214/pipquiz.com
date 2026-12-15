@@ -1,0 +1,12 @@
+---
+description: Ask for approval before adding a PipQuiz post about game performance or feature functionality.
+alwaysApply: true
+---
+
+# Blog posts for site changes
+
+Only propose a post for a change that affects game performance or how a feature works. Ask the user whether they want a post about that specific change. Add it only after they explicitly approve. Skip the prompt for purely visual or editorial changes.
+
+Add the entry to `src/web/src/app/(marketing)/blog/posts.ts` in newest-first order. Give it the date of the change, a unique slug, a descriptive title, and a short summary. In everyday language, explain what changed, who it helps, and where to find it. Link to the relevant page or, for a removed feature, the current path families can use.
+
+After adding an approved post, open it from `/blog` and check that its description and feature link match the implemented behavior.

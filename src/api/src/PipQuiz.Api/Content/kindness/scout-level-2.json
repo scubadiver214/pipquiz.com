@@ -8,32 +8,30 @@
       "id": "kindness-scout-2-1",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Sharing a photo needs everyone’s permission.",
       "config": {
-        "scene": "Two friends reach for the last pear.",
+        "scene": "You want to post a team lunch photo. One person declines.",
         "choices": [
           {
             "id": "a",
-            "label": "Let’s share"
+            "label": "I’ll share it in a smaller group."
           },
           {
             "id": "b",
-            "label": "Mine!"
+            "label": "It’s fine if I leave your name out."
           },
           {
             "id": "c",
-            "label": "You go first"
+            "label": "We can vote on it."
           },
           {
             "id": "d",
-            "label": "Would you like half?"
+            "label": "Let’s keep this offline. We can take another with volunteers."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "c",
           "d"
         ]
       }
@@ -42,33 +40,31 @@
       "id": "kindness-scout-2-2",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Stop the rumor without asking for private details.",
       "config": {
-        "scene": "The rice is across the table.",
+        "scene": "You hear a rumor about why a friend gets a different lunch.",
         "choices": [
           {
             "id": "a",
-            "label": "Rice, please?"
+            "label": "I’ll ask them in front of everyone."
           },
           {
             "id": "b",
-            "label": "I can wait"
+            "label": "That’s private. Let’s change the subject."
           },
           {
             "id": "c",
-            "label": "Move your plate!"
+            "label": "Tell me after class."
           },
           {
             "id": "d",
-            "label": "Could you pass the rice?"
+            "label": "I heard a different version."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "b",
-          "d"
+          "b"
         ]
       }
     },
@@ -76,32 +72,30 @@
       "id": "kindness-scout-2-3",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Restore the interrupted turn and leave room for both.",
       "config": {
-        "scene": "Your brother is using the spoon.",
+        "scene": "One teammate keeps interrupting another during planning.",
         "choices": [
           {
             "id": "a",
-            "label": "I’ll wait"
+            "label": "You always ruin meetings."
           },
           {
             "id": "b",
-            "label": "Me next, please"
+            "label": "I’ll finish Jo’s idea for them."
           },
           {
             "id": "c",
-            "label": "May I have a turn after you?"
+            "label": "Let’s hear the rest of Jo’s idea, then yours."
           },
           {
             "id": "d",
-            "label": "I’ll grab it!"
+            "label": "We should skip both ideas."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "b",
           "c"
         ]
       }

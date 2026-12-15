@@ -35,16 +35,18 @@ function SignalBoard({
       {pictures.map(({ shape, word }) => (
         <button
           key={shape}
-          aria-label={word}
+          aria-label={shape === word ? word : `${shape} shape, word ${word}`}
           disabled={busy}
           onClick={() => {
             if (sound) click();
-            send({ action: "tap", target: word });
+            send({ action: "tap", target: instruction.startsWith("Tap the shape") ? shape : word });
           }}
         >
           <svg viewBox="0 0 100 100" aria-hidden="true">
             {shape === "heart" ? (
               <path d="M50 91C-44 19 24 -12 50 23C76 -12 144 19 50 91" fill="#ff897c" />
+            ) : shape === "circle" ? (
+              <circle cx="50" cy="50" r="45" fill="#77dbc7" />
             ) : (
               <path d="M50 3L64 32L98 38L73 62L80 96L50 80L20 96L27 62L2 38L36 32Z" fill="#ffd23f" />
             )}

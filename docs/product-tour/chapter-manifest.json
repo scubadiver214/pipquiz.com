@@ -1,5 +1,5 @@
 {
-  "version": "v1",
+  "version": "v2",
   "fps": 30,
   "width": 1920,
   "height": 1080,
@@ -22,7 +22,7 @@
       "cues": [
         ["register", "A grown-up starts", "For games with saved stars, a grown-up creates an account and confirms their email."],
         ["add", "Add a child", "In Account, add a name and choose an age group."],
-        ["band", "Choose an age group", "Sprout is for ages four to six. Scout is for seven to ten."],
+        ["band", "Choose an age group", "Sprout is for ages seven to nine. Scout is for ten to twelve."],
         ["select", "Play as Alex", "Here’s our pretend player, Alex. Choose Play as Alex, then go to the hub."],
         ["today", "Today’s picks", "The hub suggests two activities for today."],
         ["catalog", "All activities", "Or look under All activities. Let’s open Shape Shop."],
@@ -34,27 +34,27 @@
       "description": "Make a guess, try again and finish a level.",
       "evidence": ["Content/shapes/sprout-level-1.json", "features/play/Game.tsx", "features/play/PlayCard.tsx"],
       "cues": [
-        ["shape", "Look at the shadow", "See that gray shadow? Which orange shape would fit right on top of it?"],
-        ["guess", "Make a guess", "Let’s try the circle. What do you think?"],
+        ["shape", "Look at the shadow", "See that gray shadow? Which orange shape fits if you turn it?"],
+        ["guess", "Make a guess", "Let’s try the pentagon. What do you think?"],
         ["miss", "Try another way", "Oops! That didn’t fit. We get another try."],
         ["corners", "Count the corners", "Let’s count the corners on the shadow together. One, two, three."],
         ["triangle", "Three corners", "A triangle has three corners. Tap the triangle."],
         ["square", "Four equal sides", "Now we have four equal sides and four square corners. That’s the square!"],
-        ["circle", "No corners", "And this one has no corners at all. Now the circle fits!"],
+        ["pentagon", "Five corners", "Five corners this time. That makes a pentagon!"],
         ["result", "You kept going!", "Level complete! We earned two stars. What helped you find the match?"]
       ]
     },
     {
       "id": "pip", "title": "Ask Pip for help",
-      "description": "Count coins with a clue, a lesson and a break.",
+      "description": "Add coins with a clue, a lesson and a break.",
       "evidence": ["Content/math/sprout-level-1.json", "features/pip/GameCoach.tsx", "features/pip/lessons/Lesson.tsx"],
       "cues": [
-        ["coins", "Pirate Math", "On another day, Alex tries Pirate Math. How many coins can you see?"],
+        ["coins", "Pirate Math", "On another day, Alex tries Pirate Math. How many coins are there altogether?"],
         ["ask", "Ask Pip", "With coaching on, tap Ask Pip. Choose Give me a clue."],
-        ["clue", "One at a time", "Try saying one number for each coin you touch."],
-        ["lesson", "Show me how", "For a counting lesson, pick Show me how."],
+        ["clue", "Two groups", "Adding means putting two groups together."],
+        ["lesson", "Show me how", "For an addition lesson, pick Show me how."],
         ["demo", "Count along", "Follow the steps. Then choose Let me try."],
-        ["two", "Your turn", "One, two. Tap two!"],
+        ["two", "Your turn", "Eight plus five makes thirteen. Tap thirteen!"],
         ["break", "Take a breath", "Need a moment? Tap Break. Press Ready when you want to come back."]
       ]
     },
@@ -63,8 +63,8 @@
       "description": "See how a personal best and a badge are earned.",
       "evidence": ["Play/Scoring.cs", "Play/PlaySessions.cs", "Play/Rewards/UnlockGranter.cs", "features/progress/Rewards.tsx"],
       "cues": [
-        ["four", "Count four", "Let’s finish counting. Four coins in this group."],
-        ["five", "One more makes five", "And one more here makes five!"],
+        ["four", "Make a ten", "Nine plus seven. Move one across to make ten, then add six. Sixteen!"],
+        ["five", "Add the groups", "Six plus nine makes fifteen!"],
         ["mathresult", "Two more stars", "We used a hint and got all three questions right. That earns two stars."],
         ["total", "Four stars in all", "Two for shapes, plus two for math. That makes four."],
         ["badge", "First Math", "Back in the hub, Alex has a First Math badge, too."],

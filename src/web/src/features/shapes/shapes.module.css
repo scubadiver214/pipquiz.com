@@ -1,0 +1,22 @@
+.shape {
+  display: block;
+  width: min(100%, var(--shape-size, clamp(3.5rem, 8vw, 4.5rem)));
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.display {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.5rem, 1.5vw, 1rem);
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  background: #faf7ff;
+  border-radius: 1rem;
+  --shape-size: clamp(4rem, 10vw, 5rem);
+}
+
+.display > :only-child {
+  --shape-size: clamp(7rem, 20vw, 10rem);
+}

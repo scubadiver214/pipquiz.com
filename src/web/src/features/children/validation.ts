@@ -11,11 +11,10 @@ export type AgeBand = "sprout" | "scout";
 export const AGE_BANDS: readonly AgeBand[] = ["sprout", "scout"] as const;
 
 /**
- * The label shown on cards and buttons for each age band. The age ranges match plan.md
- * section 2 (Sprout 4–6, Scout 7–10).
+ * The label shown on cards and buttons for each age band. Keep the stored band IDs stable.
  */
 export function ageBandLabel(band: AgeBand): string {
-  return band === "sprout" ? "Sprout (ages 4–6)" : "Scout (ages 7–10)";
+  return band === "sprout" ? "Sprout (ages 7–9)" : "Scout (ages 10–12)";
 }
 
 /** True iff the string is one of the two allowed bands. */

@@ -15,8 +15,8 @@ const lab = { label: "Pattern Lab", href: "/bonus/pattern-lab" };
 const puzzle = { label: "Pips Math Puzzle", href: "/bonus/pips-math-puzzle" };
 
 const activities = {
-  math: ["Pirate Math", /\b(math|maths|pirate|coins|addition|subtraction)\b/],
-  shapes: ["Shape Shop", /\b(shapes?|shadows?|colou?rs?)\b/],
+  math: ["Pirate Math", /\b(math|maths|pirate|coins|addition|subtraction|multiplication|division)\b/],
+  shapes: ["Shape Shop", /\b(shapes?|shadows?|colou?rs?|geometry|polygons?)\b/],
   focus: ["Focus Find", /\b(focus|attention)\b/],
   memory: ["Memory Garden", /\b(memory|remember)\b/],
   logic: ["Logic Lagoon", /\b(logic|maze|lagoon)\b/],

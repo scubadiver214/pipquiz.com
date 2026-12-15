@@ -91,7 +91,7 @@ export default function Scoreboard({ summary = false }: { summary?: boolean }) {
         />
       </label>}
       {error && <p role="alert">Could not change this setting. Try again.</p>}
-      {!board.children.length && <Link href="/hub?choose=1">Choose a player</Link>}
+      {!board.children.length && <div><Link href="/hub?choose=1">Choose a player</Link></div>}
       {board.children.map((child) => (
         <article key={child.id}>
           <h2>{child.displayName}</h2>

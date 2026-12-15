@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import cues from "../src/features/play/speakClips.json";
+import { defaultSpeed, voiceFile } from "../src/features/play/voiceSpeed";
 
 const route = "/bonus/pips-math-puzzle";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -132,4 +134,69 @@ test("invalid or blocked storage leaves a playable guest round", async ({ page }
   await button(page, "Skip example").click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Saving is unavailable");
   await finish(page, 3, 4, false);
+});
+
+test("Speak plays Pip's bundled voice on demand and reads the displayed tiles", async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      start.call(this, when, offset, duration);
+      if (!this.buffer || !duration) return;
+      const { sampleRate } = this.buffer;
+      const first = Math.round((offset ?? 0) * sampleRate);
+      const samples = this.buffer.getChannelData(0).subarray(first, first + Math.round(duration * sampleRate));
+      if (samples.some(value => Math.abs(value) > 0.05)) {
+        document.body.dataset.clips = (document.body.dataset.clips ?? "") + offset + " ";
+      }
+    };
+  });
+  const starts = (words: (string | number)[]) =>
+    words.map(word => cues[String(word) as keyof typeof cues].start / defaultSpeed).join(" ") + " ";
+  const body = page.locator("body");
+  await page.goto(route);
+  await button(page, "Play").click();
+  await expect(body).not.toHaveAttribute("data-clips", /.+/);
+  await button(page, "Speak").click();
+  const tutorial = starts(["Two plus three makes five. Tap 5."]);
+  await expect(body).toHaveAttribute("data-clips", tutorial);
+  await button(page, "Stop speaking").click();
+  await button(page, "Skip example").click();
+  const numbers = await board(page, 4);
+  await button(page, "Speak").press("Enter");
+  const group = starts(["Group 1 of 3", "Add two tiles. Tap their sum.", ...numbers]);
+  await expect(body).toHaveAttribute("data-clips", tutorial + group);
+  await button(page, "Hint").click();
+  await expect(button(page, "Speak")).toBeVisible();
+  await button(page, "Speak").click();
+  await expect.poll(async () => (await body.getAttribute("data-clips"))?.split(" ")).toContain(String(cues.Try.start / defaultSpeed));
+  await button(page, "Break").click();
+  await expect(button(page, "Stop speaking")).toHaveCount(0);
+});
+
+test("Voice speed previews and persists across puzzle visits", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(route);
+  await button(page, "Puzzle settings").click();
+  const speed = page.getByLabel("Voice speed");
+  await expect(speed).toBeEnabled();
+  await expect(speed).toHaveValue("0.7");
+  const preview = cues["Watch the flowers. Tap them in order."];
+  for (const rate of [0.85, 1, 1.2] as const) {
+    await speed.selectOption(String(rate));
+    const loaded = page.waitForResponse("**/speak/" + voiceFile(preview.file, rate));
+    await button(page, "Preview voice").click();
+    expect((await loaded).ok()).toBe(true);
+    await expect(button(page, "Stop speaking")).toBeVisible();
+  }
+  await button(page, "Stop speaking").click();
+  await page.reload();
+  await button(page, "Puzzle settings").click();
+  await expect(speed).toHaveValue("1.2");
+  await button(page, "Puzzle home").click();
+  await button(page, "Play").click();
+  const audio = page.waitForResponse("**/speak/" + voiceFile(cues["Two plus three makes five. Tap 5."].file, 1.2));
+  await button(page, "Speak").click();
+  expect((await audio).ok()).toBe(true);
+  await expect(button(page, "Speak")).toBeVisible();
+  await expect(page.getByText(/Couldn’t play the voice/)).toHaveCount(0);
 });

@@ -1,6 +1,6 @@
 # PipQuiz
 
-PipQuiz is a browser site where children ages 4 to 10 practice attention, memory, and the habits of learning in short sessions that feel like play. A parent holds the account. The child meets one clear task at a time, can pause, and keeps a private record of effort.
+PipQuiz is a browser site where children ages 7 to 12 practice attention, memory, and the habits of learning in short sessions that feel like play. A parent holds the account. The child meets one clear task at a time, can pause, and keeps a private record of effort.
 
 The goal is a better ten minutes: practice encouraging enough that a child comes back tomorrow.
 
@@ -8,7 +8,7 @@ PipQuiz is an educational activity. It does not diagnose ADHD or any other condi
 
 ## Start here
 
-Choose **Watch the Tour** on the homepage or in the menu for a narrated walkthrough with captions and a transcript. You can also [watch the film directly](src/web/public/tour/v1/tour.mp4).
+Choose **Watch the Tour** on the homepage or in the menu for a narrated walkthrough with captions and a transcript. You can also [watch the film directly](src/web/public/tour/v2/tour.mp4).
 
 Try **Pattern Lab** as a guest to play right away. To save stars for a child, create a parent account, confirm your email and add a child in **Account**. Choose **Play as**, then **Go to hub**. Try **Shape Shop** under **All activities**. After a level, parents can open **Account → View progress** to see what was practiced and choose whether to receive weekly emails.
 
@@ -32,12 +32,12 @@ A one-page note for a school leader is in [ai/briefs/elementary-principal.md](ai
 
 ## Who it is for
 
-Families with children from about age 4 through 10. A parent picks the band. The activities stay the same. The load changes.
+Families with children ages 7 to 12. A parent picks the band in Account under Children. Use Edit to update older profiles. Earned stars and unlocked levels stay with the child.
 
 | Band | Ages | Load |
 | --- | --- | --- |
-| Sprout | 4–6 | One short sentence, at most 3 choices, numbers to 10, sequences of length 3 |
-| Scout | 7–10 | Numbers to 20, sequences of length 5, at most 4 choices |
+| Sprout | 7–9 | Addition and subtraction, 4–6 step sequences, searches up to 4 × 4 |
+| Scout | 10–12 | Multi-step arithmetic including multiplication and division, 5–7 step sequences, searches up to 5 × 5 |
 
 The design suits children who do better when a task is short, the instruction is plain, and the session has a visible end. That includes many children with attention difficulties, and children who simply need a calmer way to practice.
 
@@ -58,20 +58,20 @@ Every play screen has a Break button and a Speak button. A parent can turn on ca
 | Focus | Find the picture that changed, or the one that matches the target |
 | Memory | Watch a short sequence of colors or shapes, then repeat it |
 | Logic | Complete a pattern, then walk a small maze |
-| Math | Count, add, and subtract with picture choices |
-| Kindness | Choose a respectful response at a dinner table. More than one polite answer can be right |
-| Story | Follow one short branching picture story. Choices only |
+| Math | Solve coin problems with four possible totals |
+| Kindness | Consider a social dilemma and pick a response that respects others |
+| Story | Infer meaning and solve fraction problems in a branching picture story |
 | Pencil control | Trace a thick path on the screen |
-| Both hands | Repeat a left and right pattern on two large buttons |
-| Shapes and color | Match a shadow, count shapes, or spot the odd shape |
-| Stop and go | Tap when the instruction says tap, and wait when it says wait |
+| Both hands | Copy, reverse or swap a left and right pattern |
+| Shapes and color | Study rotated shadows, add sides or find the unique polygon |
+| Stop and go | Switch between following shapes and words, and wait on a stop cue |
 
 ## Bonus games
 
 **Pips Math Puzzle** is available on the homepage, in the hub and at
 `/bonus/pips-math-puzzle`. A guest can play without signing up. Find a sum or
 product in each group, then use those answers to solve the Pip Finale. Tiny Pips
-starts with dots and small sums. Multiplication starts at Brainy Pips.
+starts with dots and small sums. New player profiles start at Little Pips for Sprout or Brainy Pips for Scout. Multiplication starts at Brainy Pips.
 
 Practice is untimed. A count-up clock is optional. Bonus stars stay on the device
 and have no effect on daily activities, family stars or avatar unlocks. Each selected

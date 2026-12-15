@@ -7,18 +7,23 @@
     {
       "id": "hands-scout-2-1",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the sides in reverse order.",
+      "hint": "Start at the end of the list and work backward.",
       "config": {
         "pattern": [
           "left",
           "right",
           "right",
-          "left"
-        ]
+          "left",
+          "right",
+          "right"
+        ],
+        "rule": "reverse"
       },
       "answer": {
         "taps": [
+          "right",
+          "right",
           "left",
           "right",
           "right",
@@ -29,18 +34,23 @@
     {
       "id": "hands-scout-2-2",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the sides in reverse order.",
+      "hint": "Start at the end of the list and work backward.",
       "config": {
         "pattern": [
           "right",
           "left",
           "left",
+          "right",
+          "left",
           "right"
-        ]
+        ],
+        "rule": "reverse"
       },
       "answer": {
         "taps": [
+          "right",
+          "left",
           "right",
           "left",
           "left",
@@ -51,18 +61,23 @@
     {
       "id": "hands-scout-2-3",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the sides in reverse order.",
+      "hint": "Start at the end of the list and work backward.",
       "config": {
         "pattern": [
           "right",
+          "left",
+          "right",
           "right",
           "left",
-          "right"
-        ]
+          "left"
+        ],
+        "rule": "reverse"
       },
       "answer": {
         "taps": [
+          "left",
+          "left",
           "right",
           "right",
           "left",

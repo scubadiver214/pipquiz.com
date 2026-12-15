@@ -7,19 +7,24 @@
     {
       "id": "hands-sprout-2-1",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the sides in reverse order.",
+      "hint": "Start at the end of the list and work backward.",
       "config": {
         "pattern": [
+          "right",
           "left",
           "right",
-          "right"
-        ]
+          "right",
+          "left"
+        ],
+        "rule": "reverse"
       },
       "answer": {
         "taps": [
           "left",
           "right",
+          "right",
+          "left",
           "right"
         ]
       }
@@ -27,19 +32,24 @@
     {
       "id": "hands-sprout-2-2",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the sides in reverse order.",
+      "hint": "Start at the end of the list and work backward.",
       "config": {
         "pattern": [
+          "left",
           "right",
           "left",
-          "left"
-        ]
+          "left",
+          "right"
+        ],
+        "rule": "reverse"
       },
       "answer": {
         "taps": [
           "right",
           "left",
+          "left",
+          "right",
           "left"
         ]
       }
@@ -47,20 +57,25 @@
     {
       "id": "hands-sprout-2-3",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the sides in reverse order.",
+      "hint": "Start at the end of the list and work backward.",
       "config": {
         "pattern": [
           "right",
+          "left",
+          "left",
           "right",
           "left"
-        ]
+        ],
+        "rule": "reverse"
       },
       "answer": {
         "taps": [
+          "left",
           "right",
-          "right",
-          "left"
+          "left",
+          "left",
+          "right"
         ]
       }
     }

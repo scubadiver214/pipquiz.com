@@ -8,20 +8,28 @@
       "id": "pencil-sprout-2-1",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner.",
       "config": {
         "points": [
           [
             10,
-            74
+            75
           ],
           [
-            48,
-            23
+            25,
+            25
+          ],
+          [
+            45,
+            75
+          ],
+          [
+            65,
+            25
           ],
           [
             90,
-            55
+            75
           ]
         ],
         "closed": false
@@ -30,40 +38,56 @@
         "points": [
           [
             10,
-            74
+            75
           ],
           [
-            48,
-            23
+            25,
+            25
+          ],
+          [
+            45,
+            75
+          ],
+          [
+            65,
+            25
           ],
           [
             90,
-            55
+            75
           ]
         ],
         "closed": false,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 13,
+        "coverage": 0.83
       }
     },
     {
       "id": "pencil-sprout-2-2",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner.",
       "config": {
         "points": [
           [
-            90,
-            74
-          ],
-          [
-            52,
-            23
-          ],
-          [
             10,
-            55
+            20
+          ],
+          [
+            30,
+            70
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            70,
+            80
+          ],
+          [
+            90,
+            40
           ]
         ],
         "closed": false
@@ -71,41 +95,61 @@
       "answer": {
         "points": [
           [
-            90,
-            74
-          ],
-          [
-            52,
-            23
-          ],
-          [
             10,
-            55
+            20
+          ],
+          [
+            30,
+            70
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            70,
+            80
+          ],
+          [
+            90,
+            40
           ]
         ],
         "closed": false,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 13,
+        "coverage": 0.83
       }
     },
     {
       "id": "pencil-sprout-2-3",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner.",
       "config": {
         "points": [
           [
             10,
-            26
+            65
           ],
           [
-            48,
-            77
+            25,
+            15
+          ],
+          [
+            40,
+            75
+          ],
+          [
+            55,
+            35
+          ],
+          [
+            70,
+            85
           ],
           [
             90,
-            45
+            25
           ]
         ],
         "closed": false
@@ -114,20 +158,32 @@
         "points": [
           [
             10,
-            26
+            65
           ],
           [
-            48,
-            77
+            25,
+            15
+          ],
+          [
+            40,
+            75
+          ],
+          [
+            55,
+            35
+          ],
+          [
+            70,
+            85
           ],
           [
             90,
-            45
+            25
           ]
         ],
         "closed": false,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 13,
+        "coverage": 0.83
       }
     }
   ]

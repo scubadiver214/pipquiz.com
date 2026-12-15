@@ -9,6 +9,9 @@ import { AuthApiError, resendVerificationEmail } from "./api";
 import FormAlert from "./FormAlert";
 
 const cardSx = {
+  justifySelf: "center",
+  width: "min(100%, 38rem)",
+  textAlign: "center",
   p: { xs: 3, md: 4 },
   borderRadius: "var(--pq-radius-card)",
   border: "1px solid rgba(241, 95, 37, 0.35)",

@@ -7,8 +7,8 @@
     {
       "id": "math-sprout-2-1",
       "renderer": "choose-one",
-      "prompt": "Count the coins.",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "17 − 8 = ? How many coins?",
+      "hint": "Subtract the tens and then the ones. You can also count up.",
       "config": {
         "choices": [
           {
@@ -17,42 +17,52 @@
           },
           {
             "id": "b",
-            "label": "7"
+            "label": "10"
           },
           {
             "id": "c",
-            "label": "6"
+            "label": "11"
+          },
+          {
+            "id": "d",
+            "label": "9"
           }
         ],
-        "count": 7,
-        "change": 0
+        "expression": "17 − 8",
+        "count": 17,
+        "change": -8
       },
       "answer": {
-        "choiceId": "b"
+        "choiceId": "d"
       }
     },
     {
       "id": "math-sprout-2-2",
       "renderer": "choose-one",
-      "prompt": "Count the coins.",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "25 − 9 = ? How many coins?",
+      "hint": "Subtract the tens and then the ones. You can also count up.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "9"
+            "label": "16"
           },
           {
             "id": "b",
-            "label": "8"
+            "label": "14"
           },
           {
             "id": "c",
-            "label": "10"
+            "label": "15"
+          },
+          {
+            "id": "d",
+            "label": "17"
           }
         ],
-        "count": 9,
-        "change": 0
+        "expression": "25 − 9",
+        "count": 25,
+        "change": -9
       },
       "answer": {
         "choiceId": "a"
@@ -61,25 +71,30 @@
     {
       "id": "math-sprout-2-3",
       "renderer": "choose-one",
-      "prompt": "Count the coins.",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "42 − 17 = ? How many coins?",
+      "hint": "Subtract the tens and then the ones. You can also count up.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "9"
+            "label": "35"
           },
           {
             "id": "b",
-            "label": "8"
+            "label": "26"
           },
           {
             "id": "c",
-            "label": "10"
+            "label": "25"
+          },
+          {
+            "id": "d",
+            "label": "24"
           }
         ],
-        "count": 10,
-        "change": 0
+        "expression": "42 − 17",
+        "count": 42,
+        "change": -17
       },
       "answer": {
         "choiceId": "c"

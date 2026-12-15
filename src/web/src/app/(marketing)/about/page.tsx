@@ -9,7 +9,7 @@ import { starSx } from "../_components/ornament";
 export const metadata: Metadata = {
   title: "About Us · PipQuiz",
   description:
-    "Meet Jessica and Matt and learn why they made short, playful activities for kids ages 4 to 10, including children with ADHD.",
+    "Meet Jessica and Matt and learn why they made short, playful activities for kids ages 7 to 12, including children with ADHD.",
 };
 
 export default function AboutPage() {
@@ -63,7 +63,7 @@ export default function AboutPage() {
       {/* Add the personal story that brought Jessica and Matt to this work here. */}
       <h2>Why we made PipQuiz</h2>
       <p>
-        PipQuiz gives kids ages 4 to 10 a place to practice focus and memory at their own
+        PipQuiz gives kids ages 7 to 12 a place to practice focus and memory at their own
         pace. Each game starts with one small task, like spotting what changed in a picture.
         Kids can ask for a hint, take a break or finish a short level and call it a day.
       </p>

@@ -7,29 +7,28 @@
     {
       "id": "math-scout-3-1",
       "renderer": "choose-one",
-      "prompt": "8 + 5 = ? How many coins?",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "9 × 8 − 17 = ? How many coins?",
+      "hint": "Work from left to right. Keep the first result in mind.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "14"
+            "label": "65"
           },
           {
             "id": "b",
-            "label": "13"
+            "label": "55"
           },
           {
             "id": "c",
-            "label": "12"
+            "label": "54"
           },
           {
             "id": "d",
-            "label": "15"
+            "label": "63"
           }
         ],
-        "count": 8,
-        "change": 5
+        "expression": "9 × 8 − 17"
       },
       "answer": {
         "choiceId": "b"
@@ -38,29 +37,28 @@
     {
       "id": "math-scout-3-2",
       "renderer": "choose-one",
-      "prompt": "9 + 9 = ? How many coins?",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "144 ÷ 12 + 38 = ? How many coins?",
+      "hint": "Work from left to right. Keep the first result in mind.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "18"
+            "label": "50"
           },
           {
             "id": "b",
-            "label": "17"
+            "label": "48"
           },
           {
             "id": "c",
-            "label": "19"
+            "label": "52"
           },
           {
             "id": "d",
-            "label": "20"
+            "label": "46"
           }
         ],
-        "count": 9,
-        "change": 9
+        "expression": "144 ÷ 12 + 38"
       },
       "answer": {
         "choiceId": "a"
@@ -69,32 +67,31 @@
     {
       "id": "math-scout-3-3",
       "renderer": "choose-one",
-      "prompt": "12 + 8 = ? How many coins?",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "125 − 6 × 14 = ? How many coins?",
+      "hint": "Multiply before you subtract.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "19"
+            "label": "39"
           },
           {
             "id": "b",
-            "label": "18"
+            "label": "51"
           },
           {
             "id": "c",
-            "label": "20"
+            "label": "31"
           },
           {
             "id": "d",
-            "label": "17"
+            "label": "41"
           }
         ],
-        "count": 12,
-        "change": 8
+        "expression": "125 − 6 × 14"
       },
       "answer": {
-        "choiceId": "c"
+        "choiceId": "d"
       }
     }
   ]

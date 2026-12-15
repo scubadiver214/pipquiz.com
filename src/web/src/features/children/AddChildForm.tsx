@@ -7,7 +7,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { AuthApiError } from "../auth/api";
 import FormAlert from "../auth/FormAlert";
-import { addChild } from "./api";
+import { addChild, type Child } from "./api";
 import AgeBandPicker from "./AgeBandPicker";
 import { type AgeBand, describeChildNameError, normalizeChildName } from "./validation";
 
@@ -17,7 +17,7 @@ import { type AgeBand, describeChildNameError, normalizeChildName } from "./vali
  * age band in one request. A new profile starts with calm mode off and sound off; the
  * parent changes those with Edit.
  */
-export default function AddChildForm({ onAdded }: { onAdded: () => Promise<void> | void }) {
+export default function AddChildForm({ onAdded }: { onAdded: (child: Child) => Promise<void> | void }) {
   const [displayName, setDisplayName] = useState("");
   const [ageBand, setAgeBand] = useState<AgeBand | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,13 +40,13 @@ export default function AddChildForm({ onAdded }: { onAdded: () => Promise<void>
 
     setPending(true);
     try {
-      await addChild({
+      const saved = await addChild({
         displayName: normalizeChildName(displayName),
         ageBand,
       });
       setDisplayName("");
       setAgeBand(null);
-      await onAdded();
+      await onAdded(saved);
     } catch (caught) {
       setError(
         caught instanceof AuthApiError ? caught.message : "Could not add the child profile.",
@@ -64,9 +64,10 @@ export default function AddChildForm({ onAdded }: { onAdded: () => Promise<void>
       noValidate
       sx={{
         p: 2.5,
-        borderRadius: 2,
+        borderRadius: "var(--pq-radius-card)",
         border: "1px solid rgba(22, 22, 31, 0.08)",
-        bgcolor: "rgba(103, 84, 233, 0.03)",
+        bgcolor: "background.paper",
+        boxShadow: "0 8px 20px rgb(56 84 105 / 6%)",
       }}
     >
       <Typography variant="h4" component="h3" sx={{ mb: 1 }}>

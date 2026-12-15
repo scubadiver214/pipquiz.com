@@ -17,11 +17,17 @@ function download(name: string, text: string) {
 
 export default function Export() {
   const [data, setData] = useState<Summary>();
-  const [child, setChild] = useState("");
-  const [period, setPeriod] = useState("30");
+  const [{ child, period }, setFilters] = useState({ child: "", period: "30" });
   const [by, setBy] = useState<PivotBy>("game");
   const [pending, setPending] = useState(true);
   const [error, setError] = useState("");
+
+  function changeFilter(key: "child" | "period", value: string) {
+    setFilters((current) => ({ ...current, [key]: value }));
+    setPending(true);
+    setError("");
+  }
+
   const query = new URLSearchParams({
     period,
     zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -30,8 +36,6 @@ export default function Export() {
   const path = "summary?" + query.toString();
   useEffect(() => {
     const abort = new AbortController();
-    setPending(true);
-    setError("");
     request(path, undefined, abort.signal)
       .then((res) => res.json())
       .then((result: Summary) => {
@@ -48,7 +52,7 @@ export default function Export() {
     return () => abort.abort();
   }, [path]);
 
-  const report = data?.report;
+  const report = pending || error ? undefined : data?.report;
   const rows = report ? lanes(report) : [];
   const peak = Math.max(1, ...rows.flatMap((row) => row.cells.map((item) => item.solved)));
   const bars = report ? [...report.games].sort((a, b) => b.stats.solved - a.stats.solved) : [];
@@ -70,7 +74,7 @@ export default function Export() {
         <div className={styles.filters}>
           <label>
             Profile
-            <select value={child} onChange={(e) => setChild(e.target.value)}>
+            <select value={child} onChange={(e) => changeFilter("child", e.target.value)}>
               <option value="">Whole household</option>
               {data.children.map((item) => (
                 <option value={item.id} key={item.id}>
@@ -81,7 +85,7 @@ export default function Export() {
           </label>
           <label>
             Period
-            <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+            <select value={period} onChange={(e) => changeFilter("period", e.target.value)}>
               {[7, 30, 90].map((n) => (
                 <option value={n} key={n}>
                   Last {n} days
@@ -111,7 +115,7 @@ export default function Export() {
           Loading progress…
         </div>
       )}
-      {!pending && report && (
+      {report && (
         <>
           <p>{report.practice}</p>
           <section className={styles.panel} aria-labelledby="compare">
@@ -138,27 +142,22 @@ export default function Export() {
             {rows.length === 0 ? (
               <p>Nothing was recorded in this period.</p>
             ) : (
-              <div className={styles.scroll}>
-                <table className={styles.gantt}>
-                  <caption className={styles.quiet}>Practice by game and day</caption>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.id}>
-                        <th scope="row">{row.title}</th>
-                        {row.cells.map((item) => (
-                          <td key={item.key}>
-                            <span
-                              className={styles.block}
-                              style={{ opacity: item.solved === 0 ? 0.15 : 0.35 + (0.65 * item.solved) / peak }}
-                              title={item.label + " · " + item.solved + " solved"}
-                            />
-                            <span className={styles.quiet}>{item.solved || ""}</span>
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className={styles.practiceDays}>
+                {rows.map(row => (
+                  <section key={row.id}>
+                    <h3>{row.title}</h3>
+                    <ul>
+                      {row.cells.map(item => (
+                        <li key={item.key}>
+                          <span className={styles.block} aria-hidden="true"
+                            style={{ opacity: item.solved === 0 ? 0.15 : 0.35 + (0.65 * item.solved) / peak }} />
+                          <small>{item.label}</small>
+                          <strong>{item.solved} solved</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
               </div>
             )}
           </section>
@@ -175,7 +174,7 @@ export default function Export() {
               </label>
             </div>
             {by === "skill" && <p>A day with two games counts inside each game. The skill row does not add those days together.</p>}
-            <div className={styles.scroll}>
+            <div className={styles.breakdown}>
               <table className={styles.sheet}>
                 <thead>
                   <tr>
@@ -211,7 +210,7 @@ export default function Export() {
           </section>
         </>
       )}
-      {!pending && data && !report && (
+      {!pending && !error && data && !report && (
         <p>
           Add a child in <Link href="/account">Account</Link> to start tracking progress.
         </p>

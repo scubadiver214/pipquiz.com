@@ -10,7 +10,6 @@ internal sealed class MannersScorer : IItemScorer
     {
         var kind = response.TryGetProperty("choiceId", out var id) &&
             answer.GetProperty("accepted").EnumerateArray().Any(a => JsonElement.DeepEquals(a, id));
-        return new(kind, Coaching: kind ? "That was a kind way to say it." :
-            "You can ask with ‘please’, or wait until someone offers.");
+        return new(kind, Coaching: kind ? "That was a kind way to say it." : item.Hint);
     }
 }

@@ -8,7 +8,7 @@ import { fontVariables } from "@/fonts";
 export const metadata: Metadata = {
   title: "PipQuiz",
   description:
-    "Short games that help kids ages 4 to 10 practice focus, about ten minutes at a time, in a parent-owned account.",
+    "Short games that help kids ages 7 to 12 practice focus, about ten minutes at a time, in a parent-owned account.",
   icons: {
     icon: { url: "/brand/pipquiz-pq.png", type: "image/png", sizes: "512x512" },
     apple: { url: "/brand/pipquiz-pq.png", sizes: "512x512" },

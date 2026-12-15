@@ -6,7 +6,7 @@ export default function Page({ searchParams }: LevelQuery) {
     <ActivityPage
       searchParams={searchParams}
       activity="kindness"
-      names={["Please and thanks", "Taking turns", "Listening together"]}
+      names={["At the table", "Working together", "Tough choices"]}
       Game={Game}
     />
   );

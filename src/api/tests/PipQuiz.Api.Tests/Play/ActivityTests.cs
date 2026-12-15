@@ -30,7 +30,7 @@ public sealed class ActivityTests(PipQuizDbFixture db)
             Assert.Equal(name == "story" ? 1 : 3, levels.Count);
             foreach (var level in levels)
             {
-                Assert.Equal(name == "story" ? 8 : 3, level.Items.Length);
+                Assert.Equal(name switch { "story" => 8, "stopgo" => band == "sprout" ? 5 : 6, _ => 3 }, level.Items.Length);
                 foreach (var item in level.Items)
                 {
                     var answer = catalog.Answer(item.Id);
@@ -44,6 +44,15 @@ public sealed class ActivityTests(PipQuizDbFixture db)
                         case "dual-tap":
                             var key = name == "memory" ? "sequence" : "taps";
                             var tokens = answer.GetProperty(key).Deserialize<string[]>()!;
+                            var displayed = item.Config.GetProperty(name == "memory" ? "sequence" : "pattern").Deserialize<string[]>()!;
+                            Assert.Equal((band == "sprout" ? 3 : 4) + level.Level, displayed.Length);
+                            var expected = name == "memory" ? displayed : level.Level switch
+                            {
+                                2 => displayed.Reverse().ToArray(),
+                                3 => displayed.Select(x => x == "left" ? "right" : "left").ToArray(),
+                                _ => displayed
+                            };
+                            Assert.Equal(expected, tokens);
                             Assert.True(Score(answer).Correct);
                             var other = Array.FindIndex(tokens, t => t != tokens[0]);
                             if (other >= 0)
@@ -66,31 +75,58 @@ public sealed class ActivityTests(PipQuizDbFixture db)
                                 {
                                     var group = item.Config.GetProperty("group").Deserialize<string[]>()!;
                                     var label = choice.GetProperty("label").GetString();
-                                    Assert.Equal(2, group.Distinct().Count());
+                                    Assert.Equal(4, group.Distinct().Count());
                                     Assert.Equal(hit, group.Count(shape => shape == label) == 1);
                                 }
                                 if (name == "math")
                                 {
-                                    var sum = item.Config.GetProperty("count").GetInt32() + item.Config.GetProperty("change").GetInt32();
+                                    var expression = item.Config.GetProperty("expression").GetString()!;
+                                    Assert.StartsWith(expression, item.Prompt);
+                                    using var table = new System.Data.DataTable();
+                                    var total = Convert.ToDecimal(table.Compute(expression.Replace('−','-')
+                                        .Replace('×','*').Replace('÷','/'), null));
                                     var number = int.Parse(choice.GetProperty("label").GetString()!);
-                                    Assert.InRange(number, 0, band == "sprout" ? 10 : 20);
-                                    Assert.Equal(hit, sum == number);
+                                    Assert.Equal(hit, total == number);
+                                    if (item.Config.TryGetProperty("count", out var count))
+                                        Assert.Equal(total, count.GetInt32() + item.Config.GetProperty("change").GetInt32());
                                 }
-                                if (item.Renderer == "manners" && choice.GetProperty("label").GetString() == "Give me that")
-                                    Assert.False(hit);
+                                if (name == "shapes" && level.Level == 2)
+                                {
+                                    var sides = item.Config.GetProperty("group").Deserialize<string[]>()!.Sum(x => x switch
+                                    {
+                                        "triangle" => 3, "square" => 4, "pentagon" => 5, "hexagon" => 6, "octagon" => 8,
+                                        _ => throw new InvalidOperationException(x)
+                                    });
+                                    Assert.Equal(hit, sides.ToString() == choice.GetProperty("label").GetString());
+                                }
                             }
                             break;
                         case "grid-path":
-                            var routes = new[] { new[] { 0,4,8,12,13,14,15 }, [0,1,2,3,7,11,15], [0,4,8,9,10,11,15] };
-                            Assert.Contains(routes, path => Score(new { path }).Correct);
-                            Assert.False(Score(new { path = new[] { 0, 15 } }).Correct);
-                            Assert.False(Score(new { path = new[] { 0,1,2,3,4,8,12,13,14,15 } }).Correct);
-                            if (item == level.Items[0])
+                            var cols = item.Config.GetProperty("cols").GetInt32();
+                            Assert.Equal(band == "sprout" ? 5 : 6, cols);
+                            var goal = item.Config.GetProperty("goal").GetInt32();
+                            var walls = item.Config.GetProperty("walls").Deserialize<int[]>()!;
+                            Assert.Equal(walls, answer.GetProperty("walls").Deserialize<int[]>());
+                            var visited = new HashSet<int> { 0 };
+                            var queue = new Queue<int[]>();
+                            queue.Enqueue([0]);
+                            while (queue.TryDequeue(out var path))
                             {
-                                Assert.True(Score(new { path = routes[0] }).Correct);
-                                Assert.True(Score(new { path = routes[2] }).Correct);
-                                Assert.False(Score(new { path = routes[1] }).Correct);
+                                var cell = path[^1];
+                                if (cell == goal)
+                                {
+                                    Assert.True(Score(new { path }).Correct);
+                                    break;
+                                }
+                                foreach (var next in new[] { cell - 1, cell + 1, cell - cols, cell + cols })
+                                {
+                                    if (next < 0 || next > goal || walls.Contains(next) ||
+                                        Math.Abs(cell % cols - next % cols) > 1 || !visited.Add(next)) continue;
+                                    queue.Enqueue([..path, next]);
+                                }
                             }
+                            Assert.Contains(goal, visited);
+                            Assert.False(Score(new { path = new[] { 0, goal } }).Correct);
                             break;
                         case "path-trace":
                             var points = answer.GetProperty("points").Deserialize<List<double[]>>()!;
@@ -110,6 +146,10 @@ public sealed class ActivityTests(PipQuizDbFixture db)
                             }
                             else
                             {
+                                var cue = item.Prompt.StartsWith("Tap the shape") ? "shape" : "word";
+                                var target = answer.GetProperty("target").GetString()!;
+                                Assert.EndsWith(target + ".", item.Prompt);
+                                Assert.Single(item.Config.GetProperty("pictures").EnumerateArray(), p => p.GetProperty(cue).GetString() == target);
                                 Assert.True(Score(answer, 120000).Correct);
                                 Assert.False(Score(new { action = "tap", target = answer.GetProperty("target").GetString() == "heart" ? "star" : "heart" }).Correct);
                             }
@@ -166,11 +206,11 @@ public sealed class ActivityTests(PipQuizDbFixture db)
         await Send(new { action = "wait" });
         id = await Start("memory");
         (await client.PostAsJsonAsync($"/api/play/sessions/{id}/hint", new { seq = ++seq })).EnsureSuccessStatusCode();
-        var sequence = band == "sprout" ? new[] { "red","blue" } : ["red","blue","green"];
+        var sequence = band == "sprout" ? new[] { "red","blue","yellow","green" } : ["red","blue","yellow","green","red"];
         await Send(new { sequence = sequence.Reverse() }, false);
         await Send(new { sequence });
-        await Send(new { sequence = band == "sprout" ? new[] { "green","yellow" } : ["green","yellow","green"] });
-        var last = await Send(new { sequence = band == "sprout" ? new[] { "green","blue" } : ["green","blue","yellow"] });
+        await Send(new { sequence = band == "sprout" ? new[] { "green","yellow","blue","red" } : ["green","yellow","blue","red","green"] });
+        var last = await Send(new { sequence = band == "sprout" ? new[] { "green","blue","yellow","blue" } : ["green","blue","yellow","blue","red"] });
         Assert.True(last.GetProperty("levelCleared").GetBoolean());
         await using var conn = new NpgsqlConnection(db.ConnectionString);
         Assert.Equal(1, await conn.ExecuteScalarAsync<int>("SELECT hints FROM sessions WHERE id=@id", new { id }));

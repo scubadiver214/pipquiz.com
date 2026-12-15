@@ -113,20 +113,25 @@ function guide(game: GameContext, scout: boolean) {
       return "Start at the top. What do you notice as you look across each row?";
     case "memory":
       return "Which flower lit up first? Say the colors in order.";
+    case "math":
+      return "Which operation comes first? Work through one step at a time.";
     case "shapes":
-      if (game.level === 2) return "Can you point to each shape in a group and count it once?";
-      return "Which edges are straight? Which ones curve?";
+      if (game.level === 2) return "How many sides does each shape add to your total?";
+      if (game.level === 3) return "Which shapes can you find more than once?";
+      return "How many corners does the shadow have, even when you turn it?";
     case "logic":
       if (game.level === 3) return "Which square can the boat reach without touching a rock?";
       return scout
         ? "How far do you jump from one number to the next?"
         : "Say the pattern aloud. Where does it start again?";
     case "hands":
+      if (game.level === 2) return "Which side is last? Start there and move backward.";
+      if (game.level === 3) return "Can you switch each side as you go?";
       return "Which side comes first? Say each side before you tap.";
     case "kindness":
       return "How would it feel to hear each choice?";
     case "story":
-      return "What could the friends do so both feel included?";
+      return "Which detail in the story helps you decide?";
     case "pencil":
       return "Where does the path bend? Try tracing to that bend first.";
     case "stopgo":

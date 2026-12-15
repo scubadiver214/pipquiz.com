@@ -40,7 +40,7 @@ Rewards follow that archive’s ladder, confirmed when the plans were merged: Av
 
 PipQuiz is a browser site where a parent signs in, adds a child profile, and the child plays short original activities. The feeling to copy from Nimora is the routine: one small task, a clear instruction, a star on a chart, stop after about ten minutes. The feeling to copy from Kidza is the marketing page: bright, roomy, cream and purple and orange, obvious buttons.
 
-Ages in the product: Sprout (4–6) and Scout (7–10). A parent picks the band. The product does not ask for a diagnosis and does not say it treats ADHD.
+Ages in the product: Sprout (7–9) and Scout (10–12). A parent picks the band. The product does not ask for a diagnosis and does not say it treats ADHD.
 
 ### Activities
 
@@ -66,7 +66,7 @@ Content bar for every activity slice except story: both age bands, 3 levels, 3 i
 | Kindness Kingdom | `kindness` | Please, thanks, waiting, listening. More than one polite answer can be right. Slice 11. |
 | Story Adventures | `story` | One branching picture story. The script is “Pip and the Extra Cookie” in slice 12. |
 
-Sprout items use one short sentence, at most 3 choices, numbers to 10, sequences of length 3, targets at least 64px. Scout items use numbers to 20, sequences of length 5, at most 4 choices. Same mechanics.
+Sprout uses addition and subtraction, 4–6 step sequences and search grids up to 4 × 4. Scout adds multi-step arithmetic, 5–7 step sequences and searches up to 5 × 5. Keep prompts clear, offer at most four answer choices and use large touch targets.
 
 ### Screens
 

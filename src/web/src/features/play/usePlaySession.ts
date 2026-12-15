@@ -193,11 +193,5 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     attempt: (response: object) => submit({ kind: "attempts", body: { seq: seq.current, response } }),
     hint: () => submit({ kind: "hint", body: { seq: seq.current } }),
     retry: () => (pending.current ? submit(pending.current) : restart()),
-    speak: () => {
-      if (item && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(item.prompt));
-      }
-    },
   };
 }

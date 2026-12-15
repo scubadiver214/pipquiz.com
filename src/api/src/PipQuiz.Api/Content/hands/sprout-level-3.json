@@ -7,18 +7,25 @@
     {
       "id": "hands-sprout-3-1",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the opposite side for each step.",
+      "hint": "Read from the start. Switch every left to right and every right to left.",
       "config": {
         "pattern": [
           "left",
           "right",
-          "left"
-        ]
+          "right",
+          "left",
+          "left",
+          "right"
+        ],
+        "rule": "swap"
       },
       "answer": {
         "taps": [
+          "right",
           "left",
+          "left",
+          "right",
           "right",
           "left"
         ]
@@ -27,19 +34,26 @@
     {
       "id": "hands-sprout-3-2",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the opposite side for each step.",
+      "hint": "Read from the start. Switch every left to right and every right to left.",
       "config": {
         "pattern": [
+          "right",
+          "right",
           "left",
+          "right",
           "left",
-          "right"
-        ]
+          "left"
+        ],
+        "rule": "swap"
       },
       "answer": {
         "taps": [
           "left",
           "left",
+          "right",
+          "left",
+          "right",
           "right"
         ]
       }
@@ -47,20 +61,27 @@
     {
       "id": "hands-sprout-3-3",
       "renderer": "dual-tap",
-      "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "prompt": "Tap the opposite side for each step.",
+      "hint": "Read from the start. Switch every left to right and every right to left.",
       "config": {
         "pattern": [
+          "left",
+          "left",
           "right",
           "left",
+          "right",
           "right"
-        ]
+        ],
+        "rule": "swap"
       },
       "answer": {
         "taps": [
           "right",
+          "right",
           "left",
-          "right"
+          "right",
+          "left",
+          "left"
         ]
       }
     }

@@ -141,10 +141,10 @@ export default function Lab({
   function begin(level = tier) {
     let seed = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 0x7fffffff);
     const previous = new Set(wins.filter((win) => win.tier === level).map((win) => win.seed));
-    let puzzle = freshPuzzle(level, seed, recent);
+    let puzzle = freshPuzzle(level, seed, recent, player?.ageBand);
     while (previous.has(puzzle.seed)) {
       seed = 1 + (puzzle.seed % 0x7fffffff);
-      puzzle = freshPuzzle(level, seed, recent);
+      puzzle = freshPuzzle(level, seed, recent, player?.ageBand);
     }
     setRecent([...recent.slice(-7), signature(puzzle)]);
     const run = start(puzzle, timed);
@@ -323,7 +323,7 @@ export default function Lab({
                         <small>
                           {i > unlocked(wins)
                             ? `Finish ${tiers[i - 1]}`
-                            : ["2–3 tiles", "4 tiles", "5 tiles", "6–8 tiles"][i]}
+                            : [player ? "3 tiles" : "2–3 tiles", "4 tiles", "5 tiles", "6–8 tiles"][i]}
                         </small>
                       </button>
                     ))}

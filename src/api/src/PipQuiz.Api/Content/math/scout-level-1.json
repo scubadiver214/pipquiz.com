@@ -7,29 +7,30 @@
     {
       "id": "math-scout-1-1",
       "renderer": "choose-one",
-      "prompt": "3 + 2 = ? How many coins?",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "38 + 47 = ? How many coins?",
+      "hint": "Make a ten first. Then add the rest.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "6"
+            "label": "75"
           },
           {
             "id": "b",
-            "label": "5"
+            "label": "85"
           },
           {
             "id": "c",
-            "label": "4"
+            "label": "84"
           },
           {
             "id": "d",
-            "label": "7"
+            "label": "95"
           }
         ],
-        "count": 3,
-        "change": 2
+        "expression": "38 + 47",
+        "count": 38,
+        "change": 47
       },
       "answer": {
         "choiceId": "b"
@@ -38,29 +39,30 @@
     {
       "id": "math-scout-1-2",
       "renderer": "choose-one",
-      "prompt": "6 + 3 = ? How many coins?",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "93 − 56 = ? How many coins?",
+      "hint": "Subtract the tens and then the ones. You can also count up.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "9"
+            "label": "37"
           },
           {
             "id": "b",
-            "label": "8"
+            "label": "47"
           },
           {
             "id": "c",
-            "label": "10"
+            "label": "43"
           },
           {
             "id": "d",
-            "label": "11"
+            "label": "36"
           }
         ],
-        "count": 6,
-        "change": 3
+        "expression": "93 − 56",
+        "count": 93,
+        "change": -56
       },
       "answer": {
         "choiceId": "a"
@@ -69,29 +71,30 @@
     {
       "id": "math-scout-1-3",
       "renderer": "choose-one",
-      "prompt": "5 + 5 = ? How many coins?",
-      "hint": "Try counting out loud, one dot at a time.",
+      "prompt": "168 + 75 = ? How many coins?",
+      "hint": "Make a ten first. Then add the rest.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "9"
+            "label": "233"
           },
           {
             "id": "b",
-            "label": "11"
+            "label": "253"
           },
           {
             "id": "c",
-            "label": "10"
+            "label": "243"
           },
           {
             "id": "d",
-            "label": "12"
+            "label": "234"
           }
         ],
-        "count": 5,
-        "change": 5
+        "expression": "168 + 75",
+        "count": 168,
+        "change": 75
       },
       "answer": {
         "choiceId": "c"

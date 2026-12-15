@@ -1,4 +1,12 @@
-# PipQuiz tour v1 review
+# PipQuiz tour v2 review
+
+[Play the film](../../src/web/public/tour/v2/tour.mp4) · [Read the transcript](../../src/web/public/tour/v2/transcript.txt)
+
+The new walkthrough introduces Sprout for ages 7–9 and Scout for ages 10–12. It shows the rotated shadows, the pentagon and the new Pirate Math addition lesson.
+
+Local verification covered 6,837 decoded frames at 30 fps, 227.9 seconds, 52 caption cues and eight chapters. All five player tests passed, including keyboard seeking, resume, mobile transcript access, unavailable media and byte ranges. The release still needs a human review of narration, visuals and captions.
+
+## PipQuiz tour v1 review
 
 Local release candidate reviewed December 13, 2026. The review covers changes in the working tree based on `0644496b15dd978ee5aeb030c141ab00179462f2`. The [checksums](checksums.sha256) identify the script, player metadata and public files. Record the final commit and reviewer before publishing.
 

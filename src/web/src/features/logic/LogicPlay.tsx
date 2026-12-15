@@ -39,6 +39,7 @@ function Lagoon({ config: { cols, rows, walls, start, goal }, busy, send }: Boar
     <>
       <div
         className={ui.maze}
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           origin.current = [e.clientX, e.clientY];

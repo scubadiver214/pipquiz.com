@@ -8,20 +8,28 @@
       "id": "pencil-sprout-3-1",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner. Return to the dot.",
       "config": {
         "points": [
           [
-            18,
-            78
-          ],
-          [
             50,
-            16
+            10
           ],
           [
-            82,
-            78
+            90,
+            40
+          ],
+          [
+            75,
+            85
+          ],
+          [
+            25,
+            85
+          ],
+          [
+            10,
+            40
           ]
         ],
         "closed": true
@@ -29,41 +37,61 @@
       "answer": {
         "points": [
           [
-            18,
-            78
-          ],
-          [
             50,
-            16
+            10
           ],
           [
-            82,
-            78
+            90,
+            40
+          ],
+          [
+            75,
+            85
+          ],
+          [
+            25,
+            85
+          ],
+          [
+            10,
+            40
           ]
         ],
         "closed": true,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 11,
+        "coverage": 0.86
       }
     },
     {
       "id": "pencil-sprout-3-2",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner. Return to the dot.",
       "config": {
         "points": [
           [
-            82,
-            78
+            30,
+            10
           ],
           [
-            50,
-            16
+            70,
+            10
           ],
           [
-            18,
-            78
+            90,
+            50
+          ],
+          [
+            70,
+            90
+          ],
+          [
+            30,
+            90
+          ],
+          [
+            10,
+            50
           ]
         ],
         "closed": true
@@ -71,41 +99,65 @@
       "answer": {
         "points": [
           [
-            82,
-            78
+            30,
+            10
           ],
           [
-            50,
-            16
+            70,
+            10
           ],
           [
-            18,
-            78
+            90,
+            50
+          ],
+          [
+            70,
+            90
+          ],
+          [
+            30,
+            90
+          ],
+          [
+            10,
+            50
           ]
         ],
         "closed": true,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 11,
+        "coverage": 0.86
       }
     },
     {
       "id": "pencil-sprout-3-3",
       "renderer": "path-trace",
       "prompt": "Follow the path.",
-      "hint": "Start at the dot and follow the line.",
+      "hint": "Start at the dot. Slow down at each corner. Return to the dot.",
       "config": {
         "points": [
           [
-            18,
-            22
+            10,
+            20
           ],
           [
-            50,
-            84
+            90,
+            20
           ],
           [
-            82,
-            22
+            90,
+            80
+          ],
+          [
+            55,
+            80
+          ],
+          [
+            55,
+            50
+          ],
+          [
+            10,
+            50
           ]
         ],
         "closed": true
@@ -113,21 +165,33 @@
       "answer": {
         "points": [
           [
-            18,
-            22
+            10,
+            20
           ],
           [
-            50,
-            84
+            90,
+            20
           ],
           [
-            82,
-            22
+            90,
+            80
+          ],
+          [
+            55,
+            80
+          ],
+          [
+            55,
+            50
+          ],
+          [
+            10,
+            50
           ]
         ],
         "closed": true,
-        "tolerance": 24,
-        "coverage": 0.7
+        "tolerance": 11,
+        "coverage": 0.86
       }
     }
   ]

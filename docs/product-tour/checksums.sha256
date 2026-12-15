@@ -1,8 +1,8 @@
-4f8c7d6298a497e82cde4954d58bdcfea024226a6ccc2f270f3d28ce1e006039  docs/product-tour/chapter-manifest.json
-e1358ace96235ee6437bd0a3c285d3cba0b0a1a2ec8815038fbf2a742e2199d1  src/web/src/features/tour/chapters.json
-b1d704cfe70bbf282b9fa4cc28b947cc80a54f6fbb7f21731d1bd398298af6df  src/web/public/tour/v1/captions.vtt
-7cd2cc4bf26e6e567b087ee7f2f51be932e3ef34909f9006a92ce44a7f8d8e90  src/web/public/tour/v1/chapters.vtt
-e1358ace96235ee6437bd0a3c285d3cba0b0a1a2ec8815038fbf2a742e2199d1  src/web/public/tour/v1/manifest.json
-ee478b33cab172f33a9da1e5a70b14530cdc32cc902d07ffa57c08c243cb2d62  src/web/public/tour/v1/poster.jpg
-96a5f6284e1500bb2ec144dd1d617b7871ff0a82598214b3fbbb7f76a80251f7  src/web/public/tour/v1/tour.mp4
-c80aa29869703722393a9ad2ecbea0c2b999697fb7b2251600715f33991fbfd8  src/web/public/tour/v1/transcript.txt
+3fa3e0cd0d9b9517bb7faca9342bde6a5d3445cd2a89fc76b0abb8f7faa53f2a  docs/product-tour/chapter-manifest.json
+daa1546c669ce7a48de2f8b2c3f394ded01cfa93f62ce06ee37bb2c43aa76861  src/web/src/features/tour/chapters.json
+f46119368bd8f3134ffc94b6a53e3b122a19ec8046f3a18c7d87e0350caf9233  src/web/public/tour/v2/captions.vtt
+69d32b22fe8646cf14c45225589b420636f35dc9a0cb642fd929f87a97686ed7  src/web/public/tour/v2/chapters.vtt
+daa1546c669ce7a48de2f8b2c3f394ded01cfa93f62ce06ee37bb2c43aa76861  src/web/public/tour/v2/manifest.json
+50b243dcc42c824a4bb334ea244831f73d272440ddebad096c28035ea291d128  src/web/public/tour/v2/poster.jpg
+071bf70e8fae2c03f336d46d06d86de636b3efec199a1ad466bd16ec5ea7aa77  src/web/public/tour/v2/tour.mp4
+5c959051f4e2d1a1d0f4a41fa444402283f3296e784fda0a0137408ecaeb6cb4  src/web/public/tour/v2/transcript.txt

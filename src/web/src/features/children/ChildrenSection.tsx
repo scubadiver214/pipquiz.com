@@ -1,14 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
+import AccountRow from "../auth/AccountRow";
 import Typography from "@mui/material/Typography";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMe, type Parent } from "../auth/api";
-import { fetchChildrenFromBrowser, type ChildrenList } from "./api";
+import { fetchChildrenFromBrowser, type ChildrenList, type Child } from "./api";
 import AddChildForm from "./AddChildForm";
+import type { FocusSummary } from "../star-watch/server";
 import ChildCard from "./ChildCard";
 
 /**
@@ -18,9 +17,13 @@ import ChildCard from "./ChildCard";
  */
 export default function ChildrenSection({
   initialChildren,
+  focus,
+  invite = false,
   parentEmailVerified,
 }: {
   initialChildren: ChildrenList;
+  focus?: Record<string, FocusSummary | undefined>;
+  invite?: boolean;
   parentEmailVerified: boolean;
 }) {
   const router = useRouter();
@@ -57,57 +60,37 @@ export default function ChildrenSection({
   }
 
   return (
-    <Paper id="children" elevation={0} sx={cardSx}>
-      <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
-        Children
-      </Typography>
-      {children.length > 0 ? (
-        <Typography sx={{ color: "text.secondary", mb: 2 }}>
-          Choose Play as to start a game and lock parent settings on this browser.
-        </Typography>
-      ) : null}
-
-      {children.length === 0 ? (
-        <EmptyChildrenNotice verified={emailVerified} />
-      ) : (
-        <Stack spacing={2} sx={{ mb: 3 }}>
-          {children.map((child) => (
-            <ChildCard
-              key={child.id}
-              child={child}
-              onChange={refreshAfterMutation}
-            />
-          ))}
-        </Stack>
-      )}
-
-      <AddFormArea
-        verified={emailVerified}
-        roomForMore={roomForMore}
-        totalChildren={children.length}
-        onAdded={refreshAfterMutation}
-      />
-    </Paper>
-  );
-}
-
-function EmptyChildrenNotice({ verified }: { verified: boolean }) {
-  return (
-    <Box
-      sx={{
-        p: 2,
-        mb: 2,
-        borderRadius: 2,
-        border: "1px dashed rgba(22, 22, 31, 0.18)",
-        bgcolor: "rgba(103, 84, 233, 0.04)",
-      }}
-    >
-      <Typography sx={{ color: "text.secondary" }}>
-        {verified
-          ? "No child profiles yet. Add one below to start playing."
-          : "You can add a child profile once your email is confirmed. See the notice above."}
-      </Typography>
-    </Box>
+    <section id="children">
+      <AccountRow
+        title="Children"
+        description={children.length
+          ? "Use Edit to check the new age groups. Sprout is for ages 7–9 and Scout for 10–12. Stars and levels stay with each child. Choose Play as to start a game and lock parent settings."
+          : emailVerified
+            ? "Add a child to start playing and saving stars."
+            : "Confirm your email before adding a child profile."}
+      >
+        {children.map((child) => (
+          <ChildCard
+            key={child.id}
+            child={child}
+            onChange={refreshAfterMutation}
+            focusEnabled={!!focus}
+            focus={focus?.[child.id]}
+          />
+        ))}
+        <AddFormArea
+          verified={emailVerified}
+          roomForMore={roomForMore}
+          totalChildren={children.length}
+          onAdded={async child => {
+            if (invite && child.ageBand === "sprout") {
+              await queryClient.invalidateQueries({ queryKey: ["children"] });
+              router.push("/account/focus?new=1&child=" + child.id);
+            } else await refreshAfterMutation();
+          }}
+        />
+      </AccountRow>
+    </section>
   );
 }
 
@@ -120,9 +103,9 @@ function AddFormArea({
   verified: boolean;
   roomForMore: boolean;
   totalChildren: number;
-  onAdded: () => Promise<void> | void;
+  onAdded: (child: Child) => Promise<void> | void;
 }) {
-  // With no children, the empty notice above already says why the form is missing.
+  // The section introduction explains the email check for a new family.
   if (!verified) {
     return totalChildren > 0 ? (
       <Typography sx={{ color: "text.secondary", fontSize: "0.9375rem" }}>
@@ -142,10 +125,3 @@ function AddFormArea({
 
   return <AddChildForm onAdded={onAdded} />;
 }
-
-const cardSx = {
-  p: { xs: 3, md: 4 },
-  borderRadius: "var(--pq-radius-card)",
-  border: "1px solid rgba(22, 22, 31, 0.08)",
-  boxShadow: "0 24px 48px rgba(22, 22, 31, 0.06)",
-} as const;

@@ -4,7 +4,7 @@ A brief for an elementary school leader. November 2026. The product is in design
 
 ## Mission
 
-PipQuiz helps children ages 4 to 10 practice attention, memory, and the habits of learning in short sessions that feel like play. A parent holds the account. The child meets one clear task at a time, can pause, and keeps a private record of effort. We want practice to be encouraging enough that a child comes back tomorrow.
+PipQuiz helps children ages 7 to 12 practice attention, memory, and the habits of learning in short sessions that feel like play. A parent holds the account. The child meets one clear task at a time, can pause, and keeps a private record of effort. We want practice to be encouraging enough that a child comes back tomorrow.
 
 PipQuiz is an educational activity. It is not a medical treatment, and it does not diagnose ADHD or any other condition.
 
@@ -18,7 +18,7 @@ The hope is modest and specific. A child who practices noticing, remembering, ho
 
 ## Who it is for
 
-The first audience is families with children from about age 4 through 10, which covers pre-kindergarten through the upper elementary years. Two bands keep the same games and change the load: younger children see fewer choices and shorter instructions; older children read more and hold longer sequences.
+Families choose Sprout for ages 7–9 or Scout for ages 10–12. Both groups play the same games. Scout adds longer sequences, more complex patterns and multi-step arithmetic.
 
 The design is especially suited to children who drift, frustrate quickly, or do better when a task has a visible end. That includes many children with attention difficulties. It also includes children who simply need a calmer way to practice. Families do not enter a diagnosis to use it.
 

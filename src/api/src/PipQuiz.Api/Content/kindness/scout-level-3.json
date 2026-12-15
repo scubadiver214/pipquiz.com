@@ -8,33 +8,31 @@
       "id": "kindness-scout-3-1",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Acknowledge the impact and name what you will change.",
       "config": {
-        "scene": "Someone is telling a story.",
+        "scene": "You joked about a friend’s cooking. They tell you it hurt.",
         "choices": [
           {
             "id": "a",
-            "label": "Stop talking!"
+            "label": "I’m sorry I mocked it. I’ll stop."
           },
           {
             "id": "b",
-            "label": "I’ll listen"
+            "label": "I’m sorry you missed the joke."
           },
           {
             "id": "c",
-            "label": "What happened next?"
+            "label": "Everyone else laughed."
           },
           {
             "id": "d",
-            "label": "I’d like to hear more"
+            "label": "It was meant as a compliment."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "b",
-          "c",
-          "d"
+          "a"
         ]
       }
     },
@@ -42,32 +40,30 @@
       "id": "kindness-scout-3-2",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Include everyone without demanding personal details.",
       "config": {
-        "scene": "You need a break from the table.",
+        "scene": "A club vote leaves a member without a lunch they can eat.",
         "choices": [
           {
             "id": "a",
-            "label": "May I go?"
+            "label": "The vote was fair, so that’s final."
           },
           {
             "id": "b",
-            "label": "Get out of my way!"
+            "label": "Tell us exactly why you can’t eat it."
           },
           {
             "id": "c",
-            "label": "Excuse me"
+            "label": "You can come after lunch."
           },
           {
             "id": "d",
-            "label": "Can I take a short break?"
+            "label": "Can we find an option everyone can eat before we vote again?"
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "c",
           "d"
         ]
       }
@@ -76,33 +72,31 @@
       "id": "kindness-scout-3-3",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Propose a process both can use again.",
       "config": {
-        "scene": "A friend asks how your day went.",
+        "scene": "Two friends disagree about who should lead lunch cleanup. Both ask you to take sides.",
         "choices": [
           {
             "id": "a",
-            "label": "Good, and yours?"
+            "label": "I’ll pick whoever agrees with me."
           },
           {
             "id": "b",
-            "label": "Thanks for asking"
+            "label": "Could we list the jobs and rotate the lead?"
           },
           {
             "id": "c",
-            "label": "Go away!"
+            "label": "Whoever complains less wins."
           },
           {
             "id": "d",
-            "label": "May I tell you later?"
+            "label": "Let’s argue it out at lunch."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "b",
-          "d"
+          "b"
         ]
       }
     }

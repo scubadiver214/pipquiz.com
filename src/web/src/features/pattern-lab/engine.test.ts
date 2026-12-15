@@ -18,6 +18,18 @@ import {
 } from "./engine";
 
 describe("Pattern Lab", () => {
+  it("selects bigger starters and more rotations without changing saved puzzles", () => {
+    for (const band of ["sprout", "scout"] as const) {
+      const starter = freshPuzzle(0, 1, [], band);
+      expect(starter.tiles).toHaveLength(3);
+      expect(generate(0, starter.seed)).toEqual(starter);
+    }
+    const older = freshPuzzle(2, 1, [], "scout");
+    expect(older.target.filter(tile => !older.tiles.includes(tile)).length).toBeGreaterThanOrEqual(3);
+    expect(generate(2, older.seed)).toEqual(older);
+    expect(freshPuzzle(0, 1, [])).toEqual(generate(0, 1));
+  });
+
   it("rotates the four positions and directional symbols together", () => {
     expect(rotate("0osd", 1)).toBe("s1do");
     expect(rotate("0osd", -1)).toBe("od3s");

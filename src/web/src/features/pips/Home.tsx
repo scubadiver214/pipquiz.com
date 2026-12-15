@@ -1,4 +1,5 @@
 import { useState } from "react";
+import VoiceSpeedSetting from "../play/VoiceSpeedSetting";
 import Icon from "@/components/Icon";
 import { Pip } from "../bonus/Pip";
 import { ExampleArt, LevelIcon } from "./Art";
@@ -127,7 +128,7 @@ export function Home({ game, onChange, play, learn, discard }: HomeProps) {
 
 type SettingsProps = {
   prefs: Preferences;
-  player: Pick<Preferences, "calm" | "sound"> | null;
+  player: (Pick<Preferences, "calm" | "sound"> & { id: string }) | null;
   change: (prefs: Preferences) => void;
 };
 
@@ -155,6 +156,7 @@ export function Settings({ prefs, player, change }: SettingsProps) {
         </label>
       ))}
       <p className={styles.note}>These settings apply to this game on this device.</p>
+      <VoiceSpeedSetting playerId={player?.id} />
     </section>
   );
 }

@@ -4,7 +4,9 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
+import Icon from "@/components/Icon";
+import AccountRow from "./AccountRow";
+import styles from "./account.module.css";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
@@ -22,10 +24,10 @@ import { describePasswordError } from "./validation";
 import VerifyEmailNotice from "./VerifyEmailNotice";
 
 const cardSx = {
-  p: { xs: 3, md: 4 },
+  p: { xs: 2, sm: 3 },
   borderRadius: "var(--pq-radius-card)",
   border: "1px solid rgba(22, 22, 31, 0.08)",
-  boxShadow: "0 24px 48px rgba(22, 22, 31, 0.06)",
+  boxShadow: "0 8px 20px rgb(56 84 105 / 6%)",
 } as const;
 
 /** Parent account controls and the family sections shown after switching to parent. */
@@ -54,13 +56,16 @@ export default function AccountSecurity({
   }, []);
 
   return (
-    <Stack spacing={3} sx={{ py: { xs: 3, md: 5 }, maxWidth: 640, mx: "auto" }}>
-      <Paper elevation={0} sx={cardSx}>
-        <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
-          Hi, {parent.displayName}
-        </Typography>
-        <Typography sx={{ color: "text.secondary" }}>{parent.email}</Typography>
-      </Paper>
+    <div className={styles.account}>
+      <header className={styles.welcome}>
+        <span className={styles.avatar}><Icon name="user" size={28} /></span>
+        <div>
+          <Typography variant="h2" component="h1">
+            Hi, {parent.displayName}
+          </Typography>
+          <Typography sx={{ color: "text.secondary" }}>{parent.email}</Typography>
+        </div>
+      </header>
 
       {/* The unconfirmed notice sits under the greeting until /me says the address is
           confirmed. When the parent opens the link in another tab and reloads here, the
@@ -70,37 +75,39 @@ export default function AccountSecurity({
 
       {children}
 
-      <Paper id="session" elevation={0} sx={cardSx}>
-        <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
-          Session
-        </Typography>
-        <LogOutSection />
-      </Paper>
+      <AccountRow title="Account security">
+        <Paper id="session" elevation={0} sx={cardSx}>
+          <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
+            Session
+          </Typography>
+          <LogOutSection />
+        </Paper>
 
-      <Paper id="password" elevation={0} sx={cardSx}>
-        <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
-          Change your password
-        </Typography>
-        <ChangePasswordSection />
-      </Paper>
+        <Paper id="password" elevation={0} sx={cardSx}>
+          <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
+            Change your password
+          </Typography>
+          <ChangePasswordSection />
+        </Paper>
 
-      <Paper
-        elevation={0}
-        sx={{
-          ...cardSx,
-          borderColor: "rgba(193, 60, 30, 0.35)",
-          bgcolor: "rgba(241, 95, 37, 0.04)",
-        }}
-      >
-        <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
-          Delete this account
-        </Typography>
-        <Typography sx={{ color: "text.secondary", mb: 2 }}>
-          This removes your account and every child profile and star, for good. There is no undo.
-        </Typography>
-        <DeleteAccountSection />
-      </Paper>
-    </Stack>
+        <Paper
+          elevation={0}
+          sx={{
+            ...cardSx,
+            borderColor: "rgba(193, 60, 30, 0.35)",
+            bgcolor: "rgba(241, 95, 37, 0.04)",
+          }}
+        >
+          <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
+            Delete this account
+          </Typography>
+          <Typography sx={{ color: "text.secondary", mb: 2 }}>
+            This removes your account and every child profile and star, for good. There is no undo.
+          </Typography>
+          <DeleteAccountSection />
+        </Paper>
+      </AccountRow>
+    </div>
   );
 }
 

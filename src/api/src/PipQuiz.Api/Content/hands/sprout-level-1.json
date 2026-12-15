@@ -8,17 +8,22 @@
       "id": "hands-sprout-1-1",
       "renderer": "dual-tap",
       "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "hint": "Read the sides in pairs, starting on the left of the list.",
       "config": {
         "pattern": [
           "left",
-          "right"
-        ]
+          "right",
+          "right",
+          "left"
+        ],
+        "rule": "copy"
       },
       "answer": {
         "taps": [
           "left",
-          "right"
+          "right",
+          "right",
+          "left"
         ]
       }
     },
@@ -26,17 +31,22 @@
       "id": "hands-sprout-1-2",
       "renderer": "dual-tap",
       "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "hint": "Read the sides in pairs, starting on the left of the list.",
       "config": {
         "pattern": [
           "right",
-          "left"
-        ]
+          "left",
+          "left",
+          "right"
+        ],
+        "rule": "copy"
       },
       "answer": {
         "taps": [
           "right",
-          "left"
+          "left",
+          "left",
+          "right"
         ]
       }
     },
@@ -44,16 +54,21 @@
       "id": "hands-sprout-1-3",
       "renderer": "dual-tap",
       "prompt": "Tap the sides in order.",
-      "hint": "Read from the first side to the last.",
+      "hint": "Read the sides in pairs, starting on the left of the list.",
       "config": {
         "pattern": [
           "left",
+          "left",
+          "right",
           "left"
-        ]
+        ],
+        "rule": "copy"
       },
       "answer": {
         "taps": [
           "left",
+          "left",
+          "right",
           "left"
         ]
       }

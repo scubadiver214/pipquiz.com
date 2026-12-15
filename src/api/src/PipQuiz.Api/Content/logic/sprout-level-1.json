@@ -7,13 +7,13 @@
     {
       "id": "logic-sprout-1-1",
       "renderer": "choose-one",
-      "prompt": "circle, square, circle, ?",
-      "hint": "Say the first two words again.",
+      "prompt": "circle, square, square, circle, square, ?",
+      "hint": "Look for a repeating group of three.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "circle"
+            "label": "triangle"
           },
           {
             "id": "b",
@@ -22,6 +22,10 @@
           {
             "id": "c",
             "label": "star"
+          },
+          {
+            "id": "d",
+            "label": "circle"
           }
         ]
       },
@@ -32,38 +36,42 @@
     {
       "id": "logic-sprout-1-2",
       "renderer": "choose-one",
-      "prompt": "red, blue, red, ?",
-      "hint": "Say the first two words again.",
+      "prompt": "red, blue, green, red, blue, ?",
+      "hint": "Start again each time you see red.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "blue"
+            "label": "red"
           },
           {
             "id": "b",
-            "label": "green"
+            "label": "yellow"
           },
           {
             "id": "c",
-            "label": "red"
+            "label": "blue"
+          },
+          {
+            "id": "d",
+            "label": "green"
           }
         ]
       },
       "answer": {
-        "choiceId": "a"
+        "choiceId": "d"
       }
     },
     {
       "id": "logic-sprout-1-3",
       "renderer": "choose-one",
-      "prompt": "big, small, big, ?",
-      "hint": "Say the first two words again.",
+      "prompt": "big, big, small, big, big, ?",
+      "hint": "Count how many big ones come before a small one.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "tall"
+            "label": "small"
           },
           {
             "id": "b",
@@ -71,12 +79,16 @@
           },
           {
             "id": "c",
-            "label": "small"
+            "label": "medium"
+          },
+          {
+            "id": "d",
+            "label": "tiny"
           }
         ]
       },
       "answer": {
-        "choiceId": "c"
+        "choiceId": "a"
       }
     }
   ]

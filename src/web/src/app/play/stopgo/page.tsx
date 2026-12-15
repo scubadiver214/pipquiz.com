@@ -6,7 +6,7 @@ export default function Page({ searchParams }: LevelQuery) {
     <ActivityPage
       searchParams={searchParams}
       activity="stopgo"
-      names={["Tap or wait", "Pick a picture", "Look closely"]}
+      names={["Tap or wait", "Follow the cue", "Switch rules"]}
       Game={Game}
     />
   );

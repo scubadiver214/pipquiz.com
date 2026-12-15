@@ -8,33 +8,31 @@
       "id": "kindness-scout-1-1",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Honor the request without guessing why.",
       "config": {
-        "scene": "A friend offers you a roll.",
+        "scene": "A classmate says they want to eat quietly today.",
         "choices": [
           {
             "id": "a",
-            "label": "Yes, thank you"
+            "label": "Tell me what’s wrong first."
           },
           {
             "id": "b",
-            "label": "Yes please"
+            "label": "I’ll bring the group to cheer you up."
           },
           {
             "id": "c",
-            "label": "Give me that"
+            "label": "I’ll give you space. See you later."
           },
           {
             "id": "d",
-            "label": "I’d love one, thanks"
+            "label": "I’ll explain it to everyone."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "b",
-          "d"
+          "c"
         ]
       }
     },
@@ -42,33 +40,31 @@
       "id": "kindness-scout-1-2",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Recognize the work and ask before speaking for Kai.",
       "config": {
-        "scene": "Grandma offers you soup.",
+        "scene": "Your table earns praise for an idea Kai suggested in private.",
         "choices": [
           {
             "id": "a",
-            "label": "Yes ma’am"
+            "label": "Kai, can I credit you for that idea?"
           },
           {
             "id": "b",
-            "label": "Yes, please"
+            "label": "I thought of it too."
           },
           {
             "id": "c",
-            "label": "No, thank you"
+            "label": "Kai was too shy to speak."
           },
           {
             "id": "d",
-            "label": "Hurry up!"
+            "label": "Let’s keep the credit for ourselves."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "a",
-          "b",
-          "c"
+          "a"
         ]
       }
     },
@@ -76,33 +72,31 @@
       "id": "kindness-scout-1-3",
       "renderer": "manners",
       "prompt": "What could you say?",
-      "hint": "Look for a kind way to ask or listen.",
+      "hint": "Offer a specific way to keep the work fair.",
       "config": {
-        "scene": "Someone fills your cup.",
+        "scene": "You promised to help clear trays but must catch your bus.",
         "choices": [
           {
             "id": "a",
-            "label": "More, now!"
+            "label": "You’re faster anyway."
           },
           {
             "id": "b",
-            "label": "Thanks!"
+            "label": "I can clear two now. Can we swap duties tomorrow?"
           },
           {
             "id": "c",
-            "label": "Thank you"
+            "label": "I’ll just slip out early."
           },
           {
             "id": "d",
-            "label": "That was kind, thanks"
+            "label": "You should have reminded me."
           }
         ]
       },
       "answer": {
         "accepted": [
-          "b",
-          "c",
-          "d"
+          "b"
         ]
       }
     }

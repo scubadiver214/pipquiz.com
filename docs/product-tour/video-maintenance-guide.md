@@ -1,6 +1,6 @@
 # Rebuilding the PipQuiz tour
 
-[Watch the v1 film](../../src/web/public/tour/v1/tour.mp4) · [Read the transcript](../../src/web/public/tour/v1/transcript.txt) · [Review the evidence](feature-inventory.md)
+[Watch the v2 film](../../src/web/public/tour/v2/tour.mp4) · [Read the transcript](../../src/web/public/tour/v2/transcript.txt) · [Review the evidence](feature-inventory.md)
 
 The shipped web app already contains the player and delivery files. Authoring is a separate local job. Run commands below from the repository root. Use a clean build directory and avoid rebuilding the web app underneath a running standalone server.
 
@@ -53,7 +53,7 @@ With a local stack as described in [src/README.md](../../src/README.md), run the
 ~~~sh
 PIPQUIZ_WEB_URL=http://localhost:65117 pnpm exec playwright test --config e2e/playwright.config.ts tour.e2e.ts
 PIPQUIZ_WEB_URL=http://localhost:65117 PIPQUIZ_MAIL_URL=http://localhost:65118 pnpm exec playwright test --config e2e/playwright.config.ts --timeout=200000
-curl -fsS -D - -o /dev/null -H 'Range: bytes=0-255' http://localhost:65117/tour/v1/tour.mp4
+curl -fsS -D - -o /dev/null -H 'Range: bytes=0-255' http://localhost:65117/tour/v2/tour.mp4
 ~~~
 
 Expect HTTP 206, video/mp4 and the first 256 bytes. Verify both menus, focus, playback with and without sound, transcript, captions over game turns, family links, phone rotation, Safari, screen reader navigation and a throttled network. Review the script, pronunciations, images and music before publishing. Confirm product and asset rights. [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) lists Apache 2.0 for the weights. [The ONNX distribution](https://github.com/thewh1teagle/kokoro-onnx) and [FFmpeg](https://www.ffmpeg.org/legal.html) are authoring tools only. The existing Pip artwork, Kidza theme and site fonts appear in rendered frames.

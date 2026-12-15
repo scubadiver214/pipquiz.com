@@ -7,41 +7,77 @@
     {
       "id": "stopgo-scout-3-1",
       "renderer": "stop-go",
-      "prompt": "Tap the word star.",
-      "hint": "Take your time. Read the instruction again.",
+      "prompt": "Tap the word circle.",
+      "hint": "Read the letters. Ignore the outline.",
       "config": {
         "pictures": [
           {
-            "shape": "heart",
-            "word": "star"
+            "shape": "star",
+            "word": "circle"
           },
           {
-            "shape": "star",
+            "shape": "circle",
             "word": "heart"
+          },
+          {
+            "shape": "heart",
+            "word": "star"
           }
         ],
-        "instruction": "Tap the word star.",
+        "instruction": "Tap the word circle.",
         "ageBand": "scout"
       },
       "answer": {
         "action": "tap",
-        "target": "star"
+        "target": "circle"
       }
     },
     {
       "id": "stopgo-scout-3-2",
       "renderer": "stop-go",
-      "prompt": "Wait. Keep still.",
-      "hint": "Let the picture rest.",
+      "prompt": "Tap the shape heart.",
+      "hint": "Look at the outline. Ignore the letters.",
       "config": {
         "pictures": [
           {
             "shape": "heart",
+            "word": "star"
+          },
+          {
+            "shape": "circle",
             "word": "heart"
           },
           {
             "shape": "star",
+            "word": "circle"
+          }
+        ],
+        "instruction": "Tap the shape heart.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "heart"
+      }
+    },
+    {
+      "id": "stopgo-scout-3-3",
+      "renderer": "stop-go",
+      "prompt": "Wait. Keep still.",
+      "hint": "Let the pictures rest until the next turn.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "heart",
             "word": "star"
+          },
+          {
+            "shape": "star",
+            "word": "circle"
+          },
+          {
+            "shape": "circle",
+            "word": "heart"
           }
         ],
         "instruction": "Wait. Keep still.",
@@ -53,19 +89,79 @@
       }
     },
     {
-      "id": "stopgo-scout-3-3",
+      "id": "stopgo-scout-3-4",
       "renderer": "stop-go",
-      "prompt": "Tap the word heart.",
-      "hint": "Take your time. Read the instruction again.",
+      "prompt": "Tap the shape star.",
+      "hint": "Look at the outline. Ignore the letters.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "circle",
+            "word": "star"
+          },
+          {
+            "shape": "heart",
+            "word": "circle"
+          },
+          {
+            "shape": "star",
+            "word": "heart"
+          }
+        ],
+        "instruction": "Tap the shape star.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "tap",
+        "target": "star"
+      }
+    },
+    {
+      "id": "stopgo-scout-3-5",
+      "renderer": "stop-go",
+      "prompt": "Wait. Keep still.",
+      "hint": "Let the pictures rest until the next turn.",
       "config": {
         "pictures": [
           {
             "shape": "heart",
+            "word": "circle"
+          },
+          {
+            "shape": "circle",
             "word": "star"
           },
           {
             "shape": "star",
             "word": "heart"
+          }
+        ],
+        "instruction": "Wait. Keep still.",
+        "ageBand": "scout"
+      },
+      "answer": {
+        "action": "wait",
+        "holdMs": 1000
+      }
+    },
+    {
+      "id": "stopgo-scout-3-6",
+      "renderer": "stop-go",
+      "prompt": "Tap the word heart.",
+      "hint": "Read the letters. Ignore the outline.",
+      "config": {
+        "pictures": [
+          {
+            "shape": "heart",
+            "word": "circle"
+          },
+          {
+            "shape": "star",
+            "word": "heart"
+          },
+          {
+            "shape": "circle",
+            "word": "star"
           }
         ],
         "instruction": "Tap the word heart.",
