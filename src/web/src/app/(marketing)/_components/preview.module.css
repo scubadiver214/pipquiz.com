@@ -91,10 +91,10 @@
   position: absolute;
   inset: 10% 6% 5%;
   background:
-    linear-gradient(#ffffff09 1px, transparent 1px) 0 0/36px 36px,
-    linear-gradient(90deg, #ffffff09 1px, transparent 1px) 0 0/36px 36px,
-    linear-gradient(145deg, #5e4296, #36295f);
-  border: 1px solid #ffffff20;
+    linear-gradient(#ffffff38 1px, transparent 1px) 0 0/36px 36px,
+    linear-gradient(90deg, #ffffff38 1px, transparent 1px) 0 0/36px 36px,
+    linear-gradient(145deg, #adf6e1, #48c7c6);
+  border: 1px solid #ffffff75;
   border-radius: 28px;
   transform: rotate(-4deg);
 }

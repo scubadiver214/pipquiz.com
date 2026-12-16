@@ -28,15 +28,15 @@ function HeroArt() {
     <div className={styles.art}>
       <svg viewBox="0 0 500 440" aria-hidden="true" className={styles.sketch}>
         <ellipse cx="250" cy="226" rx="238" ry="154" transform="rotate(-23 250 226)"
-          stroke="#d6beff" strokeOpacity=".55" strokeDasharray="6 7" fill="none" />
+          stroke="white" strokeOpacity=".85" strokeDasharray="6 7" fill="none" />
         <path d="M67 30q3 32 31 35-28 4-31 35-4-31-31-35 27-3 31-35M428 276q2 18 19 21-17 3-19 21-2-18-20-21 18-3 20-21" fill="#ffda7c" />
         <path d="M51 240l-13 16 16 13 13-16zM390 46l15-17m-6 30 25-6m-50-17 3-20"
-          fill="none" stroke="#afdcd7" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="454" cy="161" r="9" fill="#ff9da4" />
         <circle cx="128" cy="43" r="5" fill="white" />
       </svg>
       <div className={styles.pip}>
-        <PipArt state="idle" pose={gesture(.4)} reduced />
+        <PipArt state="idle" pose={gesture(.4)} reduced letterFrames />
       </div>
       <Link href="/bonus/pattern-lab" prefetch={false} className={styles.demo}>
         <Tile pattern="0sod" />

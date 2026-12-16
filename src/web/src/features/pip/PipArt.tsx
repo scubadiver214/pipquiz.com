@@ -153,7 +153,7 @@ function Pencil({ paint, bend: b }: { paint: Paint; bend: number }) {
   );
 }
 
-function Face({ paint, pose }: { paint: Paint; pose: Gesture }) {
+function Face({ paint, pose, letterFrames }: { paint: Paint; pose: Gesture; letterFrames: boolean }) {
   const { look, bend: b } = pose;
   const temples = [
     "M",
@@ -189,7 +189,19 @@ function Face({ paint, pose }: { paint: Paint; pose: Gesture }) {
         return (
           <g key={s} transform={"translate(" + s * 40 + " 0)"}>
             <circle cy="3" r="35" stroke="none" fill="#240a47" opacity=".55" />
-            <circle data-part={"glasses-" + side} r="34" fill={paint("frame")} />
+            {letterFrames ? (
+              // Mirror the p around the lens to form the q, keeping each rim and stem continuous.
+              <g data-part={"glasses-" + side} transform={`scale(${-s} 1)`}>
+                <path
+                  data-part={s === -1 ? "letter-p" : "letter-q"}
+                  d="M-40 -20Q-40 -30 -32 -30Q-27 -30 -25 -25A35.36 35.36 0 1 1 -24 26V62C-24 73 -40 73 -40 62Z"
+                  fill={paint("frame")}
+                />
+                <path d="M-36 4V-19Q-36 -25 -32 -25M-36 54V61" stroke="#ffed89" strokeWidth="3" fill="none" />
+              </g>
+            ) : (
+              <circle data-part={"glasses-" + side} r="34" fill={paint("frame")} />
+            )}
             <circle r="26" fill={paint("lens")} stroke="#722440" />
             <g data-part={"eye-" + side} stroke="none" transform={"scale(1 " + (1 - 0.92 * pose.blink) + ")"}>
               <ellipse rx="19" ry="22" fill="#e5f5ff" />
@@ -309,9 +321,10 @@ type Props = {
   pose: Gesture;
   state: PipState;
   reduced: boolean;
+  letterFrames?: boolean;
   onFinish?: AnimationEventHandler<SVGSVGElement>;
 };
-export default function PipArt({ pose, state, reduced, onFinish }: Props) {
+export default function PipArt({ pose, state, reduced, letterFrames = false, onFinish }: Props) {
   const id = useId();
   const paint: Paint = (name) => "url(#" + id + name + ")";
   return (
@@ -343,7 +356,7 @@ export default function PipArt({ pose, state, reduced, onFinish }: Props) {
         <Arm side={-1} pose={pose} paint={paint} />
         <Arm side={1} pose={pose} paint={paint} />
         <Pencil paint={paint} bend={pose.bend} />
-        <Face paint={paint} pose={pose} />
+        <Face paint={paint} pose={pose} letterFrames={letterFrames} />
       </g>
     </svg>
   );
