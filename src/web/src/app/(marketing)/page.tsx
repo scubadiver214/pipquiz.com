@@ -1,3 +1,4 @@
+import Catalog from "@/features/catalog/Catalog";
 import { isNori } from "@/server/design";
 import PreviewHome from "./_components/PreviewHome";
 import BonusSection from "@/features/bonus/BonusSection";
@@ -21,7 +22,7 @@ export default async function HomePage() {
   const start = !parent ? "/register" : playing ? "/hub" : "/account";
 
   if (await isNori()) {
-    return <PreviewHome start={start} audience={audience} catalog={null} />;
+    return <PreviewHome start={start} audience={audience} catalog={<Catalog start={start} />} />;
   }
 
   return (

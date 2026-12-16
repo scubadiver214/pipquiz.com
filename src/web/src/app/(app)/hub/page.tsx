@@ -1,3 +1,4 @@
+import Catalog from "@/features/catalog/Catalog";
 import { isNori } from "@/server/design";
 import Today from "@/features/hub/Today";
 import { getPlayer } from "@/features/star-watch/server";
@@ -40,7 +41,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
   if (await isNori()) {
     return (
       <Today hub={hub} offer={offer?.available && <VisitOffer id={offer.id} first={offer.first} />}>
-        {/* Catalog slot */}
+        <Catalog start="/hub" activities={hub.activities} />
         <BonusSection />
       </Today>
     );

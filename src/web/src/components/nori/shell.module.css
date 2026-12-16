@@ -132,3 +132,23 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* On phones use the header for Help, so it never floats over a form action. */
+@media (max-width: 959px) {
+  .frame[data-play="false"] > button[data-site-help] {
+    position: absolute;
+    top: 14px;
+    bottom: auto;
+    right: calc(var(--n-gutter) + 106px);
+    z-index: 8;
+    width: 46px;
+    min-width: 46px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .frame[data-play="false"] > button[data-site-help] span { display: none; }
+  .toggle { width: 96px; padding: 0; }
+  .row nav { padding-left: 52px; }
+}
