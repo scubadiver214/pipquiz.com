@@ -9,6 +9,8 @@
     "test:focus": "playwright test --config dev/focus/playwright.config.ts",
     "build": "next build",
     "start": "next start",
+    "start:classic": "node dev/start-site.mjs classic",
+    "start:nori": "node dev/start-site.mjs nori",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",

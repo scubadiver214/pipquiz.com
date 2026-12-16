@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { siteDesign } from "./server/siteDesign";
 import { wwwRedirect } from "./server/apexHost";
 
 export function proxy(request: NextRequest) {
   const dest = wwwRedirect(request.nextUrl.hostname, request.url);
   if (dest) return NextResponse.redirect(dest, 308);
   const response = NextResponse.next();
+  if (siteDesign() !== "compare") return response;
   const { searchParams, pathname, protocol } = request.nextUrl;
   const design = searchParams.get("design");
   // A preview link is a document navigation. Never enroll on prefetch, assets,

@@ -93,3 +93,17 @@
 }
 :global(html[data-design="nori"]) .controls button:enabled:hover { background: var(--n-accent); }
 :global(html[data-design="nori"]) .stars { color: #a85505; }
+
+:global(html[data-design="nori"]) .card {
+  --pq-navy: var(--n-strong);
+  --pq-purple: var(--n-brand);
+  --pq-radius-card: 24px;
+  --pq-muted: var(--n-muted);
+}
+:global(html[data-design="nori"]) .card:not([data-pip-play]) {
+  box-shadow: var(--n-shadow), inset 0 6px var(--n-brand);
+}
+:global(html[data-design="nori"]) .card:has(.stars) {
+  background: radial-gradient(ellipse at top, #d8f7ef, white 66%);
+}
+:global(html[data-design="nori"]) .problem > button:enabled:hover { background: var(--n-strong); }

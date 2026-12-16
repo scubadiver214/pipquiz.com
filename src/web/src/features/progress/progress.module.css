@@ -242,3 +242,19 @@
   :global(html[data-design="nori"]) .page .row,
   :global(html[data-design="nori"]) .page p[role="status"] { grid-column: 1 / -1; }
 }
+
+.meter {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-bottom: 10px;
+  appearance: none;
+  border: 0;
+  background: #dbd6ed;
+  accent-color: var(--n-brand);
+  border-radius: 99px;
+}
+.meter::-webkit-progress-bar { background: #dbd6ed; border-radius: 99px; }
+.meter::-webkit-progress-value { background: var(--n-brand); border-radius: 99px; }
+.meter::-moz-progress-bar { background: var(--n-brand); border-radius: 99px; }
+:global(html[data-design="nori"]) .page .primary:enabled:hover { background: var(--n-strong); }

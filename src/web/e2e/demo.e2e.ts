@@ -3,6 +3,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
 import { starter } from "../src/features/avatar/PencilKid";
 
+const fixedDesign = process.env.PIPQUIZ_SITE_DESIGN;
+const nori = (fixedDesign === "classic" || fixedDesign === "nori" ? fixedDesign : process.env.PIPQUIZ_DESIGN) === "nori";
 const mail = process.env.PIPQUIZ_MAIL_URL ?? "http://localhost:65118";
 const test = base.extend<{ family: { alex: string; sam: string; email: string; password: string; parent: APIRequestContext } }>({
   family: async ({ page, request }, runDemo) => {
@@ -985,7 +987,7 @@ for (const separate of [false, true]) {
     await expect(page.getByLabel("Parent password")).toHaveCount(0);
     await expect(page.getByText(/3 answers · 3 correct/)).toBeVisible();
     await expect(page.getByText(/1 break · 1 return/)).toBeVisible();
-    if (process.env.PIPQUIZ_DESIGN === "nori") {
+    if (nori) {
       const table = page.locator("details").filter({ hasText: "Daily table" });
       await table.locator("summary").click();
       await expect(table.getByRole("columnheader", { name: "Puzzles solved" })).toBeVisible();
@@ -1249,7 +1251,7 @@ test("account panels wrap without horizontal scrolling when resized", async ({ p
   await expect(progress.getByRole("heading", { name: "Family progress" })).toBeVisible();
   const panels = progress.locator(":scope > :visible");
   await expect(panels).toHaveCount(4);
-  if (process.env.PIPQUIZ_DESIGN === "nori") {
+  if (nori) {
     // Preview panels share a bounded column and a separate footer link row.
     // Classic below deliberately expands to use the full desktop.
     await expect(page.getByRole("link", { name: "Progress for Alex" })).toHaveAttribute(

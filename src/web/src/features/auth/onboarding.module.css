@@ -1,3 +1,5 @@
+/* Use the classic footer link color for small text on white cards. */
+:global(html:not([data-design="nori"])) .card a { color: #4e38c1; }
 .setup { display: none; }
 :global(html[data-design="nori"]) .layout {
   padding-block: clamp(32px, 6vw, 76px) 16px;
@@ -6,17 +8,20 @@
 }
 :global(html[data-design="nori"]) .setup {
   display: block;
-  color: var(--n-dark);
+  background: radial-gradient(ellipse at top right, #59399c, transparent 75%), var(--n-dark);
+  border-radius: 24px;
+  padding: clamp(22px, 3vw, 40px);
   max-width: 23rem;
 }
-.setup h2 { margin: 16px 0 20px; }
+.setup h2 { margin: 16px 0 20px; color: white; }
 .setup ol {
   list-style: none;
   counter-reset: setup;
   padding: 0;
   display: grid;
   gap: 16px;
-  color: var(--n-muted);
+  color: white;
+  margin-bottom: 0;
   line-height: 1.45;
 }
 .setup li { display: flex; gap: 12px; counter-increment: setup; }
@@ -27,8 +32,8 @@
   width: 32px;
   height: 32px;
   flex: none;
-  color: var(--n-strong);
-  background: var(--n-accent);
+  color: var(--n-dark);
+  background: #ffda7c;
   font-weight: 700;
   border-radius: 50%;
 }
@@ -58,3 +63,21 @@
   :global(html[data-design="nori"]) .setup { order: 1; max-width: 510px; }
   .setup h2 { font-size: 1.6rem; }
 }
+
+.mark {
+  width: 80px;
+  height: 74px;
+  margin: 0 0 22px;
+  position: relative;
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 6% 4%;
+  background: linear-gradient(145deg, #adf6e1, #48c7c6);
+  border-radius: 22px;
+  transform: rotate(-5deg);
+}
+.mark svg { position: relative; }
+.setup .mark { width: 104px; height: 96px; }
+.setup :global(.n-tag) { color: var(--n-dark); background: #ffda7c; }

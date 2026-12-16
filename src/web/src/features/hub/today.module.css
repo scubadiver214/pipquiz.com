@@ -59,7 +59,7 @@
   color: var(--n-strong);
   background: var(--n-accent);
 }
-.launch[data-next="true"] .symbol { color: var(--n-dark); background: #ffdf86; }
+.launch[data-next="true"] .symbol { color: var(--n-dark); background: #c9faec; }
 .progress {
   padding: 20px clamp(16px, 2vw, 28px) 16px;
   border-radius: 24px;
@@ -79,3 +79,4 @@
   font-weight: 700;
   text-underline-offset: 4px;
 }
+.symbol svg { width: 75%; }

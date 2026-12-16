@@ -1,5 +1,8 @@
 "use client";
 
+import { useNori } from "../../components/nori/DesignContext";
+import PipArt from "../pip/PipArt";
+import { gesture } from "../pip/pipRig";
 import styles from "./onboarding.module.css";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
@@ -21,10 +24,17 @@ export default function AuthFormShell({
   setup?: boolean;
   children: ReactNode;
 }) {
+  const nori = useNori();
+  const pip = nori && (
+    <div className={styles.mark}>
+      <PipArt state="idle" pose={gesture(.4)} reduced letterFrames />
+    </div>
+  );
   return (
     <Box className={styles.layout} sx={{ display: "flex", justifyContent: "center", py: { xs: 4, md: 8 } }}>
       {setup && (
         <aside className={styles.setup} aria-label="Getting started">
+          {pip}
           <span className="n-tag">For parents</span>
           <h2 className="n-title">From sign-up to your first game</h2>
           <ol>
@@ -46,6 +56,7 @@ export default function AuthFormShell({
           boxShadow: "0 24px 48px rgba(22, 22, 31, 0.08)",
         }}
       >
+        {!setup && pip}
         {/* Smaller than the marketing h2, so "Create your account" stays on one line in this card. */}
         <Typography
           variant="h2"

@@ -1,3 +1,4 @@
+import { siteDesign } from "@/server/siteDesign";
 import { isNori } from "@/server/design";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export default async function PrivacyPage() {
       </p>
 
       <h2>What stays in your browser</h2>
-      {await isNori() && (
+      {await isNori() && siteDesign() === "compare" && (
         <p>
           A separate cookie remembers the design preview for this browser session.
           It contains only the design name. Opening the site with ?design=classic clears it.

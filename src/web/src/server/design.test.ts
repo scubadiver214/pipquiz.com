@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { siteDesign } from "./siteDesign";
 import { proxy } from "../proxy";
 
 function visit(path: string, options = {}) {
@@ -9,6 +10,21 @@ function visit(path: string, options = {}) {
 }
 
 describe("design preview navigation", () => {
+  beforeEach(() => { vi.stubEnv("PIPQUIZ_SITE_DESIGN", undefined); });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it.each(["classic", "nori"])("keeps %s independent of design cookies", mode => {
+    vi.stubEnv("PIPQUIZ_SITE_DESIGN", mode);
+    expect(siteDesign()).toBe(mode);
+    expect(visit("/?design=nori")).toBeUndefined();
+    expect(visit("/?design=classic")).toBeUndefined();
+  });
+
+  it("rejects unknown fixed designs instead of serving a different version", () => {
+    vi.stubEnv("PIPQUIZ_SITE_DESIGN", "typo");
+    expect(siteDesign).toThrow("PIPQUIZ_SITE_DESIGN");
+  });
+
   it("uses a session-only preference and can clear it", () => {
     const cookie = visit("/hub?choose=1&design=nori");
     expect(cookie).toMatchObject({ value: "nori", path: "/", httpOnly: false, secure: true, sameSite: "lax" });

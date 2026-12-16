@@ -1,0 +1,35 @@
+.card {
+  width: min(34rem, calc(100% - 32px));
+  margin: 12vh auto;
+  background: var(--pq-paper);
+  color: var(--pq-ink);
+  border-radius: var(--pq-radius-card);
+  padding: clamp(24px, 5vw, 48px);
+  overflow-wrap: anywhere;
+}
+.card h1 { font: 700 2rem/1.15 var(--font-quicksand); margin: 24px 0 8px; }
+.card div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.card a, .card button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font: inherit;
+  font-weight: 700;
+}
+.card button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  padding-inline: 24px;
+  background: var(--pq-navy);
+  color: white;
+}
+:global(html[data-design="nori"]) .card {
+  background: radial-gradient(ellipse at top right, #583496, transparent 70%), var(--n-dark);
+  color: white;
+  box-shadow: var(--n-shadow);
+}
+:global(html[data-design="nori"]) .card button {
+  background: #ffda7c;
+  color: var(--n-dark);
+}

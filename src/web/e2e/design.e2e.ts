@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.skip(["nori", "classic"].includes(process.env.PIPQUIZ_SITE_DESIGN ?? ""), "Requires a switchable site.");
+
 // Start clean even when running the whole browser suite with the preview enabled.
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -73,7 +75,8 @@ test("a second tab changes the design at navigation without interrupting typing"
   await page.getByRole("banner").getByRole("link", { name: "PipQuiz home" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-design", "nori");
   await page.getByRole("link", { name: "Give feedback on this design" }).click();
-  await expect(draft).toHaveValue(/Design preview feedback/);
+  await expect(page.getByRole("heading", { name: "Nori design feedback" })).toBeVisible();
+  await expect(draft).toHaveValue("");
   await other.goto("/?design=classic");
   await page.getByRole("banner").getByRole("link", { name: "PipQuiz home" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-design", "nori");

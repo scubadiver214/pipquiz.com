@@ -50,9 +50,10 @@
 :global(html[data-design="nori"]) .levelCard {
   box-shadow: var(--n-shadow);
   color: var(--n-dark);
-  border: 1px solid #8972b9;
+  gap: clamp(10px, 2vw, 16px);
+  border: 1px solid #b3a2da;
 }
-:global(html[data-design="nori"]) .levelCard:hover { background: var(--n-accent); }
+:global(html[data-design="nori"]) .levelCard:hover { background: var(--n-accent); border-color: var(--n-strong); }
 :global(html[data-design="nori"]) .locked {
   background: #f0eef6;
   color: var(--n-muted);
@@ -78,4 +79,34 @@
 :global(html[data-design="nori"]) .crumb span {
   color: var(--n-strong);
   font-weight: 700;
+}
+.cue {
+  margin-left: auto;
+  color: var(--n-strong);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+@media (max-width: 380px) {
+  .cue { display: none; }
+}
+:global(html[data-design="nori"]) .crumb span {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--n-accent);
+}
+:global(html[data-design="nori"]) .next a {
+  min-height: 48px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  margin-block: 8px;
+  text-decoration: none;
+  border: 1px solid var(--n-brand);
+}
+:global(html[data-design="nori"]) .next a:first-child {
+  background: var(--n-brand);
+  color: white;
+}
+:global(html[data-design="nori"]) .next a:hover {
+  background: var(--n-strong);
+  color: white;
 }

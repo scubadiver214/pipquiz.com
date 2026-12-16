@@ -5,6 +5,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import AuthFormShell from "@/features/auth/AuthFormShell";
@@ -14,10 +15,12 @@ import { readProblemMessage } from "@/features/auth/problemDetails";
 const FALLBACK = "Could not send that. Try again.";
 const SERVER_TROUBLE = "Something went wrong on our side. Try again in a minute.";
 
-export default function ContactForm({ feedback = false }: { feedback?: boolean }) {
+export default function ContactForm({ feedback }: { feedback?: "Classic" | "Nori" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState(feedback ? "Design preview feedback\n\n" : "");
+  const [message, setMessage] = useState("");
+  const [experience, setExperience] = useState("");
+  const prefix = feedback ? `Design feedback · ${feedback}\n${experience ? experience + "\n" : ""}\n` : "";
   const [copyToSelf, setCopyToSelf] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -26,6 +29,10 @@ export default function ContactForm({ feedback = false }: { feedback?: boolean }
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    if (feedback && !message.trim()) {
+      setError("Please tell us what you tried and how it went.");
+      return;
+    }
     setError(null);
     setPending(true);
     try {
@@ -35,7 +42,7 @@ export default function ContactForm({ feedback = false }: { feedback?: boolean }
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          message: message.trim(),
+          message: prefix + message.trim(),
           copyToSelf,
         }),
       });
@@ -59,7 +66,7 @@ export default function ContactForm({ feedback = false }: { feedback?: boolean }
         <Typography>
           {copyToSelf
             ? `A copy of that message is on its way to ${email.trim()}.`
-            : "Check that inbox, including spam, if you were testing delivery."}
+            : feedback ? "Thanks for helping us improve PipQuiz." : "Thank you for getting in touch."}
         </Typography>
       </AuthFormShell>
     );
@@ -67,9 +74,9 @@ export default function ContactForm({ feedback = false }: { feedback?: boolean }
 
   return (
     <AuthFormShell
-      title={feedback ? "Design feedback" : "Contact"}
+      title={feedback ? feedback + " design feedback" : "Contact"}
       intro={feedback
-        ? "What felt easier or harder in the preview? Please leave out children’s names and personal details."
+        ? "What did you try? What worked well or got in the way? Please leave out children’s names and personal details."
         : "A question about an account or the site. We read every note."}
     >
       <Box component="form" method="post" onSubmit={handleSubmit} noValidate>
@@ -96,6 +103,21 @@ export default function ContactForm({ feedback = false }: { feedback?: boolean }
           margin="normal"
           disabled={pending}
         />
+        {feedback && (
+          <TextField
+            select
+            label="Ease of use (optional)"
+            fullWidth
+            margin="normal"
+            disabled={pending}
+            value={experience}
+            onChange={(event) => setExperience(event.target.value)}
+          >
+            {["", "Easy", "Somewhere in between", "Difficult"].map((value) => (
+              <MenuItem key={value} value={value}>{value || "Skip this question"}</MenuItem>
+            ))}
+          </TextField>
+        )}
         <TextField
           label="Message"
           name="message"
@@ -107,7 +129,7 @@ export default function ContactForm({ feedback = false }: { feedback?: boolean }
           onChange={(event) => setMessage(event.target.value)}
           margin="normal"
           disabled={pending}
-          slotProps={{ htmlInput: { maxLength: 2000 } }}
+          slotProps={{ htmlInput: { maxLength: feedback ? 1900 : 2000 } }}
         />
 
         <FormControlLabel

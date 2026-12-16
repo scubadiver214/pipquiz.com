@@ -1,4 +1,5 @@
 "use client";
+import { useNori } from "../../components/nori/DesignContext";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -25,6 +26,7 @@ const colors: Record<string, string> = {
   "#6754E9": "Purple",
 };
 function StudioForm({ studio, childId }: { studio: Studio; childId: string }) {
+  const nori = useNori();
   const { parts, costs, studioOnly: exclusive } = studio.partsCatalog;
   const [look, setLook] = useState(studio.current ?? starter);
   const [message, setMessage] = useState("");
@@ -49,7 +51,7 @@ function StudioForm({ studio, childId }: { studio: Studio; childId: string }) {
       <div className={styles.preview}>
         <PencilKid look={look} size={160} />
       </div>
-      <StudioProgress stars={studio.stars} tracks={studio.tracks} threshold={studio.studioStars} />
+      <StudioProgress showMeter={nori} stars={studio.stars} tracks={studio.tracks} threshold={studio.studioStars} />
       {(Object.keys(parts) as (keyof Appearance)[]).map((key) => (
         <fieldset key={key} disabled={saving}>
           <legend>{key[0].toUpperCase() + key.slice(1)}</legend>

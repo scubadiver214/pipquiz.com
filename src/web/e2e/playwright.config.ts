@@ -12,7 +12,7 @@ export default defineConfig({
   expect: { timeout: 12_000 },
   use: {
     baseURL,
-    ...(process.env.PIPQUIZ_DESIGN === "nori" && {
+    ...(!["classic", "nori"].includes(process.env.PIPQUIZ_SITE_DESIGN ?? "") && process.env.PIPQUIZ_DESIGN === "nori" && {
       storageState: {
         origins: [],
         cookies: [{

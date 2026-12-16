@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import GameArt from "../catalog/GameArt";
 import Icon from "../../components/Icon";
 import PencilKid, { starter } from "../avatar/PencilKid";
 import { Badges, StudioProgress } from "../progress/Rewards";
@@ -45,9 +46,7 @@ export default function Today({ hub, offer, children }: {
                     >
                       <span className={styles.symbol}>
                         {activity.done ? <Icon name="checkCircle" size={28} /> : (
-                          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                            <path fill="currentColor" d="M6 4.5Q6 2 8.5 3.5L21 11Q23 12 21 13L8.5 20.5Q6 22 6 19.5Z" />
-                          </svg>
+                          <GameArt id={activity.activityId} />
                         )}
                       </span>
                       <span>
@@ -67,7 +66,7 @@ export default function Today({ hub, offer, children }: {
             <PencilKid look={hub.avatar ?? starter} size={96} />
             <h2>Avatar Studio</h2>
           </div>
-          <StudioProgress
+          <StudioProgress showMeter
             stars={hub.totalStars}
             threshold={hub.studioStars}
             tracks={hub.activities.filter(a => a.levelsCleared).map(a => a.activityId)}

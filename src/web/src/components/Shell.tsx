@@ -1,3 +1,4 @@
+import { siteDesign } from "@/server/siteDesign";
 import { isNori } from "@/server/design";
 import PreviewShell from "./nori/PreviewShell";
 import type { ReactNode } from "react";
@@ -67,6 +68,7 @@ export default async function Shell({
   if (await isNori()) {
     return (
       <PreviewShell
+        canSwitch={siteDesign() === "compare"}
         role={session?.childMode ? "child" : session ? "parent" : "guest"}
         cta={cta}
         audience={audience}
@@ -251,6 +253,11 @@ export default async function Shell({
             </Typography>
           </Box>
           <FooterLinks />
+          {siteDesign() === "classic" && !hideTour && !session?.childMode && (
+            <Link href="/contact?topic=design" sx={{ color: "#4e38c1", fontWeight: 700, py: 1.5 }}>
+              Give feedback on this design
+            </Link>
+          )}
         </Box>
       </Box>
     </Box>

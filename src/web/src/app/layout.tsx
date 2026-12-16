@@ -1,3 +1,5 @@
+import { siteDesign } from "@/server/siteDesign";
+import { NoriContext } from "@/components/nori/DesignContext";
 import DesignSync from "@/components/nori/DesignSync";
 import "@/components/nori/design.css";
 import { isNori } from "@/server/design";
@@ -23,10 +25,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" data-design={nori ? "nori" : undefined} className={fontVariables}>
       <body>
-        <DesignSync nori={nori} />
+        {siteDesign() === "compare" && <DesignSync nori={nori} />}
         <SiteThemeProvider>
           <QueryProvider>
-            <PipProvider>{children}</PipProvider>
+            <NoriContext value={nori}>
+              <PipProvider>{children}</PipProvider>
+            </NoriContext>
           </QueryProvider>
         </SiteThemeProvider>
       </body>

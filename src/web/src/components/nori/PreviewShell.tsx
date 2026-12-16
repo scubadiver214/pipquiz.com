@@ -10,6 +10,7 @@ import type { Audience } from "@/features/tour/Tour";
 import styles from "./shell.module.css";
 
 type Props = {
+  canSwitch: boolean;
   role: "guest" | "parent" | "child";
   audience: Audience;
   showFocus: boolean;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 export default function PreviewShell({
-  role, audience, showFocus, play, cta, player, services, footerLinks, children,
+  canSwitch, role, audience, showFocus, play, cta, player, services, footerLinks, children,
 }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -108,12 +109,12 @@ export default function PreviewShell({
           {!play && role !== "child" && (
             <div className={styles.review}>
               <Link href="/contact?topic=design">Give feedback on this design</Link>
-              <button type="button" onClick={() => {
+              {canSwitch && <button type="button" onClick={() => {
                 // A full navigation synchronizes the server layout, including deep links.
                 const url = new URL(window.location.href);
                 url.searchParams.set("design", "classic");
                 window.location.assign(url);
-              }}>Return to classic</button>
+              }}>Return to classic</button>}
             </div>
           )}
         </div>
