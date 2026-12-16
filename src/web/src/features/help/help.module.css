@@ -197,3 +197,14 @@
   .heading h2 { font-size: 1.1rem; }
   .scroll { padding: .85rem; }
 }
+
+:global(html[data-design="nori"]) .launcher {
+  background: var(--n-strong);
+  box-shadow: 0 6px 18px #20183b38;
+}
+:global(html[data-design="nori"]) .launcher:hover { background: var(--n-dark); }
+:global(html[data-design="nori"]) .panel {
+  --purple: var(--n-strong);
+  color: var(--n-ink);
+  border-radius: 20px;
+}
