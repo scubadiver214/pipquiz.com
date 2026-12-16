@@ -166,7 +166,7 @@ export default function PreviewHome({ start, audience, catalog }: Props) {
         <div className="n-wrap">
           <h2 id="next-title" className="n-title">{audience === "guest" ? "Ready for your first game?" : "Ready to play?"}</h2>
           <Link className="n-action" href={start}>
-            {audience === "guest" ? "Create a parent account" : actions[audience]}
+            {audience === "guest" ? "Create a parent account" : audience === "verified" ? "Open the game hub" : "Open my account"}
             <Icon name="arrowRight" size={16} />
           </Link>
         </div>
