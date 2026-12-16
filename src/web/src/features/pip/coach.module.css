@@ -167,3 +167,16 @@
   }
   .coach .actions { gap: .4rem; }
 }
+
+:global(html[data-design="nori"]) .coach { color: var(--n-dark); }
+:global(html[data-design="nori"]) .coach .launch { color: var(--n-strong); background: var(--n-accent); }
+:global(html[data-design="nori"]) .panel {
+  background: white;
+  border-color: var(--n-accent);
+  box-shadow: var(--n-shadow);
+  border-radius: 20px;
+}
+:global(html[data-design="nori"]) .actions button:first-child {
+  background: var(--n-strong);
+  border-color: var(--n-strong);
+}
