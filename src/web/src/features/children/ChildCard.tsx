@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import styles from "../auth/account.module.css";
 import Icon from "@/components/Icon";
 import PencilKid, { starter } from "../avatar/PencilKid";
 import type { FocusSummary } from "../star-watch/server";
@@ -18,11 +20,13 @@ import { ageBandLabel } from "./validation";
 /** Parent controls for a profile. Choosing Play as leaves this page and locks Account. */
 export default function ChildCard({
   child,
+  showProgress,
   focusEnabled,
   focus,
   onChange,
 }: {
   child: Child;
+  showProgress: boolean;
   focusEnabled?: boolean;
   focus?: FocusSummary;
   onChange: () => Promise<void> | void;
@@ -60,6 +64,7 @@ export default function ChildCard({
       }}
     >
       <Box
+        className={styles.player}
         sx={{
           display: "flex",
           flexDirection: "column",
@@ -83,9 +88,20 @@ export default function ChildCard({
           {focus && <Typography variant="body2">{focus.description}</Typography>}
         </Box>
 
+        {showProgress && mode === "view" && (
+          <div className={styles.preferences}>
+            <span>Calm mode {child.calmMode ? "on" : "off"}</span>
+            <span>Sound {child.soundOn ? "on" : "off"}</span>
+          </div>
+        )}
         {mode === "view" ? (
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, pt: 2, borderTop: "1px solid #e4e1ee" }}>
+          <Box className={styles.playerActions} sx={{ display: "flex", flexWrap: "wrap", gap: 1, pt: 2, borderTop: "1px solid #e4e1ee" }}>
             <PlayAs child={child} />
+            {showProgress && (
+              <Link href={"/account/reports?child=" + encodeURIComponent(child.id)}>
+                Progress for {child.displayName} <Icon name="arrowRight" />
+              </Link>
+            )}
             {focusEnabled && <Button href={"/account/focus?child=" + child.id} variant="outlined">
               Focus &amp; Growth{focus && " · " + focus.action}
             </Button>}

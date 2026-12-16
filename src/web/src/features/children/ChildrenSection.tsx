@@ -17,11 +17,13 @@ import ChildCard from "./ChildCard";
  */
 export default function ChildrenSection({
   initialChildren,
+  nori,
   focus,
   invite = false,
   parentEmailVerified,
 }: {
   initialChildren: ChildrenList;
+  nori: boolean;
   focus?: Record<string, FocusSummary | undefined>;
   invite?: boolean;
   parentEmailVerified: boolean;
@@ -64,7 +66,9 @@ export default function ChildrenSection({
       <AccountRow
         title="Children"
         description={children.length
-          ? "Use Edit to check the new age groups. Sprout is for ages 7–9 and Scout for 10–12. Stars and levels stay with each child. Choose Play as to start a game and lock parent settings."
+          ? nori
+            ? "Choose Play as to start a game and lock parent settings. Each child keeps their own stars and levels."
+            : "Use Edit to check the new age groups. Sprout is for ages 7–9 and Scout for 10–12. Stars and levels stay with each child. Choose Play as to start a game and lock parent settings."
           : emailVerified
             ? "Add a child to start playing and saving stars."
             : "Confirm your email before adding a child profile."}
@@ -73,6 +77,7 @@ export default function ChildrenSection({
           <ChildCard
             key={child.id}
             child={child}
+            showProgress={nori && emailVerified}
             onChange={refreshAfterMutation}
             focusEnabled={!!focus}
             focus={focus?.[child.id]}
