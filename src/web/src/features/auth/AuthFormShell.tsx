@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./onboarding.module.css";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
@@ -12,15 +13,29 @@ import Typography from "@mui/material/Typography";
 export default function AuthFormShell({
   title,
   intro,
+  setup = false,
   children,
 }: {
   title: string;
   intro: string;
+  setup?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Box sx={{ display: "flex", justifyContent: "center", py: { xs: 4, md: 8 } }}>
+    <Box className={styles.layout} sx={{ display: "flex", justifyContent: "center", py: { xs: 4, md: 8 } }}>
+      {setup && (
+        <aside className={styles.setup} aria-label="Getting started">
+          <span className="n-tag">For parents</span>
+          <h2 className="n-title">From sign-up to your first game</h2>
+          <ol>
+            <li>Create your parent account and confirm your email.</li>
+            <li>Add a nickname and age group for each child.</li>
+            <li>Choose a player and pick a game together in the hub.</li>
+          </ol>
+        </aside>
+      )}
       <Paper
+        className={styles.card}
         elevation={0}
         sx={{
           width: "100%",
