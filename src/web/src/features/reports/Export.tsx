@@ -175,7 +175,7 @@ export default function Export() {
             </div>
             {by === "skill" && <p>A day with two games counts inside each game. The skill row does not add those days together.</p>}
             <div className={styles.breakdown}>
-              <table className={styles.sheet}>
+              <table className={styles.sheet} aria-labelledby="break">
                 <thead>
                   <tr>
                     <th scope="col">{by === "week" ? "Week" : by === "skill" ? "Skill" : "Game"}</th>
@@ -195,11 +195,11 @@ export default function Export() {
                     table.map((row) => (
                       <tr key={row.label}>
                         <th scope="row">{row.label}</th>
-                        <td>{row.solved}</td>
-                        <td>{row.answers ?? "—"}</td>
-                        <td>{row.accuracy === null ? "—" : row.accuracy + "%"}</td>
-                        <td>{row.hints}</td>
-                        <td>{row.days ?? "—"}</td>
+                        <td><span aria-hidden="true" className={styles.mobileLabel}>Solved</span>{row.solved}</td>
+                        <td><span aria-hidden="true" className={styles.mobileLabel}>Answers</span>{row.answers ?? "—"}</td>
+                        <td><span aria-hidden="true" className={styles.mobileLabel}>Accuracy</span>{row.accuracy === null ? "—" : row.accuracy + "%"}</td>
+                        <td><span aria-hidden="true" className={styles.mobileLabel}>Hints</span>{row.hints}</td>
+                        <td><span aria-hidden="true" className={styles.mobileLabel}>Days</span>{row.days ?? "—"}</td>
                       </tr>
                     ))
                   )}

@@ -1,3 +1,4 @@
+import { isNori } from "@/server/design";
 import { focusEnabled, collecting, focusSummary } from "@/features/star-watch/server";
 import Link from "next/link";
 import styles from "@/features/reports/reports.module.css";
@@ -33,6 +34,7 @@ export default async function AccountPage() {
 
   // getChildren is cached per request via React `cache`, so the (app) layout's
   // <ActiveChild /> and this call share one API read.
+  const nori = await isNori();
   const children = await getChildren();
   const initialChildren = children ?? { children: [] };
 
@@ -42,9 +44,10 @@ export default async function AccountPage() {
     : undefined;
 
   return (
-    <AccountSecurity initialParent={parent}>
+    <AccountSecurity initialParent={parent} nori={nori}>
       <ChildrenSection
         initialChildren={initialChildren}
+        nori={nori}
         focus={focus}
         invite={collecting}
         parentEmailVerified={parent.emailVerified}

@@ -31,6 +31,7 @@ export default function AgeBandPicker({
       </FormLabel>
       <Box
         role="radiogroup"
+        aria-label={legend}
         sx={{
           display: "grid",
           gap: 1.5,

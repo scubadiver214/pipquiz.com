@@ -1,3 +1,5 @@
+import styles from "@/features/auth/account.module.css";
+import { isNori } from "@/server/design";
 import { notFound, redirect } from "next/navigation";
 import ParentGate from "@/features/auth/ParentGate";
 import { getSession } from "@/features/auth/session";
@@ -20,6 +22,7 @@ export default async function FocusPage({ searchParams }: {
   const profiles = (await getChildren())?.children ?? [];
   const family = await Promise.all(profiles.map(async child => ({ child, report: await getReport(child.id) })));
   const selected = family.find(item => item.child.id === query.child) ?? family[0];
-  return <FocusFamily key={selected?.child.id} family={family} selected={selected}
+  const content = <FocusFamily key={selected?.child.id} family={family} selected={selected}
     added={query.new === "1" && query.child === selected?.child.id} />;
+  return await isNori() ? <div className={styles.focus}>{content}</div> : content;
 }
