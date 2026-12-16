@@ -394,3 +394,7 @@
     --size: var(--wide);
   }
 }
+
+/* Include the dismiss target within the cluster's reserved stage padding. */
+:global(html[data-design="nori"]) .cluster { padding-right: 12px; margin-right: -12px; }
+:global(html[data-design="nori"]) .dismiss { right: 0; }

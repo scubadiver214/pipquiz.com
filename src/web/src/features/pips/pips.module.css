@@ -476,3 +476,4 @@
   background: var(--n-brand);
 }
 :global(html[data-design="nori"]) .landing .primary:hover { background: var(--n-strong); }
+:global(html[data-design="nori"]) .levels .check { right: 0; }

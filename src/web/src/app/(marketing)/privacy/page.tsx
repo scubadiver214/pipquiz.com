@@ -1,3 +1,4 @@
+import { isNori } from "@/server/design";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Box from "@mui/material/Box";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
     "What PipQuiz saves about your family, how game progress and Pip history work, and how to review or delete a child’s profile.",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
   return (
     <InfoPage>
       <h1>Privacy notice</h1>
@@ -47,6 +48,12 @@ export default function PrivacyPage() {
       </p>
 
       <h2>What stays in your browser</h2>
+      {await isNori() && (
+        <p>
+          A separate cookie remembers the design preview for this browser session.
+          It contains only the design name. Opening the site with ?design=classic clears it.
+        </p>
+      )}
       <p>
         A cookie keeps this browser signed in for two weeks and renews with use.
         Choose Play as before handing the device to a child. Switching back to parent
