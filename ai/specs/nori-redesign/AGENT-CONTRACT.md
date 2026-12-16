@@ -1,0 +1,6 @@
+# Agent execution contract
+Each slice uses its own branch/worktree. Lead assigns exact paths after audit; conceptual ownership below is not a filesystem assumption. Read repository AGENTS.md and existing conventions. No broad formatting or unrelated changes. Keep business logic, APIs, schemas, data, security checks and URLs unchanged unless lead explicitly approves a compatibility fix. Preserve existing feature flags, analytics event contracts and auth redirects. Use mock data only in tests/stories, never live views. Do not add trackers or external resources that expose child data. Do not copy Nori Home Page 05 code or assets.
+
+Before changes: record base commit, scope, actual files, dependency status, test command. After changes: return commit ID, changed files, tests with results, screenshot paths, known gaps, integration notes. Update only owned files. Request shared-interface changes through lead. Lead alone edits global config, lockfiles, routing registry or root providers. Never force push, delete unrelated files or deploy production.
+
+If a feature is planned but not implemented, retain current experience; record the gap. If test tooling is absent, propose minimal compatible tooling to lead. Use local/test environments and synthetic accounts only. No production credentials or real children's records in screenshots.
