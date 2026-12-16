@@ -25,7 +25,7 @@ html[data-design="nori"] {
   html[data-design="nori"] { --n-gutter: 32px; }
 }
 html[data-design="nori"] body { background: var(--n-bg); color: var(--n-ink); }
-html[data-design="nori"] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+html[data-design="nori"] :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 3px solid var(--n-strong);
   outline-offset: 3px;
   box-shadow: 0 0 0 7px white;
