@@ -67,7 +67,10 @@
   background: #ffda7c;
   color: var(--n-dark);
 }
-.hero .actions > :first-child:hover, .end a:hover { background: #ffeab7; }
+.hero .actions > :first-child:hover, .end a:hover {
+  background: #ffeab7;
+  color: var(--n-dark);
+}
 .more {
   min-height: 48px;
   display: inline-flex;
