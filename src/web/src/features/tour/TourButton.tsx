@@ -50,6 +50,7 @@ export default function TourButton({ audience, menu }: Props) {
           justifyContent: "flex-start",
           width: menu ? "100%" : "auto",
           whiteSpace: "nowrap",
+          'html[data-design="nori"] &': { whiteSpace: "normal", maxWidth: "100%" },
           color: "#4e38c1",
           bgcolor: "#f1efff",
           "&:hover": { bgcolor: "#e6e2ff" },

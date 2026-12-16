@@ -38,7 +38,7 @@ async function Hub({ searchParams, nori }: Props & { nori: boolean }) {
       <div className="n-card">
         <h1 className="n-title">Your games couldn’t load</h1>
         <p className="n-message" role="alert">Check your connection and try again.</p>
-        <Link href="/hub" className="n-action">Try again</Link>
+        <form action="/hub"><button className="n-action">Try again</button></form>
       </div>
     );
   }

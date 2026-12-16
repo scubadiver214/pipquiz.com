@@ -46,7 +46,11 @@ export default function PreviewShell({
   const links = role === "guest"
     ? [["/#activities", "Games"], ["/#how-it-works", "How it works"], ["/#for-parents", "For parents"], ["/login", "Log in"]]
     : role === "child"
-      ? [["/scoreboard", "Scoreboard"], ["/account", "Parent access"]]
+      ? [
+          ["/scoreboard", "Scoreboard"],
+          ...(showFocus ? [["/account/focus", "Focus & Growth"]] : []),
+          ["/account", "Parent access"],
+        ]
       : [
           ["/#activities", "Games"],
           ...(audience !== "parent" ? [["/account/reports", "Progress"]] : []),
