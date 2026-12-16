@@ -31,6 +31,10 @@ pnpm test
 pnpm build
 ```
 
+## Independent design review
+
+From `src/web`, run `pnpm build` and then `pnpm start:classic` or `pnpm start:nori`. Both can run at once in separate terminals. Each uses a disposable database and a separate local mailbox. See [design review](../docs/nori/review.md) for the links, feedback workflow and server settings.
+
 ## Local family demo
 
 Run `pnpm test:e2e` in `src/web` with Aspire running. Use the web and Mailpit HTTP addresses from `aspire describe` if the ports differ from the local defaults.
