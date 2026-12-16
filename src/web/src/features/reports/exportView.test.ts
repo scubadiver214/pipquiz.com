@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Insights from "./Insights";
 import { expect, test } from "vitest";
 import { lanes, pivot, toCsv } from "./exportView";
 import type { Report } from "./model";
@@ -108,4 +111,22 @@ test("csv keeps commas inside names and leaves out questions", () => {
   const csv = toCsv(named);
   expect(csv).toContain('"Pirate, ""Math"""');
   expect(csv).not.toContain("Count.");
+});
+
+test("preview offers the plotted counts in a dated table and keeps classic unchanged", () => {
+  const example = {
+    ...report,
+    days: [
+      { day: "2026-12-01", answers: 4, correct: 3, solved: 3, hints: 1, active: null },
+      { day: "2026-12-02", answers: 1, correct: 1, solved: 1, hints: 0, active: 40 },
+    ],
+  };
+  const render = (nori: boolean) => renderToStaticMarkup(createElement(Insights, { report: example, nori }));
+  const markup = render(true);
+  expect(markup).toContain("<caption>2 days with play · UTC</caption>");
+  expect(markup).toContain('<th scope="col">Puzzles solved</th>');
+  expect(markup).toContain('<th scope="row">Dec 1, 2026</th><td>3</td>');
+  expect(markup).toContain('<th scope="row">Dec 3, 2026</th><td>0</td>');
+  expect(markup).not.toContain('<th scope="row">Dec 15, 2026</th>');
+  expect(render(false)).not.toContain("<table");
 });

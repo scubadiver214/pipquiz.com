@@ -84,6 +84,8 @@ Also keep the SPF, DKIM, DMARC, and MX records Mailgun shows for `mg.pipquiz.com
 | `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` |
 | `NODE_ENV` | `production` |
 
+For separate design launches, set `PIPQUIZ_SITE_DESIGN` on each web service to `classic` or `nori`. Leaving it unset gives the Classic default and opt-in comparison links. See [design review](../docs/nori/review.md) for account isolation, per-site mail origins, review gates and rollback.
+
 Generate a public domain on `web` (and on `api` only if you need it outside the private network). Prefer private networking for `API_URL`.
 
 ## Deploy order

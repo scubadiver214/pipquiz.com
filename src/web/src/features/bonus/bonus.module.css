@@ -71,3 +71,22 @@
   .tiles { height: 80px; width: 6rem; }
   .tiles svg { width: 57px; height: 57px; }
 }
+
+:global(html[data-design="nori"]) .bonus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: 20px;
+}
+:global(html[data-design="nori"]) .bonus h2 { grid-column: 1/-1; margin: 0; }
+:global(html[data-design="nori"]) .card {
+  margin: 0;
+  flex-direction: column;
+  border: 0;
+  border-radius: 24px;
+  text-align: center;
+  padding: 28px;
+}
+:global(html[data-design="nori"]) .action { background: var(--n-brand); }
+:global(html[data-design="nori"]) .card:hover .action { background: var(--n-strong); }
+:global(html[data-design="nori"]) .art span + span { left: auto; right: 7px; font-size: 2rem; }
+:global(html[data-design="nori"]) .tiles svg + svg { right: 8px; }

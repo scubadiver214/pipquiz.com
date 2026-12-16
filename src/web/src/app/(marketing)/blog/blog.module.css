@@ -69,3 +69,29 @@
   color: var(--pq-muted);
   font-size: .9375rem;
 }
+
+:global(html[data-design="nori"]) .blog {
+  max-width: var(--n-width);
+  color: var(--n-muted);
+}
+:global(html[data-design="nori"]) .intro {
+  background: var(--n-dark);
+  color: white;
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 48px);
+  flex-wrap: wrap;
+}
+:global(html[data-design="nori"]) .intro > div { flex: 1 1 16rem; }
+:global(html[data-design="nori"]) .intro p { color: var(--n-accent); }
+:global(html[data-design="nori"]) .entries { gap: 24px; }
+:global(html[data-design="nori"]) .entries li {
+  border-radius: 20px;
+  border-color: var(--n-border);
+  box-shadow: var(--n-shadow);
+}
+:global(html[data-design="nori"]) .entries time { font-weight: 700; color: var(--n-strong); }
+:global(html[data-design="nori"]) .entries a { color: var(--n-dark); text-decoration: none; }
+:global(html[data-design="nori"]) .entries a:is(:hover, :focus-visible) {
+  color: var(--n-strong);
+  text-decoration: underline;
+}

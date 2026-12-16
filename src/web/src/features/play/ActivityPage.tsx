@@ -1,3 +1,7 @@
+import { isNori } from "@/server/design";
+import PageIntro from "@/components/nori/PageIntro";
+import GameArt from "../catalog/GameArt";
+import Icon from "../../components/Icon";
 import { PipDock } from "../pip/PipProvider";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -73,10 +77,19 @@ export default async function ActivityPage({
     );
   }
 
+  const nori = await isNori();
+  const cleared = levels.filter(l => l.bestStars > 0).length;
   return (
     <section className={styles.levels}>
-      <h1>{title}</h1>
-      <p>Choose a level.</p>
+      {nori ? (
+        <PageIntro
+          title={title}
+          art={<GameArt id={activity} />}
+          caption={cleared ? `${cleared} of ${levels.length} levels cleared. Choose a level.` : "Choose a level."}
+        />
+      ) : (
+        <><h1>{title}</h1><p>Choose a level.</p></>
+      )}
       <PipDock />
       <ol>
         {levels.map((l) => {
@@ -92,6 +105,11 @@ export default async function ActivityPage({
                 </strong>
                 <small>{levelStatus(l)}</small>
               </span>
+              {nori && l.unlocked && (
+                <span aria-hidden="true" className={styles.cue}>
+                  {l.bestStars ? "★".repeat(l.bestStars) : <Icon name="arrowRight" />}
+                </span>
+              )}
             </>
           );
           return (

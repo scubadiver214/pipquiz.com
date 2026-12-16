@@ -3,6 +3,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
 import { starter } from "../src/features/avatar/PencilKid";
 
+const fixedDesign = process.env.PIPQUIZ_SITE_DESIGN;
+const nori = (fixedDesign === "classic" || fixedDesign === "nori" ? fixedDesign : process.env.PIPQUIZ_DESIGN) === "nori";
 const mail = process.env.PIPQUIZ_MAIL_URL ?? "http://localhost:65118";
 const test = base.extend<{ family: { alex: string; sam: string; email: string; password: string; parent: APIRequestContext } }>({
   family: async ({ page, request }, runDemo) => {
@@ -985,6 +987,12 @@ for (const separate of [false, true]) {
     await expect(page.getByLabel("Parent password")).toHaveCount(0);
     await expect(page.getByText(/3 answers · 3 correct/)).toBeVisible();
     await expect(page.getByText(/1 break · 1 return/)).toBeVisible();
+    if (nori) {
+      const table = page.locator("details").filter({ hasText: "Daily table" });
+      await table.locator("summary").click();
+      await expect(table.getByRole("columnheader", { name: "Puzzles solved" })).toBeVisible();
+      await expect(table.getByRole("cell", { name: "3", exact: true })).toBeVisible();
+    }
     await page.getByRole("combobox", { name: "Profile", exact: true }).selectOption(family.sam);
     await expect(page.getByText("No play recorded in this period")).toBeVisible();
     await page.getByRole("combobox", { name: "Profile", exact: true }).selectOption(family.alex);
@@ -1243,6 +1251,31 @@ test("account panels wrap without horizontal scrolling when resized", async ({ p
   await expect(progress.getByRole("heading", { name: "Family progress" })).toBeVisible();
   const panels = progress.locator(":scope > :visible");
   await expect(panels).toHaveCount(4);
+  if (nori) {
+    // Preview panels share a bounded column and a separate footer link row.
+    // Classic below deliberately expands to use the full desktop.
+    await expect(page.getByRole("link", { name: "Progress for Alex" })).toHaveAttribute(
+      "href", "/account/reports?child=" + family.alex,
+    );
+    for (const width of [1920, 1440, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const group of [profiles, progress, security, page.getByRole("contentinfo")]) {
+        expect(await group.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+      }
+      const columns = await panels.evaluateAll(nodes =>
+        nodes.filter(node => node.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
+      expect(columns).toBe(width >= 768 ? 2 : 1);
+      await fits(page);
+    }
+    await page.getByRole("navigation", { name: "Account sections" }).getByText("Pip settings").click();
+    const settings = row("Pip settings");
+    await expect(settings.getByRole("heading", { name: "Pip settings" })).toBeInViewport();
+    await settings.getByText("Motion and audio").click();
+    await expect(settings.getByLabel("Voice speed")).toBeVisible();
+    await fits(page);
+    return;
+  }
+
   async function expectCenteredAccountRows() {
     for (const group of [profiles, progress, security]) {
       const offsets = await group.locator(":scope > :visible").evaluateAll(cards => {

@@ -1,3 +1,6 @@
+import { siteDesign } from "@/server/siteDesign";
+import { isNori } from "@/server/design";
+import PreviewShell from "./nori/PreviewShell";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { SiteLink as Link } from "@/components/SiteNav";
@@ -61,6 +64,27 @@ export default async function Shell({
     : playing || hideTour
       ? { href: "/hub", label: "Go to hub" }
       : { href: "/account", label: emailVerified ? "Choose a player" : "Finish setup" };
+
+  if (await isNori()) {
+    return (
+      <PreviewShell
+        canSwitch={siteDesign() === "compare"}
+        role={session?.childMode ? "child" : session ? "parent" : "guest"}
+        cta={cta}
+        audience={audience}
+        showFocus={focusEnabled && Boolean(session?.emailVerified)}
+        play={hideTour}
+        player={headerSlot}
+        services={<>
+          {session && <SessionSync id={session.id} childMode={session.childMode} />}
+          <SiteHelp />
+        </>}
+        footerLinks={<FooterLinks />}
+      >
+        {children}
+      </PreviewShell>
+    );
+  }
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
@@ -229,6 +253,11 @@ export default async function Shell({
             </Typography>
           </Box>
           <FooterLinks />
+          {siteDesign() === "classic" && !hideTour && !session?.childMode && (
+            <Link href="/contact?topic=design" sx={{ color: "#4e38c1", fontWeight: 700, py: 1.5 }}>
+              Give feedback on this design
+            </Link>
+          )}
         </Box>
       </Box>
     </Box>

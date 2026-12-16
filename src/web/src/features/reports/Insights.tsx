@@ -11,7 +11,9 @@ function ratio(n: number, total: number) {
   return total === 0 ? "—" : Math.round((n / total) * 100) + "%";
 }
 
-function Trend({ report }: { report: Report }) {
+type ReportProps = { report: Report; nori: boolean };
+
+function Trend({ report, nori }: ReportProps) {
   const [metric, setMetric] = useState<"solved" | "active" | "hints">("solved");
   const [month, setMonth] = useState(report.to.slice(0, 7));
   const lookup = new Map(report.days.map((d) => [d.day, d]));
@@ -26,6 +28,8 @@ function Trend({ report }: { report: Report }) {
   const y = (n: number) => 104 - (95 * n) / peak;
   const [inspect, setInspect] = useState("");
   const selected = lookup.get(inspect);
+  const unit = { active: "Active time", solved: "Puzzles solved", hints: "Game hints" }[metric];
+  const format = (v: number | null) => metric === "active" ? duration(v) : v;
   return (
     <section className={styles.panel}>
       <div className={styles.row}>
@@ -75,11 +79,12 @@ function Trend({ report }: { report: Report }) {
         viewBox="0 0 416 115"
         role="img"
         aria-label={
+          nori ? unit + " by day. See the daily table below." :
           "Daily " +
           metric +
           ". " +
           calendar
-            .map((day, i) => day + " " + (metric === "active" ? duration(values[i]) : values[i]))
+            .map((day, i) => day + " " + format(values[i]))
             .join(", ")
         }
       >
@@ -94,9 +99,7 @@ function Trend({ report }: { report: Report }) {
                 <line x1={x(i - 1)} y1={y(prev)} x2={x(i)} y2={y(v)} stroke="#6754e9" strokeWidth={3} />
               )}
               <circle cx={x(i)} cy={y(v)} r={4} fill="#4832bc">
-                <title>
-                  {calendar[i]} · {metric === "active" ? duration(v) : v}
-                </title>
+                <title>{calendar[i] + " · " + format(v)}</title>
               </circle>
             </g>
           );
@@ -108,6 +111,29 @@ function Trend({ report }: { report: Report }) {
           ? duration(values.every((v) => v === null) ? null : Math.max(...values.map((v) => v ?? 0)))
           : Math.max(...values.map((v) => v ?? 0))}
       </small>
+      {nori && (
+        <details className={styles.daily}>
+          <summary>Daily table · {unit}</summary>
+          <table className={styles.sheet}>
+            <caption>{count(calendar.filter(day => lookup.has(day)).length, "day")} with play · {report.zone}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">{unit}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {calendar.map((day, i) => (
+                <tr key={day}>
+                  <th scope="row">{label(day)}</th>
+                  <td>{format(values[i])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {metric === "active" && <small>A dash means no time was measured.</small>}
+        </details>
+      )}
       <div className={styles.calendar}>
         {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
           <span key={d}>{d}</span>
@@ -195,7 +221,7 @@ function meanActive(m: Stats) {
   return duration(m.active === null || !m.timedGames ? null : Math.round(m.active / m.timedGames));
 }
 
-export default function Insights({ report: r }: { report: Report }) {
+export default function Insights({ report: r, nori }: ReportProps) {
   const [category, setCategory] = useState("");
   const m = r.stats;
   const p = r.previous;
@@ -216,6 +242,7 @@ export default function Insights({ report: r }: { report: Report }) {
         <section className={styles.panel}>
           <h2>No play recorded in this period</h2>
           <p>Try a longer date range or return after the next activity.</p>
+          {nori && <Link href="/hub?choose=1">Start a game →</Link>}
         </section>
       ) : (
         <>
@@ -229,7 +256,7 @@ export default function Insights({ report: r }: { report: Report }) {
             ))}
           </div>
           <div className={styles.grid}>
-            <Trend report={r} />
+            <Trend report={r} nori={nori} />
             <section className={styles.panel}>
               <h2>Skills practiced</h2>
               <p>Select a skill to see the games behind each puzzle count.</p>

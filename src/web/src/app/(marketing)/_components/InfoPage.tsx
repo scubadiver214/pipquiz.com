@@ -1,3 +1,4 @@
+import styles from "./info.module.css";
 import type { ReactNode } from "react";
 import Paper from "@mui/material/Paper";
 
@@ -5,6 +6,7 @@ export default function InfoPage({ children }: { children: ReactNode }) {
   return (
     <Paper
       component="article"
+      className={styles.article}
       elevation={0}
       sx={{
         maxWidth: 800,

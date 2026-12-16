@@ -76,6 +76,7 @@ export default function RegisterForm() {
 
   return (
     <AuthFormShell
+      setup
       title="Create your account"
       intro="One parent account for the whole family. You will add a child next."
     >

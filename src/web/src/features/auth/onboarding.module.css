@@ -1,0 +1,83 @@
+/* Use the classic footer link color for small text on white cards. */
+:global(html:not([data-design="nori"])) .card a { color: #4e38c1; }
+.setup { display: none; }
+:global(html[data-design="nori"]) .layout {
+  padding-block: clamp(32px, 6vw, 76px) 16px;
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+:global(html[data-design="nori"]) .setup {
+  display: block;
+  background: radial-gradient(ellipse at top right, #59399c, transparent 75%), var(--n-dark);
+  border-radius: 24px;
+  padding: clamp(22px, 3vw, 40px);
+  max-width: 23rem;
+}
+.setup h2 { margin: 16px 0 20px; color: white; }
+.setup ol {
+  list-style: none;
+  counter-reset: setup;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  color: white;
+  margin-bottom: 0;
+  line-height: 1.45;
+}
+.setup li { display: flex; gap: 12px; counter-increment: setup; }
+.setup li::before {
+  content: counter(setup);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--n-dark);
+  background: #ffda7c;
+  font-weight: 700;
+  border-radius: 50%;
+}
+:global(html[data-design="nori"]) .card {
+  min-width: 0;
+  max-width: 510px;
+  padding: clamp(20px, 4vw, 42px);
+  color: var(--n-ink);
+  border: 1px solid var(--n-border);
+  box-shadow: 0 20px 50px #39247512;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+  --mui-palette-primary-main: var(--n-strong);
+  --mui-palette-primary-dark: var(--n-dark);
+  --mui-palette-primary-mainChannel: 83 50 168;
+  --mui-palette-text-secondary: var(--n-muted);
+}
+:global(html[data-design="nori"]) .card h1 { color: var(--n-dark); line-height: 1.15; }
+:global(html[data-design="nori"]) .card a { color: var(--n-strong); font-weight: 700; text-underline-offset: 3px; }
+:global(html[data-design="nori"]) .card :global(.MuiOutlinedInput-root) { border-radius: 12px; }
+:global(html[data-design="nori"]) .card fieldset { border-color: #817b91; }
+:global(html[data-design="nori"]) .card :global(.Mui-focused) fieldset { border-color: var(--n-brand); }
+:global(html[data-design="nori"]) .card :global(.MuiButton-containedPrimary):enabled { background: var(--n-brand); font-size: 1.0625rem; }
+:global(html[data-design="nori"]) .card :global(.MuiButton-containedPrimary):enabled:hover { background: var(--n-strong); }
+@media (max-width: 850px) {
+  :global(html[data-design="nori"]) .layout { flex-direction: column; }
+  :global(html[data-design="nori"]) .setup { order: 1; max-width: 510px; }
+  .setup h2 { font-size: 1.6rem; }
+}
+
+.mark {
+  width: 80px;
+  height: 74px;
+  margin: 0 0 22px;
+  position: relative;
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 6% 4%;
+  background: linear-gradient(145deg, #adf6e1, #48c7c6);
+  border-radius: 22px;
+  transform: rotate(-5deg);
+}
+.mark svg { position: relative; }
+.setup .mark { width: 104px; height: 96px; }
+.setup :global(.n-tag) { color: var(--n-dark); background: #ffda7c; }

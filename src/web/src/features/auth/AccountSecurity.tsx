@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
+import Link from "next/link";
 import Icon from "@/components/Icon";
 import AccountRow from "./AccountRow";
 import styles from "./account.module.css";
@@ -33,9 +34,11 @@ const cardSx = {
 /** Parent account controls and the family sections shown after switching to parent. */
 export default function AccountSecurity({
   initialParent,
+  nori,
   children,
 }: {
   initialParent: Parent;
+  nori: boolean;
   children?: ReactNode;
 }) {
   const query = useQuery<Parent>({
@@ -60,12 +63,26 @@ export default function AccountSecurity({
       <header className={styles.welcome}>
         <span className={styles.avatar}><Icon name="user" size={28} /></span>
         <div>
+          {nori && <span className={styles.eyebrow}>Parent account</span>}
           <Typography variant="h2" component="h1">
             Hi, {parent.displayName}
           </Typography>
           <Typography sx={{ color: "text.secondary" }}>{parent.email}</Typography>
         </div>
+        {nori && parent.emailVerified && (
+          <Link className="n-action" data-variant="secondary" href="/account/reports">
+            Parent Dashboard <Icon name="arrowRight" />
+          </Link>
+        )}
       </header>
+      {nori && (
+        <nav className={styles.shortcuts} aria-label="Account sections">
+          <a href="#children"><Icon name="doubleUser" /> Children</a>
+          <a href="#pip-settings"><Icon name="comment" /> Pip settings</a>
+          <a href="#pip-history"><Icon name="clock" /> Pip history</a>
+          <a href="#session"><Icon name="user" /> Security</a>
+        </nav>
+      )}
 
       {/* The unconfirmed notice sits under the greeting until /me says the address is
           confirmed. When the parent opens the link in another tab and reloads here, the

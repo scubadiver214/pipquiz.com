@@ -151,3 +151,15 @@
     padding: 0.5rem;
   }
 }
+
+:global(html[data-design="nori"]) .options button {
+  color: var(--n-dark);
+  border-color: #8a73bd;
+  background: #faf9ff;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #e0d8f1;
+}
+:global(html[data-design="nori"]) .options button:enabled:hover {
+  background: #d8f7ef;
+  border-color: #26786c;
+}
