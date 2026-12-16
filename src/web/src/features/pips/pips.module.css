@@ -454,3 +454,25 @@
   .main:has(> [data-pip-coach]) .collection ol { max-width: none; }
   .main:has(> [data-pip-coach]) .tiles { gap: .5rem; }
 }
+
+:global(html[data-design="nori"]) .game { background: var(--n-bg); }
+:global(html[data-design="nori"]) .header {
+  background: var(--n-dark);
+  border-bottom-color: var(--n-dark);
+}
+:global(html[data-design="nori"]) .landing {
+  --purple: var(--n-brand);
+  --light: var(--n-accent);
+  --ink: var(--n-dark);
+  --muted: var(--n-muted);
+  color: var(--ink);
+}
+:global(html[data-design="nori"]) .landing :is(.panel, .picker) {
+  box-shadow: var(--n-shadow);
+  border-radius: 24px;
+}
+:global(html[data-design="nori"]) .landing .primary {
+  box-shadow: none;
+  background: var(--n-brand);
+}
+:global(html[data-design="nori"]) .landing .primary:hover { background: var(--n-strong); }
