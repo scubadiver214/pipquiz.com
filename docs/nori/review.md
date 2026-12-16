@@ -66,6 +66,16 @@ The separate local bundle `PipQuiz Nori Review/index.html` sits alongside this r
 - Dedicated tests use `PIPQUIZ_SITE_DESIGN=classic` or `nori`, the matching `PIPQUIZ_WEB_URL` and `PIPQUIZ_MAIL_URL`, and `pnpm test:e2e site.e2e.ts footer.e2e.ts` in `src/web`. Run `demo.e2e.ts` against disposable environments only. The standalone launcher requires a prior build.
 - Stop sharing a problematic dedicated site and restore its prior web deployment or restart its web service with `PIPQUIZ_SITE_DESIGN=classic`. Changing the URL parameter has no effect on a fixed site. Leave the other deployment and both databases intact.
 
+## Railway image checks · December 15, 2026
+
+Built the web Docker image locally from a clean Git archive of `c69f999` using the Railway build context at `src/web`. The image used a disposable local API and Mailpit. Classic and Nori shared one family account during the comparison check.
+
+- All 32 selected Playwright tests passed. The comparison site passed 28 checks covering design selection, navigation, tour, Help, bonus games, weekly household reports, remembered sessions, family progress and responsive keyboard play. Each fixed site passed two checks covering design selection and feedback.
+- In a separate browser check, the same child switched from Classic to Nori, completed a Pirate Math level and returned to Classic with three stars. The reports API returned HTTP 403 in child mode. After one parent unlock, both designs showed three correct answers.
+- A separate Nori feedback submission reached Mailpit with the design name, rating and comment. The comparison links returned private, no-store responses locally.
+
+These checks cover the local image. Before sharing the preview, verify the deployed host, existing sessions, cache behavior and live email delivery using a test family. The release checklist below remains open.
+
 ## Earlier comparison build checks and findings
 
 - In `src/web`, `pnpm build && pnpm typecheck && pnpm lint && pnpm test` passed with 197 tests across 34 files. Baseline had 186 tests. In `src/api`, `dotnet test` passed 262 tests. No API, schema, scoring, timer or deployment changes.
