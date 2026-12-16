@@ -5,5 +5,5 @@ export async function isNori() {
   // Resolve at request time so one standalone build can serve either site.
   const jar = await cookies();
   const mode = siteDesign();
-  return mode === "compare" ? jar.get("pq_design")?.value === "nori" : mode === "nori";
+  return mode === "compare" ? jar.get("pq_design")?.value !== "classic" : mode === "nori";
 }

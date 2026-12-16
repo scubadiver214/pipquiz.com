@@ -12,7 +12,7 @@ export default function DesignSync({ nori }: { nori: boolean }) {
     if (previous.current === path) return;
     previous.current = path;
     try {
-      const selected = document.cookie.split(/;\s*/).includes("pq_design=nori");
+      const selected = !document.cookie.split(/;\s*/).includes("pq_design=classic");
       if (selected !== nori) window.location.reload();
     } catch {
       // Some sandboxed browsers deny cookie access.

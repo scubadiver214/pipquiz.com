@@ -25,11 +25,13 @@ describe("design preview navigation", () => {
     expect(siteDesign).toThrow("PIPQUIZ_SITE_DESIGN");
   });
 
-  it("uses a session-only preference and can clear it", () => {
+  it("stores either design for the browser session", () => {
     const cookie = visit("/hub?choose=1&design=nori");
     expect(cookie).toMatchObject({ value: "nori", path: "/", httpOnly: false, secure: true, sameSite: "lax" });
     expect(cookie?.maxAge).toBeUndefined();
-    expect(visit("/?design=classic")?.maxAge).toBe(0);
+    const classic = visit("/?design=classic");
+    expect(classic?.value).toBe("classic");
+    expect(classic?.maxAge).toBeUndefined();
   });
 
   it("ignores other traffic", () => {

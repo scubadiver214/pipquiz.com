@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { starter } from "../src/features/avatar/PencilKid";
 
 const fixedDesign = process.env.PIPQUIZ_SITE_DESIGN;
-const nori = (fixedDesign === "classic" || fixedDesign === "nori" ? fixedDesign : process.env.PIPQUIZ_DESIGN) === "nori";
+const nori = (fixedDesign === "classic" || fixedDesign === "nori" ? fixedDesign : process.env.PIPQUIZ_DESIGN) !== "classic";
 const mail = process.env.PIPQUIZ_MAIL_URL ?? "http://localhost:65118";
 const test = base.extend<{ family: { alex: string; sam: string; email: string; password: string; parent: APIRequestContext } }>({
   family: async ({ page, request }, runDemo) => {
