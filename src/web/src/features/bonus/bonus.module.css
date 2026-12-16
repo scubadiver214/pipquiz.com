@@ -88,5 +88,5 @@
 }
 :global(html[data-design="nori"]) .action { background: var(--n-brand); }
 :global(html[data-design="nori"]) .card:hover .action { background: var(--n-strong); }
-:global(html[data-design="nori"]) .art span + span { left: auto; right: 0; font-size: 2rem; }
+:global(html[data-design="nori"]) .art span + span { left: auto; right: 7px; font-size: 2rem; }
 :global(html[data-design="nori"]) .tiles svg + svg { right: 8px; }

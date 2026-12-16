@@ -18,6 +18,7 @@ export function proxy(request: NextRequest) {
     !request.headers.has("next-router-prefetch") &&
     !request.headers.has("rsc") &&
     !request.headers.get("purpose")?.includes("prefetch") &&
+    !request.headers.get("sec-purpose")?.includes("prefetch") &&
     !/^\/(api|_next|brand|speak|tour)(\/|$)/.test(pathname)
   ) {
     response.cookies.set("pq_design", design === "nori" ? design : "", {

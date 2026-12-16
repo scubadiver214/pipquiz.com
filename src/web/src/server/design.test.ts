@@ -20,7 +20,7 @@ describe("design preview navigation", () => {
     for (const path of ["/", "/?design=unknown", "/api/auth/me?design=nori", "/tour/v1/a?design=nori"]) {
       expect(visit(path)).toBeUndefined();
     }
-    for (const headers of [{ purpose: "prefetch" }, { rsc: "1" }, { accept: "application/json" }]) {
+    for (const headers of [{ purpose: "prefetch" }, { "sec-purpose": "prefetch" }, { rsc: "1" }, { accept: "application/json" }]) {
       expect(visit("/?design=nori", headers)).toBeUndefined();
     }
   });
