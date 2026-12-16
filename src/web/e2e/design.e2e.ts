@@ -62,3 +62,20 @@ test("home and menu fit small phones, tablet, and desktop", async ({ page }) => 
     await page.keyboard.press("Escape");
   }
 });
+
+test("a second tab changes the design at navigation without interrupting typing", async ({ page, context }) => {
+  await page.goto("/contact");
+  const draft = page.locator('textarea[name="message"]');
+  await draft.fill("Unsent draft");
+  const other = await context.newPage();
+  await other.goto("/?design=nori");
+  await expect(draft).toHaveValue("Unsent draft");
+  await page.getByRole("banner").getByRole("link", { name: "PipQuiz home" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-design", "nori");
+  await page.getByRole("link", { name: "Give feedback on this design" }).click();
+  await expect(draft).toHaveValue(/Design preview feedback/);
+  await other.goto("/?design=classic");
+  await page.getByRole("banner").getByRole("link", { name: "PipQuiz home" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-design", "nori");
+  await expect(page.getByRole("heading", { name: /Practice focus, one game/ })).toBeVisible();
+});

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { catalog, filterGames } from "./catalog";
+import { catalog, filterGames } from "./discovery";
 import { games } from "../star-watch/catalog";
 
 test("discovery uses registered skills and regular launch paths", () => {

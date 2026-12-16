@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Icon from "@/components/Icon";
-import { catalog, filterGames, type Activity } from "./catalog";
+import { catalog, filterGames, type Activity } from "./discovery";
 import GameArt from "./GameArt";
 import styles from "./catalog.module.css";
 

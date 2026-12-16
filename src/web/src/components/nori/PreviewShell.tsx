@@ -103,7 +103,7 @@ export default function PreviewShell({
           <p>© 2026 PipQuiz. Parent accounts only. No ads, no player-to-player chat, no public profiles.</p>
           {!play && role !== "child" && (
             <div className={styles.review}>
-              <Link href="/contact">Give feedback on this design</Link>
+              <Link href="/contact?topic=design">Give feedback on this design</Link>
               <button type="button" onClick={() => {
                 // A full navigation synchronizes the server layout, including deep links.
                 const url = new URL(window.location.href);

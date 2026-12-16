@@ -14,10 +14,10 @@ import { readProblemMessage } from "@/features/auth/problemDetails";
 const FALLBACK = "Could not send that. Try again.";
 const SERVER_TROUBLE = "Something went wrong on our side. Try again in a minute.";
 
-export default function ContactForm() {
+export default function ContactForm({ feedback = false }: { feedback?: boolean }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(feedback ? "Design preview feedback\n\n" : "");
   const [copyToSelf, setCopyToSelf] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -67,8 +67,10 @@ export default function ContactForm() {
 
   return (
     <AuthFormShell
-      title="Contact"
-      intro="A question about an account or the site. We read every note."
+      title={feedback ? "Design feedback" : "Contact"}
+      intro={feedback
+        ? "What felt easier or harder in the preview? Please leave out children’s names and personal details."
+        : "A question about an account or the site. We read every note."}
     >
       <Box component="form" method="post" onSubmit={handleSubmit} noValidate>
         <TextField

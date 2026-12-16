@@ -17,7 +17,7 @@ export default defineConfig({
         origins: [],
         cookies: [{
           name: "pq_design", value: "nori", domain: new URL(baseURL).hostname, path: "/",
-          httpOnly: true, sameSite: "Lax" as const, expires: -1, secure: baseURL.startsWith("https:"),
+          httpOnly: false, sameSite: "Lax" as const, expires: -1, secure: baseURL.startsWith("https:"),
         }],
       },
     }),

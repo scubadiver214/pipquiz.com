@@ -152,3 +152,18 @@
   .toggle { width: 96px; padding: 0; }
   .row nav { padding-left: 52px; }
 }
+
+@media (max-width: 1079px) {
+  .toggle :global(.pq-icon) { display: none; }
+  .toggle, .links a, .links button:global(.MuiButton-root) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .links[data-open="true"] { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1080px) {
+  .row nav { min-width: 0; }
+  .links { flex-wrap: wrap; }
+}

@@ -17,14 +17,16 @@ const groups: Record<string, string> = {
 
 const regular = games.filter(game => game.href.startsWith("/play/"));
 export function catalog(activities?: Activity[]) {
-  return (activities ?? regular.map(({ id, title }) => ({ activityId: id, title }))).map(activity => {
+  const available: (Activity | Pick<Activity, "activityId" | "title">)[] =
+    activities ?? regular.map(({ id, title }) => ({ activityId: id, title }));
+  return available.map(activity => {
     const { activityId: id, title } = activity;
     const game = regular.find(item => item.id === id);
     return {
       id, title, category: groups[id] ?? "Other",
       skill: game?.skill, duration: game?.duration, ages: game?.ages,
       href: game?.href ?? "/play/" + encodeURIComponent(id),
-      progress: "bestStars" in activity ? activity as Activity : undefined,
+      progress: "bestStars" in activity ? activity : undefined,
     };
   });
 }

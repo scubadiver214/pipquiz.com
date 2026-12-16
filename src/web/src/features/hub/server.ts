@@ -14,16 +14,23 @@ type Hub = {
   badges: string[];
 };
 
+export class HubUnavailable extends Error {}
+
 export async function getHub(): Promise<Hub | null> {
   const cookie = await getSessionCookieHeader();
   if (!cookie) redirect("/login");
   const origin = process.env.API_URL;
   if (!origin) throw new Error("API_URL is required to read the daily plan.");
-  const response = await fetch(new URL("/api/hub", origin), {
-    headers: { cookie }, cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(new URL("/api/hub", origin), {
+      headers: { cookie }, cache: "no-store",
+    });
+  } catch (cause) {
+    throw new HubUnavailable("Could not reach the hub", { cause });
+  }
   if (response.status === 401) redirect("/login");
   if (response.status === 409) return null;
-  if (!response.ok) throw new Error(`Hub fetch failed: ${response.status}`);
+  if (!response.ok) throw new HubUnavailable(`Hub fetch failed: ${response.status}`);
   return response.json();
 }

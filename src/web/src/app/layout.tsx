@@ -1,3 +1,4 @@
+import DesignSync from "@/components/nori/DesignSync";
 import "@/components/nori/design.css";
 import { isNori } from "@/server/design";
 import PipProvider from "@/features/pip/PipProvider";
@@ -18,9 +19,11 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const nori = await isNori();
   return (
-    <html lang="en" data-design={await isNori() ? "nori" : undefined} className={fontVariables}>
+    <html lang="en" data-design={nori ? "nori" : undefined} className={fontVariables}>
       <body>
+        <DesignSync nori={nori} />
         <SiteThemeProvider>
           <QueryProvider>
             <PipProvider>{children}</PipProvider>

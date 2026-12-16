@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
     !/^\/(api|_next|brand|speak|tour)(\/|$)/.test(pathname)
   ) {
     response.cookies.set("pq_design", design === "nori" ? design : "", {
-      path: "/", sameSite: "lax", httpOnly: true, secure: protocol === "https:",
+      path: "/", sameSite: "lax", httpOnly: false, secure: protocol === "https:",
       ...(design === "classic" && { maxAge: 0 }),
     });
     response.headers.set("Cache-Control", "private, no-store");
