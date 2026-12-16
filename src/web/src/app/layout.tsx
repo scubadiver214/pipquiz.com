@@ -1,3 +1,5 @@
+import "@/components/nori/design.css";
+import { isNori } from "@/server/design";
 import PipProvider from "@/features/pip/PipProvider";
 import QueryProvider from "@/components/QueryProvider";
 import type { Metadata } from "next";
@@ -15,9 +17,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" data-design={await isNori() ? "nori" : undefined} className={fontVariables}>
       <body>
         <SiteThemeProvider>
           <QueryProvider>
