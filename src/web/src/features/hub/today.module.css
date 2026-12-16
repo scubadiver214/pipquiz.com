@@ -1,0 +1,81 @@
+.today {
+  margin-block: clamp(24px, 4vw, 48px);
+  overflow-wrap: anywhere;
+}
+.heading, .studio, .shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.heading { justify-content: space-between; }
+.panels {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  margin: 24px 0 var(--n-section);
+}
+@media (min-width: 900px) {
+  .panels { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}
+.games p { margin: 0 0 16px; color: var(--n-muted); }
+.plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.launch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+  padding: clamp(16px, 2vw, 24px);
+  background: white;
+  color: var(--n-strong);
+  border: 1px solid #8972b9;
+  border-radius: 20px;
+  box-shadow: var(--n-shadow);
+  text-decoration: none;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+.launch[data-next="true"] { color: white; background: var(--n-brand); border-color: var(--n-brand); }
+.launch[data-next="true"]:hover { background: var(--n-strong); }
+.launch:hover strong { text-decoration: underline; text-underline-offset: .12em; }
+.launch strong, .studio h2 {
+  display: block;
+  font: 700 clamp(1.25rem, 2.25vw, 1.65rem)/1.2 var(--n-title);
+  letter-spacing: -.025em;
+  margin: 0 0 4px;
+}
+.symbol {
+  width: clamp(48px, 6vw, 64px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--n-strong);
+  background: var(--n-accent);
+}
+.launch[data-next="true"] .symbol { color: var(--n-dark); background: #ffdf86; }
+.progress {
+  padding: 20px clamp(16px, 2vw, 28px) 16px;
+  border-radius: 24px;
+  background: var(--n-accent);
+  color: var(--n-dark);
+}
+.studio h2 { flex: 1 1 8rem; margin: 0; }
+.studio svg { background: #fff9e7; border-radius: 50%; padding: 6px; }
+.progress p { line-height: 1.5; margin-block: 16px; }
+.shortcuts { gap: 0 24px; border-top: 1px solid #ccc5ed; padding-top: 8px; }
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  color: var(--n-strong);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}

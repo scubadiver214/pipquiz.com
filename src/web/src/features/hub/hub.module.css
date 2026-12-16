@@ -25,3 +25,26 @@
 .activityCard { flex-direction: column; color: var(--pq-ink); gap: .4rem; }
 .activityCard strong { font-size: 1.25rem; }
 .activityCard span { color: var(--pq-navy); }
+
+/* Player selection shares the existing PlayAs client and its error handling. */
+:global(html[data-design="nori"]) .hub {
+  width: 100%;
+  color: var(--n-ink);
+  margin: clamp(24px, 4vw, 48px) auto;
+}
+:global(html[data-design="nori"]) .hub h1 { font-size: clamp(2rem, 3.2vw, 2.5rem); }
+:global(html[data-design="nori"]) .players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+:global(html[data-design="nori"]) .players button {
+  background: var(--n-brand);
+  width: 100%;
+  min-height: 80px;
+  border-radius: 20px;
+  padding-inline: 16px;
+  overflow-wrap: anywhere;
+}
+:global(html[data-design="nori"]) .players button:hover { background: var(--n-strong); }
+:global(html[data-design="nori"]) .players button:disabled { background: var(--n-muted); color: white; }
+:global(html[data-design="nori"]) .switch { color: var(--n-strong); text-underline-offset: 4px; }

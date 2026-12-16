@@ -79,3 +79,17 @@
     margin-inline: -.75rem;
   }
 }
+
+/* Style only chrome. Avoid adding any space to the measured prompt or controls. */
+:global(html[data-design="nori"]) .problem h1 { color: var(--n-dark); }
+:global(html[data-design="nori"]) .problem > button,
+:global(html[data-design="nori"]) .controls :is(a, button) {
+  border-color: var(--n-brand);
+  color: var(--n-strong);
+}
+:global(html[data-design="nori"]) .problem > button {
+  background: var(--n-brand);
+  color: white;
+}
+:global(html[data-design="nori"]) .controls button:enabled:hover { background: var(--n-accent); }
+:global(html[data-design="nori"]) .stars { color: #a85505; }

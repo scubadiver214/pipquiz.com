@@ -1,3 +1,5 @@
+import { isNori } from "@/server/design";
+import Today from "@/features/hub/Today";
 import { getPlayer } from "@/features/star-watch/server";
 import VisitOffer from "@/features/star-watch/VisitOffer";
 import BonusSection from "@/features/bonus/BonusSection";
@@ -35,6 +37,14 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
   }
 
   const offer = (await searchParams).skipWatch ? null : await getPlayer(hub.child.id);
+  if (await isNori()) {
+    return (
+      <Today hub={hub} offer={offer?.available && <VisitOffer id={offer.id} first={offer.first} />}>
+        {/* Catalog slot */}
+        <BonusSection />
+      </Today>
+    );
+  }
   const complete = hub.plan.length > 0 && hub.plan.every(activity => activity.done);
   return (
     <div className={styles.hub}>
