@@ -1,0 +1,25 @@
+:global(html[data-design="nori"]) .article {
+  max-width: 840px;
+  margin-top: clamp(24px, 5vw, 64px);
+  color: var(--n-muted);
+  border: 1px solid var(--n-border);
+  border-top: 6px solid var(--n-brand);
+  border-radius: 20px;
+  box-shadow: var(--n-shadow);
+  padding: clamp(20px, 5vw, 64px);
+  overflow-wrap: anywhere;
+}
+:global(html[data-design="nori"]) .article h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--n-dark);
+  text-wrap: balance;
+  letter-spacing: -.035em;
+}
+:global(html[data-design="nori"]) .article h2 {
+  color: var(--n-dark);
+  margin-top: 2.25rem;
+  letter-spacing: -.025em;
+}
+:global(html[data-design="nori"]) .article a,
+:global(html[data-design="nori"]) .article > p:first-of-type { color: var(--n-strong); }
+:global(html[data-design="nori"]) .article img { transform: none; }

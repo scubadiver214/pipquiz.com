@@ -1,3 +1,5 @@
+import { isNori } from "@/server/design";
+import PreviewHome from "./_components/PreviewHome";
 import BonusSection from "@/features/bonus/BonusSection";
 import { getSession } from "@/features/auth/session";
 import { getChildren } from "@/features/children/server";
@@ -17,6 +19,10 @@ export default async function HomePage() {
   const playing = family?.children.some((child) => child.active) ?? false;
   const audience = !parent ? "guest" : !parent.emailVerified ? "parent" : playing ? "verified" : "setup";
   const start = !parent ? "/register" : playing ? "/hub" : "/account";
+
+  if (await isNori()) {
+    return <PreviewHome start={start} audience={audience} catalog={null} />;
+  }
 
   return (
     <>
