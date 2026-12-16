@@ -22,7 +22,7 @@ The existing web image accepts the server environment variable `PIPQUIZ_SITE_DES
 | Setting | Result |
 | --- | --- |
 | `classic` or `nori` | Fixed version. Ignores the design cookie and URL override, with no switch button. Guest and parent footers offer design feedback. |
-| Unset or `compare` | Classic by default. A full page visit to `/?design=nori` selects Nori for the browser session. `/?design=classic` or **Return to classic** clears the preference. |
+| Unset or `compare` | Nori by default. A full page visit to `/?design=classic` or **Return to classic** selects Classic for the browser session. `/?design=nori` switches back to Nori. |
 
 On a comparison site the preference is shared across tabs. It contains only the design name. It grants no account access. Use a separate browser profile if a comparison site shares a hostname with an independent local site backed by a different API. Different ports alone do not isolate login cookies.
 

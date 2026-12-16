@@ -5,12 +5,9 @@ test.skip(["nori", "classic"].includes(process.env.PIPQUIZ_SITE_DESIGN ?? ""), "
 // Start clean even when running the whole browser suite with the preview enabled.
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("preview is opt-in on first render, stays selected across routes and can be cleared", async ({ page }) => {
-  await page.goto("/");
+test("Nori renders by default and Classic remains selectable across routes", async ({ page }) => {
+  const entry = await page.goto("/");
   const html = page.locator("html");
-  await expect(html).not.toHaveAttribute("data-design", "nori");
-  await expect(page.getByRole("heading", { name: /Practice focus, one game/ })).toBeVisible();
-  const entry = await page.goto("/?design=nori");
   expect(await entry!.text()).toContain('data-design="nori"');
   await expect(page.getByRole("heading", { name: /Build focus/ })).toBeVisible();
   await page.getByRole("link", { name: "Explore games", exact: true }).click();
@@ -66,7 +63,7 @@ test("home and menu fit small phones, tablet, and desktop", async ({ page }) => 
 });
 
 test("a second tab changes the design at navigation without interrupting typing", async ({ page, context }) => {
-  await page.goto("/contact");
+  await page.goto("/contact?design=classic");
   const draft = page.locator('textarea[name="message"]');
   await draft.fill("Unsent draft");
   const other = await context.newPage();
