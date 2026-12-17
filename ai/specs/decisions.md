@@ -4,6 +4,16 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-16 — Account changes ask for the password again
+
+Changing the password requires the current password. The account form also asks the parent to type the new password twice. The second value stays in the browser. Deleting the account requires the parent password. Typing DELETE is not enough. A wrong or missing password is 401 and the household stays.
+
+Parent mode still lasts 14 days after login. These two actions do not trust that session by itself.
+
+## 2026-12-16 — Ages are 7 to 12
+
+The live site, account labels, and README use Sprout for ages 7–9 and Scout for ages 10–12. Sentences in older entries that say ages 4–10, Sprout 4–6, or Scout 7–10 are void. Star Watch is for Sprout profiles in that 7–9 band. It is not a separate 7–8 group.
+
 ## 2026-12-14 — Parent progress export
 
 A verified parent opens **Charts and download** from Account or the Parent Dashboard. The page reads the same report as the dashboard. It draws puzzles solved as bars, a practice timeline by game and day (by week when the range is longer than three weeks), and a table grouped by game, skill, or week. **Download CSV** saves those counts.

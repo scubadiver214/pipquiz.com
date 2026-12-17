@@ -29,6 +29,18 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
 
 **Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
+## Review fixes · 2026-12-16
+
+- [x] Password change requires the current password and a matching confirmation. Delete requires the parent password.
+- [x] Specs name Sprout as ages 7–9 and Scout as ages 10–12. Star Watch copy uses that Sprout band.
+- [x] The classic header no longer shifts Account when someone is signed in.
+- [x] The Nori child menu does not include Focus & Growth.
+
+| Check | Result |
+| --- | --- |
+| `dotnet test … --filter AccountTests\|ParentModeTests` | 13 passed |
+| `pnpm exec tsc --noEmit` in `src/web` | exit 0 |
+
 ## Parent progress export · 2026-12-14
 
 - [x] Verified parents can open `/account/reports/export`, compare games, see a practice timeline, group a table by game, skill, or week, and download a CSV of the counts.

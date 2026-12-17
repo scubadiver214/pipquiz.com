@@ -1,6 +1,6 @@
 # PipQuiz.com
 
-Educational play site for ages 4–10. Short activities that practice focus, memory, logic, visual skills, self-control, math, and manners. A parent owns the account. Children are profiles on that account. PipQuiz is practice and play. It is not a medical treatment and it does not diagnose ADHD.
+Educational play site for ages 7–12. Sprout is 7–9. Scout is 10–12. Short activities that practice focus, memory, logic, visual skills, self-control, math, and manners. A parent owns the account. Children are profiles on that account. PipQuiz is practice and play. It is not a medical treatment and it does not diagnose ADHD.
 
 The product front door is [../../README.md](../../README.md). This folder is the build contract.
 

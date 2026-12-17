@@ -71,7 +71,7 @@ const test = base.extend<{ family: { alex: string; sam: string; email: string; p
       await runDemo({ alex, sam, password, email, parent: request });
     } finally {
       // Local manual account checks may have used the shared one-minute auth quota.
-      const remove = () => request.delete("/api/account", { data: { confirmation: "DELETE" } });
+      const remove = () => request.delete("/api/account", { data: { password } });
       let cleanup = await remove();
       if (cleanup.status() === 429) {
         await delay(61_000);

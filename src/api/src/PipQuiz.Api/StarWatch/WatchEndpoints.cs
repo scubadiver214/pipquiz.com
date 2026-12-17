@@ -140,7 +140,7 @@ internal static class WatchEndpoints
             runs = s.Runs.Select(r => {
                 var data = new Dictionary<string, object> {
                     ["id"] = r.Id, ["child"] = s.Player.Id, ["day"] = r.Day, ["form"] = r.Form,
-                    ["setup"] = new { task = r.Protocol, r.Scoring, band = r.Band == AgeBands.Sprout ? "7–8 · sprout" : "6–8 · " + r.Band, r.Input, r.Device,
+                    ["setup"] = new { task = r.Protocol, r.Scoring, band = r.Band == AgeBands.Sprout ? "7–9 · sprout" : r.Band, r.Input, r.Device,
                         language = "English", presentation = "Standard", s.Settings!.Zone }
                 };
                 if (r.Counts is { } c)

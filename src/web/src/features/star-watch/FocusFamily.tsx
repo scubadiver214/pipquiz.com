@@ -25,7 +25,7 @@ export default function FocusFamily({ family, selected, added }: Props) {
   return <div className={styles.page}>
     <a href="/account#children">← Account</a>
     <h1>Focus &amp; Growth</h1>
-    <p>Adults only · Fictional profiles aged 7–8</p>
+    <p>Adults only · Fictional profiles aged 7–9</p>
     <nav className={styles.row} aria-label="Choose a profile">
       {family.map(({ child, report }) =>
         <a key={child.id} href={"/account/focus?child=" + child.id}
@@ -85,7 +85,7 @@ function ProfilePanel({ child, report, added }: { child: Child; report: FamilyRe
         </div>
       </div>
       <p>Compare stars caught and moons tapped in each half of {name}’s game.</p>
-      {child.ageBand === "scout" ? <p>Star Watch is for ages 7–8. You can still review or delete earlier check-ins.</p> :
+      {child.ageBand === "scout" ? <p>Star Watch is for ages 7–9. You can still review or delete earlier check-ins.</p> :
         !collecting ? <p>Check-ins are paused. You can still review, download or delete history.</p> : <>
         {!available && !off && <p>Next check-in available on {due} ({report.zone}).</p>}
         {setup && <>
@@ -94,7 +94,7 @@ function ProfilePanel({ child, report, added }: { child: Child; report: FamilyRe
             {["Computer","Tablet","Phone"].map(d => <option key={d}>{d}</option>)}
           </select></label>
           <label className={styles.confirm}><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
-            Allow Star Watch for {name}, a fictional profile aged 7–8.</label>
+            Allow Star Watch for {name}, a fictional profile aged 7–9.</label>
         </>}
         {off && !setup && <p>Star Watch is off for {name}.</p>}
 
@@ -109,7 +109,7 @@ function ProfilePanel({ child, report, added }: { child: Child; report: FamilyRe
         </div>
         {(setup || allowed) && available && <p>Pass the device to {name}. You can explain the controls before practice.
           Let {name} choose when to tap. Only the player can start the timed round.</p>}
-        {setup && <p>For other ages, choose a regular game. This pilot only supports ages 7–8.</p>}
+        {setup && <p>For other ages, choose a regular game. This pilot only supports ages 7–9.</p>}
       </>}
       {error && <p role="alert">Couldn’t finish that request. Refresh to check the profile and try again.</p>}
     </section>

@@ -459,17 +459,10 @@ public static class AuthEndpoints
         CancellationToken ct)
     {
         var household = http.AuthenticatedHousehold()!;
-        // Existing clients send the password. The parent UI now uses a deliberate
-        // typed confirmation instead of prompting for the credential again.
-        if (req?.Password is { } password)
-        {
-            if (hasher.VerifyHashedPassword(household, household.PasswordHash, password) == PasswordVerificationResult.Failed)
-                return Problem(401, "Wrong password", "The password did not match.");
-        }
-        else if (req?.Confirmation != "DELETE")
-        {
-            return Problem(400, "Confirmation needed", "Type DELETE to confirm.");
-        }
+        // Parent mode lasts 14 days after login. The password is required again here.
+        if (req?.Password is not { Length: > 0 } password ||
+            hasher.VerifyHashedPassword(household, household.PasswordHash, password) == PasswordVerificationResult.Failed)
+            return Problem(401, "Wrong password", "The password did not match.");
 
         await store.Delete(household.Id, ct);
         return await Logout(http);
@@ -487,20 +480,19 @@ public static class AuthEndpoints
             return Problem(StatusCodes.Status400BadRequest, "Invalid request", "Send a JSON body.");
         }
 
-        if (!AuthValidation.IsPasswordShape(req.NewPassword, out var error))
-        {
-            return Problem(StatusCodes.Status400BadRequest, "Invalid new password", error);
-        }
-
         var household = http.AuthenticatedHousehold()!;
-        // Honor an explicit current password sent by an older client.
-        if (req.CurrentPassword is not null &&
+        if (string.IsNullOrEmpty(req.CurrentPassword) ||
             hasher.VerifyHashedPassword(household, household.PasswordHash, req.CurrentPassword) == PasswordVerificationResult.Failed)
         {
             return Problem(
                 StatusCodes.Status401Unauthorized,
                 "Wrong current password",
                 "The current password did not match.");
+        }
+
+        if (!AuthValidation.IsPasswordShape(req.NewPassword, out var error))
+        {
+            return Problem(StatusCodes.Status400BadRequest, "Invalid new password", error);
         }
 
         household.PasswordHash = hasher.HashPassword(household, req.NewPassword!);

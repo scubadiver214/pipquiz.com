@@ -14,6 +14,18 @@ New mail no longer uses that host. `NormalizePublicBaseUrl` rewrites `https://pi
 
 ## Closed
 
+### A parent session could change the password or delete the household without the password
+
+Found on 2026-12-14 in review. Closed on 2026-12-16.
+
+Login stays in parent mode for 14 days, and Account was one click away. Password change succeeded with only a new password. Delete succeeded after typing DELETE, which the form printed. Both routes now require the parent password. A missing or wrong password is 401 and leaves the account as it was. Checked in `AccountTests` and `ParentModeTests`.
+
+### The classic Account link slid out of the header column
+
+Found on 2026-12-16 in review. Closed the same day.
+
+The signed-in Account link added a left offset of half the space beside the content column. It now stays in the same row as the other header links.
+
 ### Confirmation links were built on `https://pipquiz.com`
 
 Found on 2026-12-03. Closed on 2026-12-14.

@@ -104,19 +104,29 @@ public sealed class ParentModeTests(PipQuizDbFixture db)
     }
 
     [Fact]
-    public async Task Parent_can_change_password_and_confirm_deletion_without_another_login()
+    public async Task Parent_must_send_the_current_password_to_change_it_or_delete_the_account()
     {
         using var factory = new PipQuizApiFactory(db.ConnectionString);
         using var browser = factory.CreateClient();
         await AuthTestHelpers.Register(browser, AuthTestHelpers.NewEmail(), AuthTestHelpers.ValidPassword);
-        (await browser.PostAsJsonAsync("/api/account/password", new { newPassword = "replacement-777" })).EnsureSuccessStatusCode();
-        async Task<HttpStatusCode> Delete(string confirmation) =>
-            (await browser.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "/api/account")
-            {
-                Content = JsonContent.Create(new { confirmation })
-            })).StatusCode;
-        Assert.Equal(HttpStatusCode.BadRequest, await Delete(""));
-        Assert.Equal(HttpStatusCode.NoContent, await Delete("DELETE"));
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await browser.PostAsJsonAsync("/api/account/password", new { newPassword = "replacement-777" })).StatusCode);
+        var changed = await browser.PostAsJsonAsync("/api/account/password", new
+        {
+            currentPassword = AuthTestHelpers.ValidPassword,
+            newPassword = "replacement-777",
+        });
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        var word = new HttpRequestMessage(HttpMethod.Delete, "/api/account")
+        {
+            Content = JsonContent.Create(new { confirmation = "DELETE" }),
+        };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.SendAsync(word)).StatusCode);
+        var deleted = new HttpRequestMessage(HttpMethod.Delete, "/api/account")
+        {
+            Content = JsonContent.Create(new { password = "replacement-777" }),
+        };
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(deleted)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/auth/me")).StatusCode);
     }
 

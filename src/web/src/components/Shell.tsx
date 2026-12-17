@@ -74,7 +74,7 @@ export default async function Shell({
         role={session?.childMode ? "child" : session ? "parent" : "guest"}
         cta={cta}
         audience={audience}
-        showFocus={focusEnabled && Boolean(session?.emailVerified)}
+        showFocus={focusEnabled && Boolean(session?.emailVerified) && !session?.childMode}
         play={hideTour}
         player={headerSlot}
         services={<>
@@ -162,10 +162,6 @@ export default async function Shell({
               href={account.href}
               underline="hover"
               sx={{
-                ...(signedIn && {
-                  position: "relative",
-                  left: { sm: "calc(max(0px, (100cqw - var(--pq-column)) / 2) + 8px)" },
-                }),
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 1,

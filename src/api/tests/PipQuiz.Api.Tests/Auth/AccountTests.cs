@@ -120,4 +120,35 @@ public sealed class AccountTests : IDisposable
         });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Password_change_without_the_current_password_is_401_and_keeps_the_hash()
+    {
+        var client = _factory.CreateClientWithIp("10.0.3.8");
+        var email = AuthTestHelpers.NewEmail("change-missing");
+        await AuthTestHelpers.Register(client, email, AuthTestHelpers.ValidPassword);
+        var id = AuthTestHelpers.FindHouseholdId(_db.ConnectionString, email);
+        var before = AuthTestHelpers.GetPasswordHash(_db.ConnectionString, id!.Value);
+
+        var response = await client.PostAsJsonAsync("/api/account/password", new { newPassword = "fresh-password-77" });
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(before, AuthTestHelpers.GetPasswordHash(_db.ConnectionString, id!.Value));
+    }
+
+    [Fact]
+    public async Task Delete_account_with_only_the_word_DELETE_is_401_and_keeps_the_row()
+    {
+        var client = _factory.CreateClientWithIp("10.0.3.9");
+        var email = AuthTestHelpers.NewEmail("delete-word");
+        await AuthTestHelpers.Register(client, email, AuthTestHelpers.ValidPassword);
+        var id = AuthTestHelpers.FindHouseholdId(_db.ConnectionString, email);
+
+        var request = new HttpRequestMessage(HttpMethod.Delete, "/api/account")
+        {
+            Content = JsonContent.Create(new { confirmation = "DELETE" }),
+        };
+        var response = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(1, AuthTestHelpers.CountHouseholds(_db.ConnectionString, id!.Value));
+    }
 }

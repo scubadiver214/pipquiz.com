@@ -16,7 +16,7 @@ function Card({ id, state, dispatch }: Props & { id: Id }) {
         <Avatar id={id} />
         <div>
           <h3>{name} · Age {age}</h3>
-          {!eligible(id) ? <p>This version is for ages 7–8. All ordinary games are still available.</p> :
+          {!eligible(id) ? <p>This version is for Sprout profiles, ages 7–9. All ordinary games are still available.</p> :
             <>
               <p>{baseline ? "Starting score saved · " + label(baseline.day) : "No starting score yet"}</p>
               <p>{off ? "Reminders off" : ready ? "Ready for a check-in" :
@@ -153,7 +153,7 @@ export default function Parent({ state, dispatch }: Props) {
           <p>Try the handoff as {name} in this adult-only playtest. The first round gives you a starting point and helps us suggest games to practice.</p>
           <button className={styles.primary} onClick={start}>Start {name}’s first check-in</button>
         </> : <>
-          <p>Star Watch is available for ages 7–8. {name} can choose any ordinary game.</p>
+          <p>Star Watch is available for Sprout profiles, ages 7–9. {name} can choose any ordinary game.</p>
           <button className={styles.primary} onClick={() => dispatch({ type: "play", id })}>Play as {name}</button>
         </>}
         <div className={styles.actions}>

@@ -9,7 +9,6 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import AccountRow from "./AccountRow";
 import styles from "./account.module.css";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -172,7 +171,9 @@ function LogOutSection() {
 }
 
 function ChangePasswordSection() {
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -183,6 +184,10 @@ function ChangePasswordSection() {
     setError(null);
     setNotice(null);
 
+    if (newPassword !== confirmPassword) {
+      setError("Those passwords do not match.");
+      return;
+    }
     const shapeError = describePasswordError(newPassword);
     if (shapeError) {
       setError(shapeError);
@@ -191,8 +196,10 @@ function ChangePasswordSection() {
 
     setPending(true);
     try {
-      await changeParentPassword({ newPassword });
+      await changeParentPassword({ currentPassword, newPassword });
+      setCurrentPassword("");
       setNewPassword("");
+      setConfirmPassword("");
       setNotice("Password updated.");
     } catch (caught) {
       const message =
@@ -206,9 +213,20 @@ function ChangePasswordSection() {
   return (
     <>
       <Typography sx={{ color: "text.secondary", mb: 2 }}>
-        Choose a new password. Other browsers that are logged in will be logged out.
+        Enter your current password, then choose a new one. Other browsers that are logged in will be logged out.
       </Typography>
       <Box component="form" method="post" onSubmit={handleChange} noValidate>
+        <PasswordField
+          label="Current password"
+          name="currentPassword"
+          autoComplete="current-password"
+          required
+          fullWidth
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+          margin="normal"
+          disabled={pending}
+        />
         <PasswordField
           label="New password"
           name="newPassword"
@@ -218,6 +236,17 @@ function ChangePasswordSection() {
           value={newPassword}
           onChange={(event) => setNewPassword(event.target.value)}
           helperText="10 to 72 characters."
+          margin="normal"
+          disabled={pending}
+        />
+        <PasswordField
+          label="Confirm new password"
+          name="confirmPassword"
+          autoComplete="new-password"
+          required
+          fullWidth
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
           margin="normal"
           disabled={pending}
         />
@@ -232,7 +261,7 @@ function ChangePasswordSection() {
 }
 
 function DeleteAccountSection() {
-  const [confirmation, setConfirmation] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -242,7 +271,7 @@ function DeleteAccountSection() {
     setError(null);
     setPending(true);
     try {
-      await deleteParentAccount({ confirmation });
+      await deleteParentAccount({ password });
       // A full page navigation after a destructive action clears every cached view.
       leaveTo("/");
     } catch (caught) {
@@ -255,14 +284,14 @@ function DeleteAccountSection() {
 
   return (
     <Box component="form" method="post" onSubmit={handleSubmit} noValidate>
-      <TextField
-        label="Type DELETE to confirm"
-        name="confirmation"
-        autoComplete="off"
+      <PasswordField
+        label="Parent password"
+        name="password"
+        autoComplete="current-password"
         required
         fullWidth
-        value={confirmation}
-        onChange={(event) => setConfirmation(event.target.value)}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
         margin="normal"
         disabled={pending}
       />
@@ -273,7 +302,7 @@ function DeleteAccountSection() {
         type="submit"
         variant="outlined"
         color="inherit"
-        disabled={pending || confirmation !== "DELETE"}
+        disabled={pending || password.length === 0}
         sx={{
           mt: 2,
           color: "#991B1B",

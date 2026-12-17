@@ -27,8 +27,8 @@ export type Session = Parent | { childMode: true; id: string; emailVerified: boo
 
 type LoginInput = { email: string; password: string };
 type RegisterInput = LoginInput & { displayName: string; parentConfirmed: boolean };
-type PasswordChangeInput = { newPassword: string };
-type DeleteAccountInput = { confirmation: string };
+type PasswordChangeInput = { currentPassword: string; newPassword: string };
+type DeleteAccountInput = { password: string };
 type VerifyEmailInput = { token: string };
 type ResetPasswordInput = { token: string; newPassword: string };
 
