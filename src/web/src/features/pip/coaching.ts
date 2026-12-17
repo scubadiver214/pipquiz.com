@@ -151,6 +151,12 @@ function guide(game: GameContext, scout: boolean) {
   }
 }
 
+export function exampleClue({ type, operands: [a, b] }: Spec) {
+  return type === "multiplication"
+    ? `A different example. Make ${a} groups of ${b}. What is the total?`
+    : `A different example. Start at ${a} and count on ${b} more.`;
+}
+
 export function helpSteps(game: GameContext, scout: boolean, interactive = true) {
   const math = arithmetic(game);
   const hint = game.question?.hint ?? "Look at the first part again.";

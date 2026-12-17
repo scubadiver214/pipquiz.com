@@ -1,62 +1,112 @@
 {
-  "_sample-231ac84fa909.mp3": {
-    "0.7": "_sample-d03e9e1272cc.mp3",
-    "0.85": "_sample-e808a57946c0.mp3",
-    "1.2": "_sample-7ce8fbf549dc.mp3"
+  "_sample-a515fa57a0d2.mp3": {
+    "0.7": "_sample-456800997da4.mp3",
+    "0.85": "_sample-29f0ae645254.mp3",
+    "1.2": "_sample-004755fabe2c.mp3"
   },
-  "focus-855e1377c04b.mp3": {
-    "0.7": "focus-07762d6c5567.mp3",
-    "0.85": "focus-dbd725706123.mp3",
-    "1.2": "focus-55f638ed0f2c.mp3"
+  "focus-02053ca00ee3.mp3": {
+    "0.7": "focus-1abc00d3e370.mp3",
+    "0.85": "focus-c53b6eef47ac.mp3",
+    "1.2": "focus-baa82d541678.mp3"
   },
-  "hands-fd43af46bfc0.mp3": {
-    "0.7": "hands-ad19bf03a614.mp3",
-    "0.85": "hands-f454a7c4eb19.mp3",
-    "1.2": "hands-1b3895db0e81.mp3"
+  "hands-852e1f9e9898.mp3": {
+    "0.7": "hands-038d7085822b.mp3",
+    "0.85": "hands-b218204eb99e.mp3",
+    "1.2": "hands-e23412322718.mp3"
   },
-  "kindness-c9bd6b5cf176.mp3": {
-    "0.7": "kindness-5266304400fe.mp3",
-    "0.85": "kindness-fb2b7322e2a5.mp3",
-    "1.2": "kindness-986d9b9c55ce.mp3"
+  "kindness-8b4f404e964e.mp3": {
+    "0.7": "kindness-037b5c2ce620.mp3",
+    "0.85": "kindness-1de9f893baa7.mp3",
+    "1.2": "kindness-ecf605316996.mp3"
   },
-  "logic-00c8a48466c5.mp3": {
-    "0.7": "logic-85b3dd7309d2.mp3",
-    "0.85": "logic-67df62fbe8b2.mp3",
-    "1.2": "logic-85d07acf8194.mp3"
+  "logic-97fa1d779269.mp3": {
+    "0.7": "logic-08830d5b80a2.mp3",
+    "0.85": "logic-431c1c83f467.mp3",
+    "1.2": "logic-a0d33d0bd073.mp3"
   },
-  "math-35819d2811c5.mp3": {
-    "0.7": "math-493106dbc9a2.mp3",
-    "0.85": "math-e7b10fb0a193.mp3",
-    "1.2": "math-6e7feb2ac546.mp3"
+  "math-b2b3e188f1fe.mp3": {
+    "0.7": "math-1ec4c99906c1.mp3",
+    "0.85": "math-9ca9a2149038.mp3",
+    "1.2": "math-80e98e70febb.mp3"
   },
-  "memory-f12093505621.mp3": {
-    "0.7": "memory-cc31ba6201b8.mp3",
-    "0.85": "memory-1a8c92c4ab8e.mp3",
-    "1.2": "memory-1ea6e2475fc9.mp3"
+  "memory-7faa046c772c.mp3": {
+    "0.7": "memory-f0b9bd120479.mp3",
+    "0.85": "memory-9590462432d0.mp3",
+    "1.2": "memory-a8858e1c0a0a.mp3"
   },
-  "pencil-5bebd4a0dadd.mp3": {
-    "0.7": "pencil-3b159bec736e.mp3",
-    "0.85": "pencil-a70a82b09512.mp3",
-    "1.2": "pencil-5ad4db54e3e6.mp3"
+  "pencil-cefb2d8e1e5a.mp3": {
+    "0.7": "pencil-ae8d7368c9f7.mp3",
+    "0.85": "pencil-ce7e428c1112.mp3",
+    "1.2": "pencil-48cb04b2b986.mp3"
   },
-  "shapes-7cfdc44b452f.mp3": {
-    "0.7": "shapes-0bfe3b63e85d.mp3",
-    "0.85": "shapes-bcb1d9a7e4c6.mp3",
-    "1.2": "shapes-568c8bb18f9f.mp3"
+  "shapes-f4e89242b753.mp3": {
+    "0.7": "shapes-3c39a7e137ca.mp3",
+    "0.85": "shapes-bcc15fbbf966.mp3",
+    "1.2": "shapes-4f63b1356d45.mp3"
   },
-  "stopgo-7ec485038736.mp3": {
-    "0.7": "stopgo-0e2f51721c8e.mp3",
-    "0.85": "stopgo-3130eb86cc8c.mp3",
-    "1.2": "stopgo-46f7c2c7f5de.mp3"
+  "stopgo-c94b9bfb8ad6.mp3": {
+    "0.7": "stopgo-4dfb1f913f44.mp3",
+    "0.85": "stopgo-076a74f7cbb2.mp3",
+    "1.2": "stopgo-a035f88833b2.mp3"
   },
-  "story-f3566f2d4dfe.mp3": {
-    "0.7": "story-26dac1543bcf.mp3",
-    "0.85": "story-59e1cd6bbe3f.mp3",
-    "1.2": "story-796064c837d4.mp3"
+  "story-2e499f566cb1.mp3": {
+    "0.7": "story-0ba735492b40.mp3",
+    "0.85": "story-93227fe5f984.mp3",
+    "1.2": "story-468922ea051e.mp3"
   },
-  "pips-e9c37e40ab37.mp3": {
-    "0.7": "pips-356a97ec3f82.mp3",
-    "0.85": "pips-69b336e9ade5.mp3",
-    "1.2": "pips-9dc363c141d9.mp3"
+  "story-hints-85146da6cb22.mp3": {
+    "0.7": "story-hints-436625e767a8.mp3",
+    "0.85": "story-hints-5048a2e3fc4b.mp3",
+    "1.2": "story-hints-0329e6d183ce.mp3"
+  },
+  "pips-7ee7e5f1f363.mp3": {
+    "0.7": "pips-c6574afe901a.mp3",
+    "0.85": "pips-d242d98ebc56.mp3",
+    "1.2": "pips-ffb99e293fe3.mp3"
+  },
+  "game-hints-1-1e7ad60fbe1c.mp3": {
+    "0.7": "game-hints-1-df436624c824.mp3",
+    "0.85": "game-hints-1-bd14873d0beb.mp3",
+    "1.2": "game-hints-1-e22759b034aa.mp3"
+  },
+  "game-hints-2-917b617cb965.mp3": {
+    "0.7": "game-hints-2-0543d769e0c6.mp3",
+    "0.85": "game-hints-2-2909e1fc6b9c.mp3",
+    "1.2": "game-hints-2-3d223ef38f93.mp3"
+  },
+  "game-hints-3-37c61223003c.mp3": {
+    "0.7": "game-hints-3-839bf7ffb6c9.mp3",
+    "0.85": "game-hints-3-44c149c83487.mp3",
+    "1.2": "game-hints-3-6032e69908df.mp3"
+  },
+  "game-hints-4-be418324bb13.mp3": {
+    "0.7": "game-hints-4-fc840cb10350.mp3",
+    "0.85": "game-hints-4-e9d4a94b0cab.mp3",
+    "1.2": "game-hints-4-28603ce53c6e.mp3"
+  },
+  "game-hints-5-fc2a53a17aee.mp3": {
+    "0.7": "game-hints-5-f3218134adf9.mp3",
+    "0.85": "game-hints-5-0ede3a0b1c39.mp3",
+    "1.2": "game-hints-5-aee0992aedef.mp3"
+  },
+  "game-hints-6-1cd5c09f0813.mp3": {
+    "0.7": "game-hints-6-3c5a4a4d8faf.mp3",
+    "0.85": "game-hints-6-2bf615df5f67.mp3",
+    "1.2": "game-hints-6-e033f5aafaf5.mp3"
+  },
+  "game-hints-7-65df227f4065.mp3": {
+    "0.7": "game-hints-7-033396f43e62.mp3",
+    "0.85": "game-hints-7-475d60e03695.mp3",
+    "1.2": "game-hints-7-3a1aef9495eb.mp3"
+  },
+  "game-hints-8-fb49e73da826.mp3": {
+    "0.7": "game-hints-8-802bc4d9530f.mp3",
+    "0.85": "game-hints-8-0836e2a0760a.mp3",
+    "1.2": "game-hints-8-77db2844e7e7.mp3"
+  },
+  "game-hints-9-7c0351bd2cef.mp3": {
+    "0.7": "game-hints-9-1d4b68b19d1e.mp3",
+    "0.85": "game-hints-9-14c9135bbd03.mp3",
+    "1.2": "game-hints-9-bb9484152a68.mp3"
   }
 }

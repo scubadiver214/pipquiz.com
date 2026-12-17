@@ -35,6 +35,11 @@ export default async function PrivacyPage() {
         family scoreboard. Detailed progress reports are available in parent mode.
       </p>
 
+      <p>
+        A thumbs-up or thumbs-down on a hint saves the game, the clue and the rating.
+        The admin dashboard counts these votes without attaching a name or player profile.
+      </p>
+
       <h2>Conversations with Pip</h2>
       <p>
         Pip is an optional game companion. By default, we save conversations and help

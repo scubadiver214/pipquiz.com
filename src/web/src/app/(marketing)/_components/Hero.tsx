@@ -14,8 +14,8 @@ const delay = (ms: number) => ({ "--pq-delay": `${ms}ms` }) as CSSProperties;
 
 export default function Hero({ audience, playing }: { audience: Audience; playing: boolean }) {
   const guest = audience === "guest";
-  const href = guest ? "/bonus/pattern-lab" : playing ? "/hub" : "/account";
-  const action = guest ? "Try Pattern Lab" : playing ? "Play today’s games" : "Set up a player";
+  const href = guest ? "/bonus/pattern-lab" : playing ? "/hub" : audience === "setup" ? "/hub?choose=1" : "/account";
+  const action = guest ? "Try Pattern Lab" : playing ? "Play today’s games" : audience === "setup" ? "Choose a player" : "Finish setup";
   return (
     <Box
       component="section"
@@ -110,7 +110,7 @@ export default function Hero({ audience, playing }: { audience: Audience; playin
             ) : audience === "parent" ? (
               "Confirm your email, then add a child in Account to start saving stars."
             ) : (
-              "In Account, add a child or choose Play as next to a name to start saving stars."
+              "Add a child in Account, then open Choose a player to start saving stars."
             )}
           </Typography>
         </Box>

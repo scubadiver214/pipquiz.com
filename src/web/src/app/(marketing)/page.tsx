@@ -19,7 +19,7 @@ export default async function HomePage() {
   const family = parent?.emailVerified ? await getChildren() : null;
   const playing = family?.children.some((child) => child.active) ?? false;
   const audience = !parent ? "guest" : !parent.emailVerified ? "parent" : playing ? "verified" : "setup";
-  const start = !parent ? "/register" : playing ? "/hub" : "/account";
+  const start = !parent ? "/register" : playing ? "/hub" : parent.emailVerified ? "/hub?choose=1" : "/account";
 
   if (await isNori()) {
     return <PreviewHome start={start} audience={audience} catalog={<Catalog start={start} />} />;

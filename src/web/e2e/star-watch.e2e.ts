@@ -55,7 +55,7 @@ test("signed-in family can defer one invitation and complete a private Star Watc
     await page.getByRole("button", { name: /Menu/i }).first().click();
     await page.getByRole("link", { name: "Focus & Growth" }).click();
     await expect(page.getByText("My starting score")).toHaveCount(0);
-    await page.getByLabel("Parent password").fill(password!);
+    await page.getByLabel(/^Parent password/i).fill(password!);
     await button("Switch to parent").click();
     await page.getByRole("link", { name: new RegExp(sam) }).first().click();
     await expect(page.getByText("20/20 (100%) stars caught").first()).toBeVisible();

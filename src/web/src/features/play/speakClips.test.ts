@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { difficulty } from "../pips/engine";
 import clips from "./speakClips.json";
+import { patternClue } from "../pattern-lab/play";
+import { storyHints } from "../story/hints";
 import { speeds, voiceFile } from "./voiceSpeed";
 
 test("every authored game prompt has a bundled Speak clip", () => {
@@ -12,8 +14,19 @@ test("every authored game prompt has a bundled Speak clip", () => {
     const folder = join(content, dir.name);
     for (const file of readdirSync(folder).filter(name => name.endsWith(".json"))) {
       const level = JSON.parse(readFileSync(join(folder, file), "utf8"));
-      for (const { prompt } of level.items) {
+      for (const { id, prompt, hint, config } of level.items) {
         expect(Object.hasOwn(clips, prompt), prompt).toBe(true);
+        expect(Object.hasOwn(clips, hint), hint).toBe(true);
+        if (dir.name === "story") {
+          const steps = storyHints(id) ?? [];
+          expect(new Set(steps).size, id).toBe(3);
+          for (const text of steps) expect(Object.hasOwn(clips, text), text).toBe(true);
+        }
+        if (dir.name === "shapes") {
+          const choices = config.choices.map((choice: { label: string }) => choice.label);
+          const narration = "Your choices are " + choices.join(", ") + ".";
+          expect(clips[narration as keyof typeof clips]?.file, narration).toBe(clips[prompt as keyof typeof clips].file);
+        }
       }
     }
   }
@@ -41,4 +54,13 @@ test("all voice cues reference a packaged MP3 and a playable range", () => {
     expect(start).toBeGreaterThanOrEqual(0);
     expect(duration).toBeGreaterThan(0);
   }
+});
+
+test("every Pattern Lab hint identifies the current spot and tile in Pip’s voice", () => {
+  for (let slot = 0; slot < 8; slot++)
+    for (let tile = 0; tile < 8; tile++)
+      for (let level = 0; level < 3; level++) {
+        const clue = patternClue(level, slot, tile);
+        expect(Object.hasOwn(clips, clue), clue).toBe(true);
+      }
 });

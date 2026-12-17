@@ -44,7 +44,7 @@ export default function Catalog({ start, activities }: { start: string; activiti
                   {progress ? (
                     <span>{progress.bestStars} {progress.bestStars === 1 ? "star" : "stars"} · {progress.levelsCleared} {progress.levelsCleared === 1 ? "level" : "levels"} cleared</span>
                   ) : <span>{[ages && "Ages " + ages, duration].filter(Boolean).join(" · ")}</span>}
-                  <b>{start === "/hub" ? "Choose a level" : start === "/register" ? "Get started" : "Go to account"} <Icon name="arrowRight" size={13} /></b>
+                  <b>{start === "/hub" ? "Choose a level" : start === "/register" ? "Get started" : start === "/account" ? "Go to account" : "Choose a player"} <Icon name="arrowRight" size={13} /></b>
                 </span>
               </Link>
             </li>

@@ -43,6 +43,7 @@ export type Play = {
   selected: number;
   level: number;
   message: string;
+  showingHint?: boolean;
   complete: boolean;
   motion?: { tile: number; kind: "right" | "left" | "snap" };
 };
@@ -66,6 +67,14 @@ export type Move =
   | { type: "turn"; direction: 1 | -1 }
   | { type: "reset" | "undo" | "hint" | "cancel" };
 
+export const patternCoachClue = "Find a corner in the target. Which tile could turn to fit it?";
+
+export function patternClue(level: number, slot: number, tile: number) {
+  if (level === 0) return `Look at spot ${slot + 1} in the target.`;
+  if (level === 1) return `Try tile ${tile + 1} in spot ${slot + 1}.`;
+  return `Pip matched spot ${slot + 1}. Your turn!`;
+}
+
 export function apply(play: Play, action: Move): Play {
   if (play.complete) return play;
   const { run, puzzle, history } = play;
@@ -77,10 +86,10 @@ export function apply(play: Play, action: Move): Play {
   let message = "";
   switch (action.type) {
     case "cancel":
-      return { ...play, selected: -1, message: "Choose a tile to keep going." };
+      return { ...play, showingHint: false, selected: -1, message: "Choose a tile to keep going." };
     case "select":
       if (!board[action.tile]) return play;
-      return { ...play, selected: selected === action.tile ? -1 : action.tile, message: "" };
+      return { ...play, showingHint: false, selected: selected === action.tile ? -1 : action.tile, message: "" };
     case "drop":
       next = place(board, action.tile, action.slot);
       if (next === board) return play;
@@ -113,15 +122,13 @@ export function apply(play: Play, action: Move): Play {
           run: { ...run, hints },
           selected: play.level === 1 ? hint.tile : -1,
           level: play.level + 1,
-          message:
-            play.level === 0
-              ? `Look at spot ${hint.slot + 1} in the target.`
-              : `Try tile ${hint.tile + 1} in spot ${hint.slot + 1}.`,
+          showingHint: true,
+          message: patternClue(play.level, hint.slot, hint.tile),
         };
       next = demonstrate(board, hint);
       motion = { tile: hint.tile, kind: "snap" };
       selected = -1;
-      message = `Pip matched spot ${hint.slot + 1}. Your turn!`;
+      message = patternClue(play.level, hint.slot, hint.tile);
       break;
     }
   }
@@ -129,6 +136,7 @@ export function apply(play: Play, action: Move): Play {
     ...play,
     selected,
     motion,
+    showingHint: action.type === "hint",
     level: 0,
     message,
     complete: solved(puzzle, next),

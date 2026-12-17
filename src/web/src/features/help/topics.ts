@@ -7,7 +7,7 @@ const home = { label: "PipQuiz home", href: "/" };
 const account = { label: "Open Account", href: "/account" };
 const login = { label: "Log in", href: "/login" };
 const register = { label: "Get started", href: "/register" };
-const players = { label: "Choose a player", href: "/account#children" };
+const players = { label: "Choose a player", href: "/hub?choose=1" };
 const hub = { label: "Go to hub", href: "/hub" };
 const settings = { label: "Pip settings", href: "/account#pip-settings" };
 const contact = { label: "Contact us", href: "/contact" };
@@ -94,7 +94,7 @@ export function answer(topic: Topic, audience: Audience): Answer {
   const player = (question: string, text: string, link: Link) =>
     ready
       ? reply(question, text, link)
-      : parent(question, "In Account, add a child or choose Play as. " + text, players);
+      : parent(question, "Add a child in Account, then open Choose a player. " + text, players);
 
   switch (topic) {
     case "games":
@@ -134,7 +134,7 @@ export function answer(topic: Topic, audience: Audience): Answer {
       return parent(
         "How do I add or switch players?",
         "In the hub, choose Switch player to play as someone else. A parent can add or edit profiles in Account.",
-        ready ? { label: "Choose a player", href: "/hub?choose=1" } : players,
+        players,
       );
     case "talk":
       return player(
@@ -194,13 +194,13 @@ export function answer(topic: Topic, audience: Audience): Answer {
       return guest
         ? reply(
             "How do I get started?",
-            "A grown-up creates an account and confirms their email. In Account, add a child and choose Play as.",
+            "A grown-up creates an account and confirms their email. Add a child in Account, then open Choose a player.",
             register,
             login,
           )
         : parent(
             "How do I get started?",
-            "Add a child in Account, choose Play as, then go to the hub to pick a game.",
+            "Add a child in Account, then open Choose a player and pick their name to start playing.",
             players,
           );
     case "account":

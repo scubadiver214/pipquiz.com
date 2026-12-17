@@ -53,11 +53,11 @@ async function Hub({ searchParams, nori }: Props & { nori: boolean }) {
           </ul>
         ) : (
           <p className={styles.intro}>
-            Add a child in Account to save stars. You can also try a bonus game below.
+            Add a child in Account to start saving stars.
           </p>
         )}
-        <Link className={styles.switch} href="/account">Manage profiles</Link>
-        <BonusSection />
+        <Link className={styles.switch} href="/account#children">Manage children</Link>
+        {!choose && <BonusSection />}
       </section>
     );
   }

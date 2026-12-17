@@ -23,7 +23,7 @@ internal static class ReportEndpoints
         // Timing pulses must never spend a child's play quota or a parent's sign-in quota.
         builder.Services.Configure<RateLimiterOptions>(options =>
         {
-            foreach (var (policy, permits) in new[] { ("report-samples", 120), ("report-test", 6) })
+            foreach (var (policy, permits) in new[] { ("report-samples", 120), ("report-test", 6), ("hint-feedback", 120) })
                 options.AddPolicy(policy, context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions
                     {

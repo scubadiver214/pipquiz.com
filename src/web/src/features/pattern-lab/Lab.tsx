@@ -10,7 +10,7 @@ import { Pip } from "../bonus/Pip";
 import { badgeNames } from "./badges";
 import { blank, earned, recordRun, unlocked, type Book, type Preferences, type Save } from "./book";
 import { example, freshPuzzle, generate, signature, tiers } from "./engine";
-import { apply, clockText, setup, start, type Move, type Play, type Run } from "./play";
+import { apply, clockText, patternCoachClue, setup, start, type Move, type Play, type Run } from "./play";
 import Table, { Target } from "./Table";
 import styles from "./lab.module.css";
 
@@ -130,7 +130,7 @@ export default function Lab({
     if (next.run === play?.run && channel.snapshot().phase === "paused") channel.pause(false);
     else channel.start({
       id: String(next.run.seed), prompt: "Match the pattern.",
-      hint: "Find a corner in the target. Which tile could turn to fit it?",
+      hint: patternCoachClue,
     }, { level: next.run.tier + 1, timed: next.run.timed, resumed: !!next.run.moves, hinted: next.run.hints > 0 });
     setPlay(next);
     setDiscard(false);
@@ -426,7 +426,7 @@ export default function Lab({
                 {demo && <button onClick={() => (replay ? home() : begin())}>Skip</button>}
                 <button onClick={pause}>Ⅱ Pause</button>
               </div>
-              <Table play={play} move={move} />
+              <Table play={play} move={move} playerId={player?.id} />
             </section>
           ))}
         {player && <BonusCoach channel={channel} player={player} calm={calm} sound={sound}

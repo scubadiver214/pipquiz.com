@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Child } from "../children/api";
 import {
   arithmetic,
+  exampleClue,
   coachingLimits,
   helpSteps,
   intervention,
@@ -17,7 +18,10 @@ import {
 import type { Assistance, GameChannel, GameContext, Help } from "./gameEvents";
 import { pipApi, preferences, type Preferences } from "./pipApi";
 import PipAvatar, { type PipState } from "./PipAvatar";
+import Speak from "../play/Speak";
+import { useHintAudio } from "../play/useHintAudio";
 import ReadAloud from "./lessons/ReadAloud";
+import { storyHints } from "../story/hints";
 import PipLine from "./PipLine";
 import { useReducedMotion } from "./useReducedMotion";
 import { pipSound } from "./pipSound";
@@ -98,6 +102,7 @@ function CoachPanel({
   game: GameContext;
   still: boolean;
 }) {
+  const hintAudio = useHintAudio();
   const sessions = useSchedules();
   const [line, setLine] = useState("");
   const [engaged, setEngaged] = useState(false);
@@ -122,7 +127,9 @@ function CoachPanel({
   const visuals = canHelp && prefs.instructionalAnimations;
   const math = visuals ? arithmetic(game) : null;
   const example = visuals ? game.question?.example : null;
-  const steps = helpSteps(game, child.ageBand === "scout", visuals);
+  const storySteps = storyHints(game.question?.id);
+  const steps = storySteps ?? helpSteps(game, child.ageBand === "scout", visuals);
+  const shownStep = storySteps && step >= 0 ? Math.min(game.hints - 1, steps.length - 1) : step;
   const diagram = lesson === "example" && math ? workedExample(math)?.spec : (math ?? example);
   const visualFirst = !!diagram && prefersVisual(game, prefs);
   const suggested = visualFirst ? "visual" : "clue";
@@ -256,8 +263,9 @@ function CoachPanel({
   }
   async function accept(kind: Help) {
     if (busy || !canHelp || pendingHelp.current) return;
+    if (!storySteps) hintAudio.prepare();
     pendingHelp.current = true;
-    const granted = game.hints > 0 || (await hint());
+    const granted = (!storySteps && game.hints > 0) || (await hint());
     if (!pendingHelp.current) return;
     pendingHelp.current = false;
     const current = channel.snapshot();
@@ -267,6 +275,11 @@ function CoachPanel({
     setLesson(kind === "visual" ? "show" : null);
   }
   function advance(keyboard: boolean) {
+    if (storySteps) {
+      void hint();
+      return;
+    }
+    hintAudio.prepare();
     if (step === 1 && math) {
       remember({ kind: "visual", stage: "accepted" });
       setFocusFirstCoin(keyboard);
@@ -277,13 +290,8 @@ function CoachPanel({
     setStep(step + 1);
   }
   function message() {
-    if (lesson && example) {
-      const [a, b] = example.operands;
-      return example.type === "multiplication"
-        ? `A different example. Make ${a} groups of ${b}. What is the total?`
-        : `A different example. Start at ${a} and count on ${b} more.`;
-    }
-    if (step >= 0) return steps[step];
+    if (lesson && example) return exampleClue(example);
+    if (step >= 0) return steps[shownStep];
     if (answer) return "A clock!";
     // Upgrade an existing offer in place. Never open another bubble on top of it.
     if (offer === "slow" || offer === "encourage" || offer === "check" || offer === "clue") {
@@ -397,6 +405,10 @@ function CoachPanel({
               focusFirstCoin={focusFirstCoin}
             />
           )}
+          {!storySteps && step >= 0 && text && (
+            <Speak hintOnly rating={{ activity: game.activity, surface: "coach",
+              encounter: `${game.sessionId ?? game.started}/${game.question?.id}` }} playerId={child.id} parts={[text]} autoHint={text} turn={step} hintAudio={hintAudio} />
+          )}
           {(still || text === spoken) && (
             <div className={styles.actions}>
               {canHelp && offer !== "break" && (
@@ -406,14 +418,15 @@ function CoachPanel({
                     <button
                       data-pip-point={!visualFirst ? "clue" : undefined}
                       disabled={busy}
+                      data-request-hint
                       onClick={() => void accept("clue")}
                     >
                       Give me a clue
                     </button>
                   )}
-                  {step >= 0 && step < steps.length - 1 && (
-                    <button disabled={busy} onClick={(event) => advance(event.detail === 0)}>
-                      {step === 0 ? "Guide me" : step === 1 ? "Step by step" : "A different example"}
+                  {step >= 0 && shownStep < steps.length - 1 && (
+                    <button data-request-hint disabled={busy} onClick={(event) => advance(event.detail === 0)}>
+                      {shownStep === 0 ? "Guide me" : shownStep === 1 ? "Step by step" : "A different example"}
                     </button>
                   )}
                   {!visualFirst && showLesson}
@@ -425,7 +438,7 @@ function CoachPanel({
                   Take a break
                 </button>
               )}
-              {canSpeak && <ReadAloud key={text} text={text} />}
+              {canSpeak && step < 0 && <ReadAloud key={text} text={text} />}
               <button onClick={() => close()}>{playing ? "Let me try" : "Thanks, Pip"}</button>
               <button onClick={() => close(true)}>Maybe later</button>
             </div>

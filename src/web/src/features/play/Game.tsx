@@ -22,8 +22,10 @@ export function Game<T>({
   bestStars,
   title,
   activity,
+  spokenChoices,
   children,
 }: GameProps & {
+  spokenChoices?: (config: T) => string;
   children: (board: BoardProps<T>) => ReactNode;
 }) {
   const play = usePlaySession<T>(activity, level, bestStars);
@@ -56,7 +58,7 @@ export function Game<T>({
         </Link>
         <span>Level {level}</span>
       </nav>
-      <PlayCard title={title} play={play} child={child}>
+      <PlayCard title={title} play={play} child={child} spokenChoices={item && spokenChoices ? spokenChoices(item.config) : undefined}>
         {item && (
           <div key={item.id + "-" + turn} className={ui.board} data-game-board>
             {children({

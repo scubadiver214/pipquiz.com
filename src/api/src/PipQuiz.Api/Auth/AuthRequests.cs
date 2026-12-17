@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PipQuiz.Api.Auth;
 
 // Fields are nullable so that a missing JSON key becomes a normal 400, not a 415 from
@@ -31,4 +33,5 @@ internal sealed record ResetPasswordRequest(string? Token, string? NewPassword);
 /// <paramref name="EmailVerified"/> is true once the parent has confirmed the address
 /// through the emailed link; later slices refuse to add a child until it is true.
 /// </summary>
-public sealed record MeResponse(Guid Id, string Email, string DisplayName, string Plan, bool EmailVerified);
+public sealed record MeResponse(Guid Id, string Email, string DisplayName, string Plan, bool EmailVerified,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanReviewHints = false);

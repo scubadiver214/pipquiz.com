@@ -18,11 +18,6 @@ export const metadata: Metadata = {
   title: "Account · PipQuiz",
 };
 
-/**
- * The account page. Composes AccountSecurity (slice 03) with ChildrenSection (slice 04);
- * the children section is passed as a prop so AccountSecurity can render it in the one
- * place the plan picks: after the verify-email notice, before the Session card.
- */
 export default async function AccountPage() {
   const parent = await getSession();
   if (!parent) {
@@ -44,14 +39,7 @@ export default async function AccountPage() {
     : undefined;
 
   return (
-    <AccountSecurity initialParent={parent} nori={nori}>
-      <ChildrenSection
-        initialChildren={initialChildren}
-        nori={nori}
-        focus={focus}
-        invite={collecting}
-        parentEmailVerified={parent.emailVerified}
-      />
+    <AccountSecurity initialParent={parent} nori={nori} progress={
       <AccountRow title="Progress and Pip">
         {parent.emailVerified && (
           <section className={styles.entry}>
@@ -62,10 +50,22 @@ export default async function AccountPage() {
             <Link href="/account/reports#preferences">Notifications &amp; Progress Reports</Link>
           </section>
         )}
+        {parent.canReviewHints && <section className={styles.entry}>
+          <h2>Administration</h2>
+          <Link href="/admin/hint-feedback">Review hint feedback →</Link>
+        </section>}
         <Scoreboard summary />
         <div id="pip-settings"><PipPreferencesCard /></div>
         <div id="pip-history"><PipHistoryCard /></div>
       </AccountRow>
+    }>
+      <ChildrenSection
+        initialChildren={initialChildren}
+        nori={nori}
+        focus={focus}
+        invite={collecting}
+        parentEmailVerified={parent.emailVerified}
+      />
     </AccountSecurity>
   );
 }

@@ -27,7 +27,7 @@ describe("site navigation", () => {
     expect(answer("reports", "guest").links.map((l) => l.href)).toEqual(["/login", "/register"]);
     expect(answer("reports", "parent").links[0].href).toBe("/account");
     expect(answer("reports", "setup").links[0].href).toBe("/account/reports");
-    expect(answer("math", "setup").links[0].href).toBe("/account#children");
+    expect(answer("math", "setup").links[0].href).toBe("/hub?choose=1");
     expect(answer("math", "verified").links[0].href).toBe("/play/math");
     expect(answer("verify", "verified").text).toContain("Your email is confirmed");
     expect(suggestions("/account", "verified")).toContain("typing");

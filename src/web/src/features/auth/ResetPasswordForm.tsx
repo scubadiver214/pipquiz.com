@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import PasswordField from "./PasswordField";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { AuthApiError, resetPassword } from "./api";
 import AuthFormShell from "./AuthFormShell";
@@ -60,10 +60,9 @@ export default function ResetPasswordForm({ token }: { token: string | null }) {
   return (
     <AuthFormShell title="Choose a new password" intro="Use at least 10 characters.">
       <Box component="form" method="post" onSubmit={handleSubmit} noValidate>
-        <TextField
+        <PasswordField
           label="New password"
           name="newPassword"
-          type="password"
           autoComplete="new-password"
           required
           fullWidth
@@ -73,10 +72,9 @@ export default function ResetPasswordForm({ token }: { token: string | null }) {
           disabled={pending}
           helperText="10 to 72 characters."
         />
-        <TextField
+        <PasswordField
           label="Confirm password"
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
           required
           fullWidth

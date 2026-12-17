@@ -61,9 +61,11 @@ export default async function Shell({
   const audience = !signedIn ? "guest" : !emailVerified ? "parent" : playing ? "verified" : "setup";
   const cta = !signedIn
     ? { href: "/register", label: "Get started" }
-    : playing || hideTour
+    : session?.childMode || hideTour
       ? { href: "/hub", label: "Go to hub" }
-      : { href: "/account", label: emailVerified ? "Choose a player" : "Finish setup" };
+      : emailVerified
+        ? { href: "/hub?choose=1", label: "Choose a player" }
+        : { href: "/account", label: "Finish setup" };
 
   if (await isNori()) {
     return (
@@ -111,7 +113,7 @@ export default async function Shell({
       <SiteHelp />
 
       <Box component="header" sx={{ bgcolor: "background.paper", position: "relative", zIndex: 5 }}>
-        <Box sx={{ bgcolor: "secondary.main", color: "#FFFFFF" }}>
+        <Box sx={{ bgcolor: "secondary.main", color: "#FFFFFF", containerType: "inline-size" }}>
           <Box
             sx={{
               ...inner,
@@ -160,6 +162,10 @@ export default async function Shell({
               href={account.href}
               underline="hover"
               sx={{
+                ...(signedIn && {
+                  position: "relative",
+                  left: { sm: "calc(max(0px, (100cqw - var(--pq-column)) / 2) + 8px)" },
+                }),
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 1,

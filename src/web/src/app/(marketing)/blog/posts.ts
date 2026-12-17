@@ -1,6 +1,18 @@
 // Dates mark when each change was made. Keep the newest updates first.
 export const posts = [
   {
+    slug: "pip-reads-hints-aloud",
+    date: "2026-12-16",
+    title: "Pip reads hints aloud",
+    summary: "Children can hear a clue as they play and listen again as often as they like.",
+    paragraphs: [
+      "Tap Hint during a game and Pip reads the clue aloud. The words stay on screen, so your child can listen while looking at the puzzle. In Story Dock, each new clue points out a little more of the story.",
+      "Missed a word? Tap Read hint again to hear the same clue. Replaying it keeps your child on the same step and uses no extra hints. You can try it together in Pattern Lab, too.",
+    ],
+    href: "/bonus/pattern-lab",
+    linkLabel: "Try a spoken hint in Pattern Lab",
+  },
+  {
     slug: "harder-puzzles-for-ages-seven-to-twelve",
     date: "2026-12-14",
     title: "From counting coins to pirate arithmetic",

@@ -1,3 +1,4 @@
+import { trackHintAudio } from "./hintAudio";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const url = "/bonus/pattern-lab";
@@ -50,6 +51,7 @@ test("catalog, pointer drop, swap, invalid drop and keyboard tutorial", async ({
 });
 
 test("guest settings, checkpoint, pause, tier unlocks and one finish per seed", async ({ page }) => {
+  await trackHintAudio(page);
   await page.setViewportSize({ width: 320, height: 645 });
   await page.goto(url);
   await button(page, "Settings").click();
@@ -72,6 +74,15 @@ test("guest settings, checkpoint, pause, tier unlocks and one finish per seed", 
   await expect(spot(page, 1)).toHaveAttribute("aria-label", label!);
   await spot(page, 1).click();
   await button(page, "Return").click();
+  await button(page, "Reset").click();
+  await button(page, "Hint").click();
+  await expect(page.getByRole("status").filter({ hasText: "Look at spot" })).toBeVisible();
+  const audio = page.locator("body");
+  await expect(audio).toHaveAttribute("data-hints-played", "1");
+  const cue = await audio.getAttribute("data-last-cue");
+  await button(page, "Read hint again").click();
+  await expect(audio).toHaveAttribute("data-hints-played", "2");
+  expect(await audio.getAttribute("data-last-cue")).toBe(cue);
   await button(page, "Reset").click();
   await finishWithHelp(page);
   await expect(page.getByText(/First Pattern/)).toHaveCount(1);
@@ -160,4 +171,35 @@ test("guest can play with blocked storage, and sound is opt-in", async ({ page }
   await button(page, "Play").click();
   await finishWithHelp(page);
   await expect(page.locator("body")).toHaveAttribute("data-chime", "yes");
+});
+
+test("families can open the spoken hints post and rate the current hint", async ({ page }) => {
+  await page.goto("/blog");
+  await page.getByRole("link", { name: "Pip reads hints aloud" }).click();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /hear a clue/);
+  await page.getByRole("link", { name: "Try a spoken hint in Pattern Lab" }).click();
+  await button(page, "Play").click();
+  await button(page, "Skip").click();
+  await button(page, "Hint").click();
+  const votes: string[] = [];
+  await page.route("**/api/hint-feedback/*", async route => {
+    votes.push(route.request().url());
+    await route.fulfill({ status: votes.length === 1 ? 503 : 204 });
+  });
+  const up = button(page, "Helpful hint");
+  const down = button(page, "Unhelpful hint");
+  await up.click();
+  await expect(page.getByText("Couldn’t save. Tap to try again.")).toBeVisible();
+  await up.click();
+  await expect(up).toHaveAttribute("aria-pressed", "true");
+  await down.click();
+  await expect(down).toHaveAttribute("aria-pressed", "true");
+  expect(new Set(votes).size).toBe(1);
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.locator("main").evaluate(main => [document.documentElement, main, ...main.querySelectorAll("*")]
+      .every(el => !el.clientWidth || el.scrollWidth <= el.clientWidth + 1))).toBe(true);
+  }
+  await button(page, "Find tile").click();
+  await expect(down).toHaveAttribute("aria-pressed", "false");
 });

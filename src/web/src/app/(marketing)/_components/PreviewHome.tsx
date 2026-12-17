@@ -18,7 +18,7 @@ const actions: Record<Audience, string> = {
 
 const steps = [
   ["Set up your account", "A parent signs up and confirms their email with the link we send."],
-  ["Choose a player", "Add a nickname and age group in Account. Choose Play as next to your child’s name."],
+  ["Choose a player", "Add a nickname and age group in Account. Open Choose a player and pick their name."],
   ["Play one level", "Pick a game from today’s pair in the hub. Ask Pip for a clue or take a break along the way."],
   ["Look back together", "See which games your child tried. Ask them to show you how they solved a tricky puzzle."],
 ];
@@ -166,7 +166,7 @@ export default function PreviewHome({ start, audience, catalog }: Props) {
         <div className="n-wrap">
           <h2 id="next-title" className="n-title">{audience === "guest" ? "Ready for your first game?" : "Ready to play?"}</h2>
           <Link className="n-action" href={start}>
-            {audience === "guest" ? "Create a parent account" : audience === "verified" ? "Open the game hub" : "Open my account"}
+            {audience === "guest" ? "Create a parent account" : audience === "verified" ? "Open the game hub" : actions[audience]}
             <Icon name="arrowRight" size={16} />
           </Link>
         </div>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import Speak from "../play/Speak";
+import { useHintAudio } from "../play/useHintAudio";
 import { helpfulMove, matches, rotate, type Board, type Puzzle } from "./engine";
 import { instructions, type Move, type Play } from "./play";
 import { describe, Tile } from "./Tile";
@@ -97,7 +99,8 @@ function tileName(puzzle: Puzzle, board: Board, id: number) {
   return `Tile ${id + 1}, ${describe(rotate(puzzle.tiles[id], board[id].turns))}`;
 }
 
-export default function Table({ play, move }: { play: Play; move: (action: Move) => void }) {
+export default function Table({ play, move, playerId }: { playerId?: string; play: Play; move: (action: Move) => void }) {
+  const hintAudio = useHintAudio();
   const { puzzle, run, selected, level, history } = play;
   const { board } = run;
   const hint = level ? helpfulMove(puzzle, board) : null;
@@ -260,10 +263,14 @@ export default function Table({ play, move }: { play: Play; move: (action: Move)
           Reset
         </button>
         {!demo && (
-          <button className={styles.hint} onClick={() => move({ type: "hint" })}>
+          <button className={styles.hint} onClick={() => { hintAudio.prepare(); move({ type: "hint" }); }}>
             <ToolIcon name="bulb" />
             {["Hint", "Find tile", "Show me"][level]}
           </button>
+        )}
+        {play.showingHint && (
+          <Speak hintOnly rating={{ activity: "pattern", surface: "game", encounter: `${run.seed}/${run.hints}` }} playerId={playerId} parts={[play.message]} autoHint={play.message}
+            turn={run.hints} hintAudio={hintAudio} />
         )}
       </div>
       <details className={styles.help}>

@@ -6,7 +6,6 @@ import styles from "../auth/account.module.css";
 import Icon from "@/components/Icon";
 import PencilKid, { starter } from "../avatar/PencilKid";
 import type { FocusSummary } from "../star-watch/server";
-import PlayAs from "./PlayAs";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
@@ -17,7 +16,7 @@ import { deleteChild, type Child } from "./api";
 import EditChildForm from "./EditChildForm";
 import { ageBandLabel } from "./validation";
 
-/** Parent controls for a profile. Choosing Play as leaves this page and locks Account. */
+/** Parent controls for managing one profile. */
 export default function ChildCard({
   child,
   showProgress,
@@ -96,7 +95,6 @@ export default function ChildCard({
         )}
         {mode === "view" ? (
           <Box className={styles.playerActions} sx={{ display: "flex", flexWrap: "wrap", gap: 1, pt: 2, borderTop: "1px solid #e4e1ee" }}>
-            <PlayAs child={child} />
             {showProgress && (
               <Link href={"/account/reports?child=" + encodeURIComponent(child.id)}>
                 Progress for {child.displayName} <Icon name="arrowRight" />

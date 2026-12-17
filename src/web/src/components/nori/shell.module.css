@@ -21,6 +21,7 @@
 }
 .skip:focus { transform: none; }
 .header {
+  container-type: inline-size;
   position: relative;
   z-index: 7;
   background: var(--n-dark);
@@ -176,4 +177,36 @@
   .home:has([data-pip-dock]) :global(.n-wrap) {
     padding-right: clamp(var(--n-gutter), var(--dock-width) - (100vw - var(--n-width)) / 2, var(--dock-width));
   }
+}
+
+/* Move only Account beyond the centered row, preserving its original flex space. */
+.account {
+  position: relative;
+  left: calc(max(0px, (100cqw - var(--n-width)) / 2) + var(--n-gutter) - 16px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 46px;
+  color: white;
+  border: 1px solid #ffffff80;
+  border-radius: 999px;
+  padding-inline: 12px;
+  text-decoration: none;
+}
+.account:hover, .account[aria-current] { background: #ffffff20; }
+
+@media (max-width: 1079px) {
+  .account { padding: 0; }
+  .account span:last-child { display: none; }
+}
+@media (max-width: 959px) {
+  .frame[data-account="true"] { --menu-width: 64px; --header-gap: 6px; }
+  .frame[data-account="true"] .row { column-gap: var(--header-gap); }
+  .frame[data-account="true"] .toggle { width: var(--menu-width); }
+  .frame[data-account="true"][data-play="false"] > button[data-site-help] {
+    right: calc(var(--n-gutter) + 44px + var(--menu-width) + 2 * var(--header-gap));
+  }
+  .frame[data-account="true"] .logo { width: clamp(98px, 30vw, 118px); }
 }

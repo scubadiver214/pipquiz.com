@@ -424,7 +424,7 @@ public static class AuthEndpoints
         return Results.NoContent();
     }
 
-    private static IResult Me(HttpContext http)
+    private static IResult Me(HttpContext http, IConfiguration config)
     {
         // OnValidatePrincipal loaded the row and attached it to HttpContext.Items. No
         // second database query here. If it is not present the request is not authorized
@@ -446,7 +446,8 @@ public static class AuthEndpoints
             household.Email,
             household.DisplayName,
             household.Plan,
-            household.EmailVerifiedAt is not null));
+            household.EmailVerifiedAt is not null,
+            PipQuiz.Api.HintFeedback.FeedbackEndpoints.CanReview(http, config)));
     }
 
     private static async Task<IResult> DeleteAccount(

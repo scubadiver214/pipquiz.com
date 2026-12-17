@@ -39,7 +39,7 @@ function NextSteps({ audience, close }: { audience: Audience; close: () => void 
       {audience === "verified" || audience === "setup" ? (
         <>
           {audience === "setup" ? (
-            <Link href="/account" onClick={close}>Choose a player</Link>
+            <Link href="/hub?choose=1" onClick={close}>Choose a player</Link>
           ) : (
             <Link href="/hub" onClick={close}>Go to hub</Link>
           )}

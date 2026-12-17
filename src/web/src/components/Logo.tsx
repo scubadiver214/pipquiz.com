@@ -1,8 +1,8 @@
 import Image from "next/image";
 
-const SRC = "/brand/pipquiz-main.png";
-const FILE_WIDTH = 2048;
-const FILE_HEIGHT = 682;
+const SRC = "/brand/PipQuiz-NoOutline.svg";
+const FILE_WIDTH = 1860;
+const FILE_HEIGHT = 740;
 
 type LogoProps = {
   /** Display widths from the plan: 160 header, 280 home hero, 64 compact mark. */
@@ -10,16 +10,12 @@ type LogoProps = {
   className?: string;
 };
 
-/**
- * The PipQuiz logo. The file’s canvas is transparent.
- * `overrideSrc` keeps the `src` attribute on the original file while `srcSet` serves resized copies.
- */
 export default function Logo({ width = 160, className }: LogoProps) {
   const height = Math.round((width * FILE_HEIGHT) / FILE_WIDTH);
   return (
     <Image
       src={SRC}
-      overrideSrc={SRC}
+      unoptimized
       alt="PipQuiz"
       width={width}
       height={height}

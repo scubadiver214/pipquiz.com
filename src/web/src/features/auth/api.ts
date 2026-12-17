@@ -14,6 +14,7 @@ export class AuthApiError extends Error {
 /** The body of `GET /api/auth/me`. */
 export type Parent = {
   childMode?: false;
+  canReviewHints?: boolean;
   id: string;
   email: string;
   displayName: string;

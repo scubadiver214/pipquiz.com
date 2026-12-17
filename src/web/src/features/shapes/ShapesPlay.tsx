@@ -30,7 +30,10 @@ function Shape({ name, shadow, rotation = 0 }: { name: string; shadow?: boolean;
 }
 export default function ShapesPlay(props: GameProps) {
   return (
-    <Game<Options & { group?: string[]; shadow: boolean; rotation?: number }> {...props}>
+    <Game<Options & { group?: string[]; shadow: boolean; rotation?: number }>
+      {...props}
+      spokenChoices={({ choices }) => "Your choices are " + choices.map(choice => choice.label).join(", ") + "."}
+    >
       {(board) => (
         <>
           <div className={styles.display}>

@@ -19,7 +19,7 @@
 }
 .nav, .main, .footer { width: min(64rem, 100% - 2rem); margin: auto; }
 .nav { position: relative; padding: 1rem 0; }
-.logo { display: block; width: 155px; height: 52px; background: url("../../public/brand/pipquiz-main.png") left center / contain no-repeat; }
+.logo { display: block; width: 155px; aspect-ratio: 1860 / 740; background: url("../../public/brand/PipQuiz-NoOutline.svg") left center / contain no-repeat; }
 .main { margin-block: clamp(1.2rem, 4vw, 3rem); color: #252249; outline: none; }
 .main:focus-visible { outline: none; }
 .main h1, .main h2, .main h3 { font-family: var(--font-quicksand); line-height: 1.14; margin: 0; }

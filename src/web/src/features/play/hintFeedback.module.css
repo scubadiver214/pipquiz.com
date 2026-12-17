@@ -1,0 +1,19 @@
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  flex-basis: 100%;
+}
+.feedback button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.15rem;
+}
+.feedback button[aria-pressed="true"] {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
+.feedback small:empty { display: none; }

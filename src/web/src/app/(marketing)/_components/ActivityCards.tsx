@@ -164,7 +164,7 @@ function ActivityCard({
           <Box component="span" sx={{ color: "primary.main", lineHeight: 0 }} aria-hidden="true">
             <Icon name="longArrowRight" size={16} />
           </Box>
-          {start === "/hub" ? "Choose a level" : start === "/account" ? "Choose a player" : "Sign up to try"}
+          {start === "/hub" ? "Choose a level" : start === "/hub?choose=1" ? "Choose a player" : start === "/account" ? "Finish setup" : "Sign up to try"}
         </Box>
       </Box>
     </Link>

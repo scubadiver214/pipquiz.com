@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import PasswordField from "./PasswordField";
 import Link from "next/link";
 import { AuthApiError, switchToParent } from "./api";
 import { leaveTo } from "./leaveTo";
@@ -33,10 +34,14 @@ export default function ParentGate() {
       <Link href="/hub">← Back to games</Link>
       <h1>Switch to parent</h1>
       <p>Enter your parent password to manage profiles, settings and reports.</p>
-      <label>
-        Parent password
-        <input name="password" type="password" autoComplete="current-password" required maxLength={1024} />
-      </label>
+      <PasswordField
+        label="Parent password"
+        name="password"
+        autoComplete="current-password"
+        fullWidth
+        required
+        maxLength={1024}
+      />
       {error && <p role="alert">{error}</p>}
       <button disabled={busy}>{busy ? "Checking…" : "Switch to parent"}</button>
       <p><Link href="/recover">Forgot your password?</Link></p>

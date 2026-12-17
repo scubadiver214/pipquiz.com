@@ -50,17 +50,15 @@ export default function PreviewShell({
       ? [
           ["/scoreboard", "Scoreboard"],
           ...(showFocus ? [["/account/focus", "Focus & Growth"]] : []),
-          ["/account", "Parent access"],
         ]
       : [
           ["/#activities", "Games"],
           ...(audience !== "parent" ? [["/account/reports", "Progress"]] : []),
           ...(showFocus ? [["/account/focus", "Focus & Growth"]] : []),
-          ...(cta.href !== "/account" ? [["/account", "Account"]] : []),
         ];
   const home = path === "/";
   return (
-    <div className={styles.frame} data-play={play}>
+    <div className={styles.frame} data-play={play} data-account={role !== "guest"}>
       <a className={styles.skip} href="#main">Skip to content</a>
       {services}
       <header className={styles.header}>
@@ -92,6 +90,12 @@ export default function PreviewShell({
                 </Link>
               </div>
             </nav>
+          )}
+          {role !== "guest" && (
+            <Link className={styles.account} href="/account" aria-label="Account" title="Account"
+              aria-current={path === "/account" ? "page" : undefined} onClick={close}>
+              <Icon name="user" size={20} /><span>Account</span>
+            </Link>
           )}
         </div>
       </header>

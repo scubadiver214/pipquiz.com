@@ -110,16 +110,8 @@
   font-size: clamp(1.8rem, 3.4vw, 2.6rem);
 }
 
-:global(html[data-design="nori"]) .welcome p,
-.eyebrow {
+:global(html[data-design="nori"]) .welcome p {
   color: var(--n-accent);
-}
-
-.eyebrow {
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: .875rem;
-  letter-spacing: .09em;
 }
 
 .shortcuts {

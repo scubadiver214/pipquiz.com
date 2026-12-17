@@ -2,7 +2,7 @@ import variants from "./speakSpeeds.json";
 
 export const speeds = [0.7, 0.85, 1, 1.2] as const;
 export type Speed = (typeof speeds)[number];
-export const defaultSpeed: Speed = 0.7;
+export const defaultSpeed: Speed = 1;
 
 const temporary = new Map<string, Speed>();
 

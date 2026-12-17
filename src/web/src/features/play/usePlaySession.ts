@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { storyHints } from "../story/hints";
 import { trackActivity } from "../reports/activity";
 import { createGameEvents } from "../pip/gameEvents";
 import { readProblemMessage } from "@/features/auth/problemDetails";
@@ -131,13 +132,19 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     const path = "/" + session.current + "/";
     try {
       if (action.kind === "hint") {
-        const res = await post(path + "hint", action.body);
-        const data: { hint: string } = await res.json();
+        const current = game.snapshot();
+        const progression = storyHints(current.question?.id);
+        let hint = current.question?.hint ?? "";
+        // The first clue records the hint for scoring. Later steps expand that clue.
+        if (!progression || current.hints === 0) {
+          const res = await post(path + "hint", action.body);
+          hint = (await res.json()).hint;
+          seq.current++;
+        }
         game.hint();
-        setMessage(data.hint);
+        setMessage(progression?.[Math.min(current.hints, progression.length - 1)] ?? hint);
         setTurn((n) => n + 1);
         setFeedback("think");
-        seq.current++;
       } else if (action.kind === "attempts") {
         if (game.snapshot().event !== "ANSWER_SUBMITTED") game.submit();
         const res = await post(path + "attempts", action.body);

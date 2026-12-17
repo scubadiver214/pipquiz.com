@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useHintAudio } from "../play/useHintAudio";
 import Speak from "../play/Speak";
 import Icon from "@/components/Icon";
 import { Pip } from "../bonus/Pip";
@@ -198,6 +199,7 @@ export function Board({ playerId, round, move, sound, toggleSound }: BoardProps)
     `Start with ${a.value}. What can you ${sum ? "add to" : "multiply by"} it?`,
     equation,
   ];
+  const hintAudio = useHintAudio();
   const spokenHints = [
     [],
     ["Try", choices[0], "or", choices[1], "Look for a pair that makes one of them."],
@@ -260,13 +262,18 @@ export function Board({ playerId, round, move, sound, toggleSound }: BoardProps)
             ) : (
               <>
                 {hintLevel < 3 && (
-                  <button onClick={() => move({ type: "hint", index })}>
+                  <button onClick={() => { hintAudio.prepare(); move({ type: "hint", index }); }}>
                     {["Hint", "Another hint", "Show me"][hintLevel]}
                   </button>
                 )}
                 <Speak
                   playerId={playerId}
-                  key={`${index}-${hintLevel}`}
+                  key={index}
+                  autoHint={hints[hintLevel]}
+                  rating={{ activity: "pips", surface: "game", encounter: `${puzzle.seed}/${index}`,
+                    clue: ["", "Narrow down the tiles", "Start with one tile", "Show the equation"][hintLevel] }}
+                  hintAudio={hintAudio}
+                  hintParts={spokenHints[hintLevel]}
                   parts={[label, prompt, ...group.map(c => c.value), ...spokenHints[hintLevel]]}
                 />
                 {toggleSound && (

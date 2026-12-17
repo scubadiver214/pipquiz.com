@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- The tests reach for the internal Household type and the SessionCookie items key to
          exercise RequireVerifiedEmail without a production route it does not need yet. -->
+    <EmbeddedResource Include="HintFeedback/clues.json" LogicalName="PipQuiz.HintFeedback.Clues" />
     <InternalsVisibleTo Include="PipQuiz.Api.Tests" />
   </ItemGroup>
 

@@ -66,9 +66,7 @@ export default function ChildrenSection({
       <AccountRow
         title="Children"
         description={children.length
-          ? nori
-            ? "Choose Play as to start a game and lock parent settings. Each child keeps their own stars and levels."
-            : "Use Edit to check the new age groups. Sprout is for ages 7–9 and Scout for 10–12. Stars and levels stay with each child. Choose Play as to start a game and lock parent settings."
+          ? "Edit a child’s name, age group, sound or calm mode. Each child keeps their own stars and levels."
           : emailVerified
             ? "Add a child to start playing and saving stars."
             : "Confirm your email before adding a child profile."}

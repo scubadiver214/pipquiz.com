@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import PasswordField from "./PasswordField";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
@@ -36,10 +37,12 @@ export default function AccountSecurity({
   initialParent,
   nori,
   children,
+  progress,
 }: {
   initialParent: Parent;
   nori: boolean;
-  children?: ReactNode;
+  children: ReactNode;
+  progress: ReactNode;
 }) {
   const query = useQuery<Parent>({
     queryKey: ["auth", "me"],
@@ -63,26 +66,26 @@ export default function AccountSecurity({
       <header className={styles.welcome}>
         <span className={styles.avatar}><Icon name="user" size={28} /></span>
         <div>
-          {nori && <span className={styles.eyebrow}>Parent account</span>}
           <Typography variant="h2" component="h1">
-            Hi, {parent.displayName}
+            Parent account
           </Typography>
+          <Typography sx={{ color: "text.secondary" }}>{parent.displayName}</Typography>
           <Typography sx={{ color: "text.secondary" }}>{parent.email}</Typography>
         </div>
-        {nori && parent.emailVerified && (
-          <Link className="n-action" data-variant="secondary" href="/account/reports">
-            Parent Dashboard <Icon name="arrowRight" />
+        {parent.emailVerified && (
+          <Link className={nori ? "n-action" : undefined} data-variant="secondary" href="/hub?choose=1">
+            Choose a player <Icon name="arrowRight" />
           </Link>
         )}
       </header>
-      {nori && (
-        <nav className={styles.shortcuts} aria-label="Account sections">
-          <a href="#children"><Icon name="doubleUser" /> Children</a>
-          <a href="#pip-settings"><Icon name="comment" /> Pip settings</a>
-          <a href="#pip-history"><Icon name="clock" /> Pip history</a>
-          <a href="#session"><Icon name="user" /> Security</a>
-        </nav>
-      )}
+      <nav className={styles.shortcuts} aria-label="Account sections">
+        <a href="#children"><Icon name="doubleUser" /> Children</a>
+        <a href="#password"><Icon name="user" /> Password</a>
+        <a href="#pip-settings"><Icon name="comment" /> Pip settings</a>
+        <a href="#pip-history"><Icon name="clock" /> Pip history</a>
+        <a href="#session"><Icon name="user" /> Log out</a>
+        <a href="#delete-account">Delete account</a>
+      </nav>
 
       {/* The unconfirmed notice sits under the greeting until /me says the address is
           confirmed. When the parent opens the link in another tab and reloads here, the
@@ -108,6 +111,7 @@ export default function AccountSecurity({
         </Paper>
 
         <Paper
+          id="delete-account"
           elevation={0}
           sx={{
             ...cardSx,
@@ -124,6 +128,7 @@ export default function AccountSecurity({
           <DeleteAccountSection />
         </Paper>
       </AccountRow>
+      {progress}
     </div>
   );
 }
@@ -204,10 +209,9 @@ function ChangePasswordSection() {
         Choose a new password. Other browsers that are logged in will be logged out.
       </Typography>
       <Box component="form" method="post" onSubmit={handleChange} noValidate>
-        <TextField
+        <PasswordField
           label="New password"
           name="newPassword"
-          type="password"
           autoComplete="new-password"
           required
           fullWidth

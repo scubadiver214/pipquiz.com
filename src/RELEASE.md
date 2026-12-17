@@ -38,3 +38,16 @@ The release criterion from slice 19 remains in effect.
 Mailgun has been chosen and recovery exists locally. A verified parent can download progress counts from Account → Charts and download. Production mail and recovery delivery still need verification. Complete sender DNS, provider configuration, the privacy page and legal review. Verify Railway migrations, secure cookie-key storage across deploys, proxy forwarding and caller rate limits. Check the remaining environment, key rotation and deployment tasks in [todos.md](../ai/specs/todos.md) and [bugs.md](../ai/specs/bugs.md).
 
 Future additions such as levels four and five, more stories, certificates and membership billing are outside the numbered demo.
+
+### Hint feedback administration
+
+Apply migration `202612160000` before releasing the hint rating controls. Set
+`Admin__Emails` on the API to a comma-separated list of verified parent email
+addresses. In parent mode those accounts can open **Account → Administration →
+Review hint feedback** at `/admin/hint-feedback`. The list defaults to empty. Grant access here before opening the dashboard.
+
+When hint copy changes, regenerate the API’s approved clue list from the repository root:
+
+```sh
+node video/hint-lines.mjs --feedback > src/api/src/PipQuiz.Api/HintFeedback/clues.json
+```

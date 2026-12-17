@@ -13,7 +13,7 @@ vi.mock("@/features/tour/TourButton", () => import("../../../features/tour/TourB
 it.each([
   ["guest", "/register", "Get started"],
   ["parent", "/account", "Finish setup"],
-  ["setup", "/account", "Choose a player"],
+  ["setup", "/hub?choose=1", "Choose a player"],
   ["verified", "/hub", "Play today’s games"],
 ] as const)("keeps the %s homepage connected to the right next step", (audience, start, label) => {
   const html = renderToStaticMarkup(

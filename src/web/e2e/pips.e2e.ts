@@ -1,3 +1,4 @@
+import { trackHintAudio } from "./hintAudio";
 import { expect, test, type Page } from "@playwright/test";
 import cues from "../src/features/play/speakClips.json";
 import { defaultSpeed, voiceFile } from "../src/features/play/voiceSpeed";
@@ -43,6 +44,7 @@ async function finish(page: Page, groups: number, size: number, multiply: boolea
 }
 
 test("guest can learn, pause, reload, solve and replay at 320px", async ({ page }) => {
+  await trackHintAudio(page);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   await page.getByRole("link", { name: /Pips Math Puzzle/i }).click();
@@ -57,6 +59,12 @@ test("guest can learn, pause, reload, solve and replay at 320px", async ({ page 
 
   const original = await board(page, 4);
   await button(page, "Hint").click();
+  const audio = page.locator("body");
+  await expect(audio).toHaveAttribute("data-hints-played", "5");
+  const cue = await audio.getAttribute("data-last-cue");
+  await button(page, "Read hint again").click();
+  await expect(audio).toHaveAttribute("data-hints-played", "10");
+  expect(await audio.getAttribute("data-last-cue")).toBe(cue);
   await button(page, "Break").click();
   await expect(tiles(page)).not.toBeVisible();
   await page.reload();
@@ -179,7 +187,7 @@ test("Voice speed previews and persists across puzzle visits", async ({ page }) 
   await button(page, "Puzzle settings").click();
   const speed = page.getByLabel("Voice speed");
   await expect(speed).toBeEnabled();
-  await expect(speed).toHaveValue("0.7");
+  await expect(speed).toHaveValue(String(defaultSpeed));
   const preview = cues["Watch the flowers. Tap them in order."];
   for (const rate of [0.85, 1, 1.2] as const) {
     await speed.selectOption(String(rate));

@@ -1,3 +1,4 @@
+import { trackHintAudio } from "./hintAudio";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
@@ -82,9 +83,9 @@ const test = base.extend<{ family: { alex: string; sam: string; email: string; p
 });
 
 async function unlock(page: Page, password: string) {
-  await page.getByLabel("Parent password").fill(password);
+  await page.getByLabel(/^Parent password/i).fill(password);
   await page.getByRole("button", { name: "Switch to parent" }).click();
-  await expect(page.getByLabel("Parent password")).toHaveCount(0);
+  await expect(page.getByLabel(/^Parent password/i)).toHaveCount(0);
 }
 
 test("a remembered browser switches players freely and unlocks parent pages once", async ({ page, family, browser }) => {
@@ -99,9 +100,9 @@ test("a remembered browser switches players freely and unlocks parent pages once
     await tab.getByRole("link", { name: "Switch player" }).click();
     await tab.getByRole("button", { name: "Play as Sam" }).click();
     await expect(tab.getByRole("heading", { name: /Today for Sam/ })).toBeVisible();
-    await tab.goto("/account");
+    await tab.getByRole("banner").getByRole("link", { name: "Account", exact: true }).click();
     await expect(tab.getByText(family.email)).toHaveCount(0);
-    await tab.getByLabel("Parent password").fill("wrong-password");
+    await tab.getByLabel(/^Parent password/i).fill("wrong-password");
     await tab.getByRole("button", { name: "Switch to parent" }).click();
     await expect(tab.getByRole("main").getByRole("alert")).toContainText("Check your parent password");
     expect((await tab.request.get("/api/reports/summary")).status()).toBe(403);
@@ -113,13 +114,20 @@ test("a remembered browser switches players freely and unlocks parent pages once
     const reports = await reopened.newPage();
     await reports.goto("/account/reports");
     await expect(reports.getByLabel("Email me weekly progress reports")).toBeVisible();
+    await tab.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
     await tab.getByRole("button", { name: "Play as Alex" }).click();
     await expect(tab.getByRole("heading", { name: /Today for Alex/ })).toBeVisible();
-    await expect(reports.getByLabel("Parent password")).toBeVisible();
+    await expect(reports.getByLabel(/^Parent password/i)).toBeVisible();
     await tab.goBack();
-    await expect(tab.getByLabel("Parent password")).toBeVisible();
+    await expect(tab.getByRole("heading", { name: "Who’s playing today?" })).toBeVisible();
+    await tab.getByRole("banner").getByRole("link", { name: "Account", exact: true }).click();
+    await expect(tab.getByLabel(/^Parent password/i)).toBeVisible();
     await expect(tab.getByText(family.email)).toHaveCount(0);
+    // Wait for the unlocked account to hydrate before exercising its client action.
+    const accountReady = tab.waitForResponse(response =>
+      response.url().endsWith("/api/children") && response.request().method() === "GET" && response.ok());
     await unlock(tab, family.password);
+    await accountReady;
     await tab.getByRole("button", { name: "Log out" }).click();
     await expect(tab.getByRole("heading", { name: "Log in" })).toBeVisible();
     expect((await tab.request.get("/api/auth/me")).status()).toBe(401);
@@ -257,6 +265,7 @@ test("family demo, separate progress, private scoreboard and avatar gate", async
   await unlock(page, family.password);
   await toggle.uncheck();
   await expect(toggle).toBeEnabled();
+  await page.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
   await page.getByRole("button", { name: "Play as Sam" }).click();
   await expect(page.getByRole("heading", { name: /Today for Sam/ })).toBeVisible();
   await page.goto("/scoreboard");
@@ -321,7 +330,7 @@ test("Pip keeps typed messages enabled after parent confirmation and unrelated s
   const settings = page.getByRole("region", { name: "Pip settings" });
   const typing = settings.getByRole("switch", { name: "Typed messages" });
   const permission = settings.getByText("Conversation permissions", { exact: true });
-  const password = settings.getByLabel("Parent password");
+  const password = settings.getByLabel(/^Parent password/i);
   const path = "/api/pip/children/" + family.alex + "/preferences";
   await page.goto("/account");
   await unlock(page, family.password);
@@ -403,6 +412,7 @@ test("Pip uses scripted turns, respects quiet time, and lets the parent delete h
   await expect(typing).toBeChecked();
   await expect(settings.getByRole("switch", { name: "AI conversations" })).not.toBeChecked();
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
   await page.getByRole("button", { name: "Play as Alex" }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
@@ -445,6 +455,7 @@ test("Pip uses scripted turns, respects quiet time, and lets the parent delete h
   await history.getByRole("button", { name: "Delete conversation" }).click();
   await expect(history.locator("summary")).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
   await page.getByRole("button", { name: "Play as Alex" }).click();
   await launches.click();
   await expect(dialog.getByText("Say something else")).toBeVisible();
@@ -749,6 +760,7 @@ test("Pirate Math offers a lesson without giving away a live answer", async ({ p
   expect((await (await page.request.get(childApi + "/preferences")).json()).preferredHelpByActivity).toEqual(
     {},
   );
+  await page.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
   await page.getByRole("button", { name: "Play as Alex" }).click();
   await page.waitForURL("**/hub");
   await page.goto("/play/math?level=1");
@@ -984,7 +996,7 @@ for (const separate of [false, true]) {
     await page.goto("/account");
     await unlock(page, family.password);
     await page.getByRole("link", { name: /View progress/ }).click();
-    await expect(page.getByLabel("Parent password")).toHaveCount(0);
+    await expect(page.getByLabel(/^Parent password/i)).toHaveCount(0);
     await expect(page.getByText(/3 answers · 3 correct/)).toBeVisible();
     await expect(page.getByText(/1 break · 1 return/)).toBeVisible();
     if (nori) {
@@ -1049,7 +1061,7 @@ for (const separate of [false, true]) {
     }
     const dashboardPath = bodies[0].match(/\/account\/reports\?end=[^\s]+/)![0];
     await page.goto(dashboardPath);
-    await expect(page.getByLabel("Parent password")).toHaveCount(0);
+    await expect(page.getByLabel(/^Parent password/i)).toHaveCount(0);
     await expect(page.getByText("No play recorded in this period")).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Profile", exact: true })).toHaveValue(
       separate ? /^(?!selected$).+/ : "selected",
@@ -1059,7 +1071,7 @@ for (const separate of [false, true]) {
     await button("Stop weekly reports").click();
     await expect(page.getByText(/Unsubscribe request processed/)).toBeVisible();
     await page.goto("/account/reports");
-    await expect(page.getByLabel("Parent password")).toHaveCount(0);
+    await expect(page.getByLabel(/^Parent password/i)).toHaveCount(0);
     await expect(optIn).toBeVisible();
     await expect(optIn).not.toBeChecked();
     await page.getByRole("main").getByRole("link", { name: /Choose a player/ }).click();
@@ -1084,7 +1096,7 @@ test("a family can go from the tour to locked reports or a game without changing
   const dialog = page.getByRole("dialog", { name: "PipQuiz tour" });
   await expect(dialog.getByRole("link", { name: "Go to hub" })).toHaveAttribute("href", "/hub");
   await dialog.getByRole("link", { name: "Parent Dashboard" }).click();
-  await expect(page.getByLabel("Parent password")).toBeVisible();
+  await expect(page.getByLabel(/^Parent password/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Learning calendar" })).toHaveCount(0);
   await page.goto("/account");
   await main.getByRole("link", { name: "Back to games" }).click();
@@ -1116,6 +1128,18 @@ test("Shape Shop keeps silhouettes and grouped shapes large at each screen size"
     await board.getByRole("button", { name, exact: true }).click();
   }
   await page.getByRole("link", { name: "Play level 2" }).click();
+  // Count actual Web Audio starts so a prompt-only regression is detectable.
+  await page.evaluate(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    let clips = 0;
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      start.call(this, when, offset, duration);
+      if (duration) document.body.dataset.speakClips = String(++clips);
+    };
+  });
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-speak-clips", "2");
+  await page.getByRole("button", { name: "Stop speaking" }).click();
   for (const answer of ["7", "9", "12"]) {
     await board.getByRole("button", { name: answer, exact: true }).click();
   }
@@ -1171,6 +1195,7 @@ test("Site help reaches Pip settings and games, and resets on a player change", 
   await help.click();
   await expect(chat.getByRole("log")).not.toContainText("Conversation permissions");
   await page.getByRole("button", { name: "Minimize Help" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
   await page.getByRole("button", { name: "Play as Alex" }).click();
   await page.waitForURL("**/hub");
   await help.click();
@@ -1194,7 +1219,7 @@ test("Site help reaches Pip settings and games, and resets on a player change", 
   await input.fill("progress");
   await input.press("Enter");
   await chat.getByRole("link", { name: "Parent Dashboard" }).click();
-  await expect(page.getByLabel("Parent password")).toBeVisible();
+  await expect(page.getByLabel(/^Parent password/i)).toBeVisible();
 });
 
 test("changing age groups keeps earned stars and opens harder levels", async ({ page, family }) => {
@@ -1214,6 +1239,7 @@ test("changing age groups keeps earned stars and opens harder levels", async ({ 
   await edit.getByLabel("Scout (ages 10–12)").check();
   await edit.getByRole("button", { name: "Save changes" }).click();
   await expect(profile.getByText("Scout (ages 10–12)")).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Choose a player", exact: true }).first().click();
   await button("Play as Alex").click();
   await page.waitForURL("**/hub");
   await expect(page.getByRole("link", { name: /Focus Find.*3 stars/ })).toBeVisible();
@@ -1243,11 +1269,19 @@ test("account panels wrap without horizontal scrolling when resized", async ({ p
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/account");
   await unlock(page, family.password);
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const link = page.getByRole("banner").getByRole("link", { name: "Account", exact: true });
+    await expect(link).toBeInViewport();
+    await expect(link.locator(".pq-icon")).toBeVisible();
+    await link.click({ trial: true });
+    await fits(page);
+  }
   const row = (name: string) => page.getByRole("region", { name, exact: true });
   const profiles = row("Children");
   const progress = row("Progress and Pip");
   const security = row("Account security");
-  await expect(profiles.getByRole("button", { name: "Play as Alex" })).toBeVisible();
+  await expect(profiles.getByRole("heading", { name: "Alex" })).toBeVisible();
   await expect(progress.getByRole("heading", { name: "Family progress" })).toBeVisible();
   const panels = progress.locator(":scope > :visible");
   await expect(panels).toHaveCount(4);
@@ -1365,4 +1399,63 @@ test("account panels wrap without horizontal scrolling when resized", async ({ p
   await page.setViewportSize({ width: 320, height: 800 });
   await fits(page);
   await expect(page.getByRole("button", { name: /(?:Previous|Next) panel in/ })).toHaveCount(0);
+});
+
+test("Story Dock speaks progressively stronger clues from Hint and Ask Pip", async ({ page, family }) => {
+  expect(family.alex).toBeTruthy();
+  await trackHintAudio(page);
+  let charged = 0;
+  page.on("request", req => { if (req.url().endsWith("/hint")) charged++; });
+  await page.goto("/play/story?level=1");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Ask Pip").click();
+  await button("Give me a clue").click();
+  await expect(page.locator("body")).toHaveAttribute("data-hints-played", "1");
+  await button("Guide me").click();
+  await expect(page.locator("body")).toHaveAttribute("data-hints-played", "2");
+  await button("Hint").click();
+  await expect(page.locator("body")).toHaveAttribute("data-hints-played", "3");
+  await expect(page.getByRole("status").filter({ hasText: "Both paths work." })).toBeVisible();
+  expect(charged).toBe(1);
+  await button("Look outside").click();
+  await button("Hint").click();
+  await expect(page.getByRole("status").filter({ hasText: "Picture what Jo is carrying." })).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-hints-played", "4");
+  expect(charged).toBe(2);
+
+  await page.reload();
+  await button("Hint").click();
+  await expect(page.getByRole("status").filter({ hasText: "Which thing could Jo put a cookie on?" })).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-hints-played", "1");
+});
+
+test("Shape Shop replays the current board and coach clues without charging another hint", async ({ page, family }) => {
+  expect(family.alex).toBeTruthy();
+  await trackHintAudio(page);
+  let charged = 0;
+  page.on("request", req => { if (req.url().endsWith("/hint")) charged++; });
+  await page.goto("/play/shapes?level=1");
+  const board = page.locator("[data-pip-play]");
+  const coach = board.locator("[data-pip-coach]");
+  const count = (n: number) => expect(page.locator("body")).toHaveAttribute("data-hints-played", String(n));
+  await board.getByRole("button", { name: "Hint", exact: true }).click();
+  await count(1);
+  const boardCue = await page.locator("body").getAttribute("data-last-cue");
+  await board.getByRole("button", { name: "Read hint again" }).click();
+  await count(2);
+  expect(await page.locator("body").getAttribute("data-last-cue")).toBe(boardCue);
+  await coach.getByRole("button", { name: "Ask Pip" }).click();
+  await coach.getByRole("button", { name: "Give me a clue" }).click();
+  await count(3);
+  await coach.getByRole("button", { name: "Guide me" }).click();
+  await count(4);
+  const coachCue = await page.locator("body").getAttribute("data-last-cue");
+  await coach.getByRole("button", { name: "Read hint again" }).click();
+  await count(5);
+  expect(await page.locator("body").getAttribute("data-last-cue")).toBe(coachCue);
+  expect(charged).toBe(1);
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await fits(page);
+  }
 });

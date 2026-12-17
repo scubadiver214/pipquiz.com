@@ -16,16 +16,20 @@ const products = [
 ];
 const sums = Array.from({ length: 9 }, (_, i) => [1 + Math.floor(i / 2), 2 + Math.ceil(i / 2)]);
 
+export const puzzleExamples = { add: sums, multiply: products };
+export const puzzleClues = {
+  add: "Try putting two small tiles together. Is that sum on another tile?",
+  multiply: "Think of equal groups. Does any tile show that many altogether?",
+};
+
 export function groupQuestion(round: RoundState): Question {
   const add = round.puzzle.config.operation === "add";
   const values = new Set(currentGroup(round).map((tile) => tile.value));
-  const operands = (add ? sums : products).find(([a, b]) => !values.has(add ? a + b : a * b));
+  const operands = puzzleExamples[round.puzzle.config.operation].find(([a, b]) => !values.has(add ? a + b : a * b));
   return {
     id: round.puzzle.seed + "-" + round.index,
     prompt: add ? "Find a sum." : "Find a product.",
-    hint: add
-      ? "Try putting two small tiles together. Is that sum on another tile?"
-      : "Think of equal groups. Does any tile show that many altogether?",
+    hint: puzzleClues[round.puzzle.config.operation],
     example: operands && { type: add ? "addition" : "multiplication", operands },
   };
 }
