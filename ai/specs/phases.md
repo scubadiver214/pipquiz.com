@@ -628,3 +628,13 @@ Slice [19](prompts/19-e2e-gate.md).
 - `pnpm typecheck`, `pnpm lint` and `pnpm build` passed in `src/web`. `pnpm test` passed 45 tests in 9 files.
 - The local migrations log reported `202612120200: Unlocks migrated`. The earlier sample route remains available for checkpoints and contract tests, outside the ten daily activity choices.
 - A repeat demo directly after manual auth tests hit the shared per-minute quota. The disposable test household was removed. Cleanup now waits out a 429 once. The final full demo passed with normal server limits.
+
+## Pip teaches through motion
+
+Plan only. No production code. The write-up is [Pip teaches through motion/plan.md](Pip%20teaches%20through%20motion/plan.md).
+
+- [ ] Milestone 1 — three local voice takes and a mouth-path still. The repo map and six frames are in the plan.
+- [ ] Milestone 2 — dev-only angle lesson on the existing play card. No catalog item and no scoring.
+- [ ] Milestone 3 — hold, cancel, and scoring fence on Pirate Math `math-sprout-1-1`.
+- [ ] Milestone 4 — 8 + 5 ten-frame lesson on that same item.
+- [ ] Milestone 5 — keyboard, reduced motion, device recordings. Flag stays off.

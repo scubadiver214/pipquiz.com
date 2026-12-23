@@ -2,6 +2,17 @@
 
 The numbered roadmap is ready for local review. See [phase checks](phases.md) and [release notes](../../src/RELEASE.md) for the remaining launch work.
 
+## Pip teaches through motion
+
+Plan: [Pip teaches through motion/plan.md](Pip%20teaches%20through%20motion/plan.md). Not started.
+
+- [ ] Smallest slice: `features/pip/lessons/angles.ts` and its test. Geometry only.
+- [ ] Three local `af_heart` reads of the angle script. Default to take A if listening is inconclusive.
+- [ ] Dev-only playable angle lesson, one clock, prediction, retry, replay.
+- [ ] Connect the hold to Pirate Math `math-sprout-1-1` behind `PIPQUIZ_MOTION_LESSON`.
+- [ ] Second lesson: 8 + 5 on a ten-frame, cues `fill` and `left`.
+- [ ] Keyboard, reduced motion, missing audio, phone and desktop recordings.
+
 ## Pip companion — completed 2026-12-12
 
 [Prompt 20](prompts/20-pip-companion.md) covers the character, server catalog, interactions, preferences, transcripts and checks.

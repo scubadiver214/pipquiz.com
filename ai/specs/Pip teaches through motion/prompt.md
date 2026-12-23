@@ -1,0 +1,1 @@
+Read the attached planning prompt in its entirety. Inspect the existing PipQuiz codebase and develop a comprehensive, multi-phase implementation plan. Preserve Pip's existing character identity and integrate with our existing architecture. Prioritize animation quality, expressive character behavior, synchronized voice narration and visual teaching. Begin with planning only.

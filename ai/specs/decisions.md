@@ -4,6 +4,14 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-16 — Pip’s motion lessons stay inside the current coach
+
+The scissors performance is a development preview, not a new game. The first live adapter is Pirate Math item `math-sprout-1-1` (8 + 5, tempting choice 12). The ten-frame scene for that item comes after the preview. The performance rig is `PipArt`. `assets/pip-mascot.svg` stays the logo. No motion library. The voice stays the local Kokoro `af_heart` take until a listening review picks another read. An automatic lesson does not spend a hint. Help opened before any miss still spends one hint, once. The pilot stores no dialogue and adds no table.
+
+Rejected: an angle activity in the catalog, attaching the scissors script to the coin question, Framer Motion or Lottie, and cloning the reference reel. The reel was not played for this plan.
+
+The build order is in [Pip teaches through motion/plan.md](Pip%20teaches%20through%20motion/plan.md).
+
 ## 2026-12-16 — Account changes ask for the password again
 
 Changing the password requires the current password. The account form also asks the parent to type the new password twice. The second value stays in the browser. Deleting the account requires the parent password. Typing DELETE is not enough. A wrong or missing password is 401 and the household stays.
