@@ -4,6 +4,10 @@ Product code starts with slice 01 on 2026-11-26.
 
 ## Open
 
+### Production still needs migration 202612240000 before Hint me narration plays for older profiles
+
+Found on 2026-12-23. Local Aspire can apply the migration. Production Hint me stays silent, with “Pip narration is off for this player,” until the Railway migrations service runs `202612240000`. This row closes after that deploy and a production Hint me check.
+
 ### The apex host still 404s every path except `/`
 
 Found on 2026-12-03. Checked again with curl on 2026-12-14.
@@ -13,6 +17,12 @@ Found on 2026-12-03. Checked again with curl on 2026-12-14.
 New mail no longer uses that host. `NormalizePublicBaseUrl` rewrites `https://pipquiz.com` to `https://www.pipquiz.com` before a link is built. This row closes when the apex DNS record points at the web service, or the forwarder sends every path to `www`.
 
 ## Closed
+
+### Hint me said Pip narration was off for profiles that still had the old muted defaults
+
+Found on 2026-12-23 by the user, on production. Closed locally the same day.
+
+Hint me narration requires the child’s Sound, Pip Sound, and Pip Narration. New profiles start with those on. Older rows kept the previous false defaults, so a profile whose Account page said Sound on still opened a silent lesson. Local Heide reproduced that: `sound_on` true, Pip `sound` and `narration` false. Migration `202612240000` turns the three switches on for existing rows. After it ran locally, Heide’s Story Dock Hint me loaded `/speak/story-hints-85146da6cb22.mp3`, showed Mute, and did not show the narration-off line. Parents can still mute the switches in Account.
 
 ### Play screens left a tall empty band around the level crumb
 

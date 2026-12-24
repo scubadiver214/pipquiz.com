@@ -4,6 +4,12 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-23 — Existing profiles get teaching sound on
+
+Hint me narration plays only when the child’s Sound, Pip Sound, and Pip Narration are all on. New profiles already start that way. Profiles created while those switches defaulted to off kept the muted values, so production Hint me showed “Pip narration is off for this player” even when Account said Sound on. Migration `202612240000` turns Sound, Pip Sound, and Pip Narration on for every existing profile. Parents can still turn any of them off in Account.
+
+Rejected: leaving existing rows muted, because the old false values were defaults rather than a recorded parent choice. Also rejected: making Hint me ignore Pip Narration, because that switch is the control for spoken teaching.
+
 ## 2026-12-23 — Play screens keep a short gap around the level crumb
 
 The shared play chrome now uses an 8px gap from the header to the activity crumb, a 48px crumb link, and an 8px gap from the crumb to the play card. The old 64px crumb and the large `clamp()` margins left a tall empty band on Story Dock and the other activities that share that chrome.

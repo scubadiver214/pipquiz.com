@@ -91,7 +91,7 @@ Generate a public domain on `web` (and on `api` only if you need it outside the 
 ## Deploy order
 
 1. Deploy Postgres.
-2. Deploy `migrations` once. It runs FluentMigrator and exits (`restartPolicyType = NEVER`). Redeploy it after schema changes.
+2. Deploy `migrations` once. It runs FluentMigrator and exits (`restartPolicyType = NEVER`). Redeploy it after schema changes. Migration `202612240000` turns Sound, Pip Sound, and Pip Narration on for existing profiles that still have the old muted defaults.
 3. Deploy `api`. Health check is `/health`.
 4. Deploy `web`.
 

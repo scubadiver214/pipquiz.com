@@ -2,6 +2,10 @@
 
 The numbered roadmap is ready for local review. See [phase checks](phases.md) and [release notes](../../src/RELEASE.md) for the remaining launch work.
 
+## Hint narration · 2026-12-23
+
+- [ ] Deploy migration `202612240000` on Railway, then confirm production Hint me plays and no longer says “Pip narration is off for this player.”
+
 ## Pip teaches through motion
 
 Plan: [Pip teaches through motion/plan.md](Pip%20teaches%20through%20motion/plan.md). Not started.

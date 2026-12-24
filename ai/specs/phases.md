@@ -29,6 +29,18 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
 
 **Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
+## Hint narration defaults · 2026-12-23
+
+- [x] Existing player profiles that still have the old muted defaults play Hint me narration when the parent has not turned sound off.
+
+Hint me narration stays silent unless the child’s Sound, Pip Sound, and Pip Narration are all on. Local Heide had Sound on and the two Pip switches still false from the old defaults, which produced “Pip narration is off for this player.” Migration `202612240000` turns those switches on for existing rows and keeps the new defaults on. After the local migration, Heide’s preferences read true, Story Dock Hint me fetched the hint clip, and the lesson showed Mute. Production still needs that migration deployed.
+
+| Check | Result |
+| --- | --- |
+| `dotnet test … --filter FullyQualifiedName~TeachingSoundMigrationTests\|FullyQualifiedName~PipLearningTests\|FullyQualifiedName~ChildrenCrudTests` | 15 passed |
+| Local migration `202612240000` against Aspire Postgres | Heide, Greta, Alex, and Sam `sound_on` true; Heide and Greta Pip sound and narration true |
+| Browser, Heide `/play/story?level=1` Hint me | Mute visible; `/speak/story-hints-85146da6cb22.mp3` 200; no “Pip narration is off” line |
+
 ## Play chrome spacing · 2026-12-23
 
 - [x] Story Dock and the other shared play screens sit closer to the header and the play card, without a tall empty band around the level crumb.
