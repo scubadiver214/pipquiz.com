@@ -151,7 +151,10 @@ async function pilot(page: Page, query = "", items: FixtureItem[] = catalog.item
         },
       });
     }
-    if (url.endsWith("/hint")) return route.fulfill({ json: { hint: one.hint } });
+    if (url.endsWith("/hint")) {
+      if (query.includes("slow-hint")) await new Promise((resolve) => setTimeout(resolve, 400));
+      return route.fulfill({ json: { hint: one.hint } });
+    }
     return route.fulfill({ status: 204 });
   });
   await page.goto("/pilot.html?" + query);
@@ -293,21 +296,22 @@ for (const activity of ["pips", "pattern"]) {
   });
 }
 
-test("a catalog hint plays its recorded audio during teaching", async ({ page }) => {
+test("Logic Lagoon hint uses the recorded voice after a delayed response even if media play is blocked", async ({ page }) => {
   await page.addInitScript(() => {
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      this.addEventListener("playing", () => {
-        document.body.dataset.motionVoice = this.currentSrc;
-      }, { once: true });
-      return play.call(this);
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      start.call(this, when, offset, duration);
+      document.body.dataset.motionVoice = String(offset);
     };
   });
-  const items = JSON.parse(readFileSync(resolve(process.cwd(), "../api/src/PipQuiz.Api/Content/shapes/sprout-level-1.json"), "utf8")).items as FixtureItem[];
-  await pilot(page, "activity=shapes&voice", items);
+  const items = JSON.parse(readFileSync(resolve(process.cwd(), "../api/src/PipQuiz.Api/Content/logic/sprout-level-1.json"), "utf8")).items as FixtureItem[];
+  const voice = page.waitForResponse((response) => /\/speak\/game-hints-/.test(response.url()) && response.ok());
+  await pilot(page, "activity=logic&voice&slow-hint", items);
   await button(page, "Hint me").click();
   await expect(beat(page, "look")).toBeVisible();
-  await expect(page.locator("body")).toHaveAttribute("data-motion-voice", /\/speak\/game-hints-/);
+  await voice;
+  await expect(page.locator("body")).toHaveAttribute("data-motion-voice", /^\d+\.\d+$/);
   await button(page, "Mute").click();
   await expect(button(page, "Sound on")).toBeVisible();
   await button(page, "Skip").click();

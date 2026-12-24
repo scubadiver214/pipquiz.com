@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from "react";
 import { PlayCardBody, type PlayCardProps } from "../../play/PlayCard";
+import { useHintAudio } from "../../play/useHintAudio";
 import { pipApi, preferences, type Preferences } from "../pipApi";
 import { useReducedMotion } from "../useReducedMotion";
 import { automaticAllowed } from "../coaching";
@@ -36,6 +37,8 @@ function Player<Config>({ prefs, demo, ...props }: PlayCardProps<Config> & { pre
   const [run, setRun] = useState<Run | null>(null);
   const [spokenHint, setSpokenHint] = useState<string | null>(null);
   const [broken, setBroken] = useState(false);
+  const hintAudio = useHintAudio();
+  const sound = prefs.narration && prefs.sound && child.soundOn;
   const previous = useRef<HTMLButtonElement | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const gate = useRef(false);
@@ -88,6 +91,8 @@ function Player<Config>({ prefs, demo, ...props }: PlayCardProps<Config> & { pre
 
   async function help(button: HTMLButtonElement, replayText?: string) {
     if (gate.current || play.busy || run) return;
+    if (sound) hintAudio.prepare();
+    const audioContext = sound ? hintAudio.context.current : null;
     gate.current = true;
     previous.current = button;
     shown.current = true;
@@ -105,7 +110,7 @@ function Player<Config>({ prefs, demo, ...props }: PlayCardProps<Config> & { pre
     if (ready && button.isConnected && before.question?.id === after.question?.id && after.phase === "playing") {
       const line = grantedText === "Watch again" ? play.item!.hint : grantedText ?? play.item!.hint;
       setSpokenHint(line === play.item!.hint ? null : line);
-      setRun({ beat: "rise" });
+      setRun({ beat: "rise", audioContext });
     }
     else if (button.isConnected) motionControl(false);
   }
@@ -130,7 +135,7 @@ function Player<Config>({ prefs, demo, ...props }: PlayCardProps<Config> & { pre
               lesson={lesson}
               run={run}
               reduced={still}
-              sound={prefs.narration && prefs.sound && child.soundOn}
+              sound={sound}
               finish={finish}
               text={first ? "Eight coins leave two spaces in a ten-frame. Move two coins from the five into those spaces. Count the ten and the coins left outside." : hint}
               scene={(clock) => first ? <MakeTen clock={clock} reduced={still} /> : <CatalogScene demo={demo} clock={clock} reduced={still} />}

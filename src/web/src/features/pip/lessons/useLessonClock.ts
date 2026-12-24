@@ -13,7 +13,7 @@ export type Clip = {
   markers: Record<string, number>;
 };
 export type Track = { audio: string; clips: Record<string, Clip> };
-export type Run = { beat: string; offset?: number; paused?: boolean };
+export type Run = { beat: string; offset?: number; paused?: boolean; audioContext?: AudioContext | null };
 export type Lesson = {
   track: Track;
   next: Record<string, string>;
@@ -62,6 +62,7 @@ export function useLessonClock(
   const duration = clip?.duration ?? silent[beat];
   const audible = sound && !muted && !failed;
   const src = missing ? "/speak/motion-unavailable.mp3" : clip?.audio ?? lesson.track.audio;
+  const audioContext = run?.audioContext;
   function jump(beat: string) {
     setFrame((f) => ({ ...f, beat, paused: false, t: 0, seek: f.seek + 1 }));
   }
@@ -89,11 +90,31 @@ export function useLessonClock(
     const origin = performance.now();
     let lastProgress = origin;
     let lastTime = start;
-    const audio = audible && clip && src ? new Audio(src) : null;
+    const audio = audible && clip && src && !audioContext ? new Audio(src) : null;
+    const request = audible && clip && src && audioContext ? new AbortController() : null;
+    let source: AudioBufferSourceNode | undefined;
+    let startedAt: number | undefined;
     function fallback() {
       if (!cancelled) setFailed(true);
     }
     if (audible && clip && !src) queueMicrotask(fallback);
+    if (request && audioContext && clip) {
+      // Use the context unlocked by the hint click, even after the API and entrance animation.
+      void (async () => {
+        const response = await fetch(src, { signal: request.signal, cache: "force-cache" });
+        if (!response.ok) throw new Error("Could not load lesson audio");
+        const buffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+        if (cancelled) return;
+        const node = audioContext.createBufferSource();
+        node.buffer = buffer;
+        node.playbackRate.value = speed;
+        const when = audioContext.currentTime;
+        node.start(when, clip.start + start, duration - start);
+        node.connect(audioContext.destination);
+        source = node;
+        startedAt = when;
+      })().catch(fallback);
+    }
     if (audio) {
       try {
         audio.currentTime = clip.start + start;
@@ -110,6 +131,10 @@ export function useLessonClock(
       if (audio) {
         t = Math.max(start, audio.currentTime - clip.start);
         if (audio.ended) t = duration;
+      }
+      if (request && audioContext)
+        t = startedAt === undefined ? start : start + Math.max(0, audioContext.currentTime - startedAt) * speed;
+      if (audio || request) {
         if (t > lastTime) lastProgress = now;
         if (now - lastProgress > 2500) return fallback();
       }
@@ -126,6 +151,11 @@ export function useLessonClock(
     return () => {
       cancelled = true;
       cancelAnimationFrame(id);
+      request?.abort();
+      if (source) {
+        source.stop();
+        source.disconnect();
+      }
       if (audio) {
         audio.onerror = null;
         audio.pause();
@@ -133,7 +163,7 @@ export function useLessonClock(
         audio.load();
       }
     };
-  }, [audible, clip, duration, paused, run, seek, speed, src]);
+  }, [audible, audioContext, clip, duration, paused, run, seek, speed, src]);
 
   return {
     ...frame,

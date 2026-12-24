@@ -49,7 +49,7 @@ The browser keeps a 14-day sign-in cookie across restarts. Use during the second
 
 Avatar Studio opens at 24 best stars, after a cleared level in math, memory, and kindness. Hats and other parts unlock along the way. The scoreboard lists only the children in that household.
 
-Every play screen has a Break button and a Speak button. A parent can turn on calm mode: less motion, no confetti. Sound stays off until a parent turns it on.
+Every play screen has a Break button and a Speak button. A parent can turn on calm mode: less motion, no confetti. Player Sound, Pip Sound, and Pip Narration start on for new profiles. Parents can turn them off in Account; existing profiles keep their saved settings.
 
 ## Activities
 
