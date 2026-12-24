@@ -13,9 +13,10 @@
 .levels strong { font: 700 1.35rem var(--font-quicksand); }
 .levels small { margin-top: .25rem; font-size: 1rem; }
 .crumb, .next { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem; }
-.link, .crumb a, .next a { display: inline-flex; align-items: center; min-height: var(--pq-touch); font-weight: 700; color: var(--pq-navy); }
-.game { margin: clamp(1rem, 4vw, 3rem) 0; }
-.game > section { margin-block: .5rem; width: min(calc(100% - 1rem), 42rem); padding-inline: clamp(.5rem, 3vw, 2rem); }
+.link, .next a { display: inline-flex; align-items: center; min-height: var(--pq-touch); font-weight: 700; color: var(--pq-navy); }
+.crumb a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--pq-navy); }
+.game { margin: 8px 0 12px; }
+.game > section { margin-block: 0; width: min(calc(100% - 1rem), 42rem); padding-inline: clamp(.5rem, 3vw, 2rem); }
 .board { width: min(100%, calc(var(--columns) * 5.75rem)); margin: 1.25rem auto; display: grid; gap: .375rem; }
 .row { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .375rem; }
 .board .tile { width: 100%; min-width: 0; aspect-ratio: 1; min-height: 44px; display: grid; place-items: center; padding: 0;

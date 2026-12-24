@@ -29,6 +29,19 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
 
 **Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
+## Play chrome spacing · 2026-12-23
+
+- [x] Story Dock and the other shared play screens sit closer to the header and the play card, without a tall empty band around the level crumb.
+
+The play crumb used a 64px link, the game wrapper used `clamp(1rem, 4vw, 3rem)` margins, and the play card used `clamp(2rem, 7vw, 5rem)` margins. On Story Dock Level 1 at 1010×760 that left 40px above the crumb and 71px between the crumb and the card. The crumb link is now 48px, the game margin is 8px 0 12px, and the card margin is 8px auto 16px. Measured gaps after the change: 8px from the header to the crumb and 8px from the crumb to the card, on Story Dock, Pirate Math, and Focus Find. The same 8px gaps held at 390px. Hint still opened the Story Dock lesson. Break and Ready still returned to the item. The Story Dock crumb still opened the level list.
+
+| Check | Result |
+| --- | --- |
+| Browser, `http://localhost:51338/play/story?level=1` | crumb gaps 8px / 8px; Hint, Break, Ready, and the Story Dock link worked |
+| Browser, `/play/math?level=1` and `/play/focus?level=1` | same 8px gaps |
+| Browser, Story Dock at 390×844 | same 8px gaps, no sideways scroll |
+| `pnpm lint` in `src/web` | exit 0 |
+
 ## Review fixes · 2026-12-16
 
 - [x] Password change requires the current password and a matching confirmation. Delete requires the parent password.

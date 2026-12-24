@@ -4,6 +4,12 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-23 — Play screens keep a short gap around the level crumb
+
+The shared play chrome now uses an 8px gap from the header to the activity crumb, a 48px crumb link, and an 8px gap from the crumb to the play card. The old 64px crumb and the large `clamp()` margins left a tall empty band on Story Dock and the other activities that share that chrome.
+
+Rejected: leaving the 64px touch token on the crumb, because the Nori chrome already uses 48px header controls and the empty band was the reported problem. Answer buttons keep their existing sizes.
+
 ## 2026-12-16 — Pip’s motion lessons stay inside the current coach
 
 The scissors performance is a development preview, not a new game. The first live adapter is Pirate Math item `math-sprout-1-1` (8 + 5, tempting choice 12). The ten-frame scene for that item comes after the preview. The performance rig is `PipArt`. `assets/pip-mascot.svg` stays the logo. No motion library. The voice stays the local Kokoro `af_heart` take until a listening review picks another read. An automatic lesson does not spend a hint. Help opened before any miss still spends one hint, once. The pilot stores no dialogue and adds no table.

@@ -14,6 +14,12 @@ New mail no longer uses that host. `NormalizePublicBaseUrl` rewrites `https://pi
 
 ## Closed
 
+### Play screens left a tall empty band around the level crumb
+
+Found on 2026-12-23 by the user, on Story Dock Level 1. Closed the same day.
+
+The shared play wrapper and card used large `clamp()` margins, and the crumb link used the 64px touch height. On a 1010px-wide Story Dock screen that left 40px above the crumb and 71px between the crumb and the card. Those gaps are now 8px. Checked in the browser on Story Dock, Pirate Math, and Focus Find, and at 390px on Story Dock.
+
 ### A parent session could change the password or delete the household without the password
 
 Found on 2026-12-14 in review. Closed on 2026-12-16.

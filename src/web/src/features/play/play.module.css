@@ -1,6 +1,6 @@
 .card {
   width: min(calc(100% - 2rem), 42rem);
-  margin: clamp(2rem, 7vw, 5rem) auto;
+  margin: 8px auto 16px;
   padding: clamp(1.25rem, 5vw, 3rem);
   border-radius: var(--pq-radius-card);
   background: var(--pq-paper);
