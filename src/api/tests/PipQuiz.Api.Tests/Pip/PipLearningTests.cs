@@ -79,14 +79,22 @@ public sealed class PipLearningTests : IDisposable
         var initial = await Preferences();
         Assert.Equal("coach", initial.Preset);
         Assert.Equal("low", initial.Frequency);
+        Assert.True(initial.Enabled && initial.RandomAppearances);
+        Assert.Equal("full", initial.Animations);
         Assert.True(initial.EducationalHints && initial.InstructionalAnimations);
+        Assert.True(initial.Sound && initial.Narration);
         Assert.False(initial.FriendlyCheckIns || initial.FreeText || initial.AiConversations || initial.Microphone);
         Assert.Equal(30, initial.RetentionDays);
+
+        (await Save(Settings with { Sound = false, Narration = false })).EnsureSuccessStatusCode();
+        var muted = await Preferences();
+        Assert.False(muted.Sound || muted.Narration);
 
         var quiet = Settings with { Preset = "quiet" };
         (await Save(quiet)).EnsureSuccessStatusCode();
         var prefs = await Preferences();
         Assert.False(prefs.RandomAppearances || prefs.FriendlyCheckIns || prefs.BreakReminders);
+        Assert.False(prefs.Sound || prefs.Narration);
         (await Save(Settings with { Preset = "friendly" })).EnsureSuccessStatusCode();
         prefs = await Preferences();
         Assert.True(prefs.RandomAppearances && prefs.FriendlyCheckIns);

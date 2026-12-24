@@ -1,0 +1,429 @@
+{
+  "locale": "en-US",
+  "audio": "/speak/motion-angle-d34a85dcfd85.mp3",
+  "clips": {
+    "notice": {
+      "text": "Those lines are long! Let’s look closer.",
+      "start": 0.0,
+      "speech": 2.5342,
+      "duration": 2.8842,
+      "words": [
+        [
+          0.04,
+          0.32,
+          "open"
+        ],
+        [
+          0.32,
+          0.63,
+          "wide"
+        ],
+        [
+          0.63,
+          0.74,
+          "open"
+        ],
+        [
+          0.74,
+          1.22,
+          "round"
+        ],
+        [
+          1.44,
+          1.71,
+          "wide"
+        ],
+        [
+          1.71,
+          1.9,
+          "round"
+        ],
+        [
+          1.9,
+          2.38,
+          "open"
+        ]
+      ],
+      "markers": {
+        "long": 0.74,
+        "learner": 1.44
+      }
+    },
+    "imagine": {
+      "text": "Imagine a pair of scissors.",
+      "start": 2.8842,
+      "speech": 1.6324,
+      "duration": 1.9824,
+      "words": [
+        [
+          0.04,
+          0.52,
+          "wide"
+        ],
+        [
+          0.55,
+          0.63,
+          "open"
+        ],
+        [
+          0.63,
+          0.83,
+          "wide"
+        ],
+        [
+          0.83,
+          0.96,
+          "open"
+        ],
+        [
+          0.96,
+          1.44,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "hinge": 0.59
+      }
+    },
+    "opening": {
+      "text": "See this little opening? That’s the angle.",
+      "start": 4.8666,
+      "speech": 2.4513,
+      "duration": 2.8013,
+      "words": [
+        [
+          0.04,
+          0.24,
+          "wide"
+        ],
+        [
+          0.24,
+          0.41,
+          "wide"
+        ],
+        [
+          0.41,
+          0.66,
+          "open"
+        ],
+        [
+          0.66,
+          1.1400000000000001,
+          "round"
+        ],
+        [
+          1.5,
+          1.76,
+          "wide"
+        ],
+        [
+          1.76,
+          1.87,
+          "open"
+        ],
+        [
+          1.87,
+          2.35,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "opening": 0.66,
+        "angle": 1.87
+      }
+    },
+    "stretch": {
+      "text": "Let’s stretch the blades. Did the angle change?",
+      "start": 7.668,
+      "speech": 2.8519,
+      "duration": 3.4519,
+      "words": [
+        [
+          0.06,
+          0.24,
+          "open"
+        ],
+        [
+          0.24,
+          0.63,
+          "wide"
+        ],
+        [
+          0.63,
+          0.75,
+          "open"
+        ],
+        [
+          0.75,
+          1.23,
+          "wide"
+        ],
+        [
+          1.63,
+          1.79,
+          "wide"
+        ],
+        [
+          1.79,
+          1.92,
+          "open"
+        ],
+        [
+          1.92,
+          2.23,
+          "wide"
+        ],
+        [
+          2.23,
+          2.71,
+          "open"
+        ]
+      ],
+      "markers": {
+        "stretch": 0.24,
+        "ask": 1.63
+      }
+    },
+    "same": {
+      "text": "The blades got longer. The opening stayed the same.",
+      "start": 11.1199,
+      "speech": 3.0164,
+      "duration": 3.6164,
+      "words": [
+        [
+          0.05,
+          0.14,
+          "open"
+        ],
+        [
+          0.14,
+          0.49,
+          "wide"
+        ],
+        [
+          0.49,
+          0.69,
+          "open"
+        ],
+        [
+          0.69,
+          1.17,
+          "round"
+        ],
+        [
+          1.53,
+          1.65,
+          "open"
+        ],
+        [
+          1.65,
+          2.11,
+          "round"
+        ],
+        [
+          2.11,
+          2.45,
+          "wide"
+        ],
+        [
+          2.45,
+          2.58,
+          "open"
+        ],
+        [
+          2.58,
+          2.92,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "oldTips": 0
+      }
+    },
+    "open": {
+      "text": "Now watch it open wider.",
+      "start": 14.7363,
+      "speech": 1.7706,
+      "duration": 2.3706,
+      "words": [
+        [
+          0.05,
+          0.24,
+          "open"
+        ],
+        [
+          0.24,
+          0.53,
+          "wide"
+        ],
+        [
+          0.53,
+          0.65,
+          "wide"
+        ],
+        [
+          0.65,
+          1.02,
+          "round"
+        ],
+        [
+          1.02,
+          1.5,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "open": 0.65
+      }
+    },
+    "return": {
+      "text": "Your turn. Which angle opens wider?",
+      "start": 17.1069,
+      "speech": 2.4457,
+      "duration": 2.7957,
+      "words": [
+        [
+          0.06,
+          0.24,
+          "round"
+        ],
+        [
+          0.24,
+          0.72,
+          "open"
+        ],
+        [
+          0.91,
+          1.15,
+          "wide"
+        ],
+        [
+          1.15,
+          1.47,
+          "open"
+        ],
+        [
+          1.47,
+          1.8,
+          "round"
+        ],
+        [
+          1.8,
+          2.2800000000000002,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "fade": 0.91
+      }
+    },
+    "found": {
+      "text": "You found it!",
+      "start": 19.9026,
+      "speech": 0.9879,
+      "duration": 1.3379,
+      "words": [
+        [
+          0.03,
+          0.23,
+          "wide"
+        ],
+        [
+          0.23,
+          0.63,
+          "open"
+        ],
+        [
+          0.63,
+          0.89,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "nod": 0.25
+      }
+    },
+    "A": {
+      "text": "You found it! A opens wider.",
+      "start": 21.2405,
+      "speech": 1.9746,
+      "duration": 2.3246,
+      "words": [
+        [
+          0.05,
+          0.21,
+          "wide"
+        ],
+        [
+          0.21,
+          0.55,
+          "open"
+        ],
+        [
+          0.55,
+          0.83,
+          "wide"
+        ],
+        [
+          0.83,
+          0.93,
+          "wide"
+        ],
+        [
+          0.93,
+          1.32,
+          "round"
+        ],
+        [
+          1.32,
+          1.8,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "trace": 0.83
+      }
+    },
+    "B": {
+      "text": "You found it! B opens wider.",
+      "start": 23.5651,
+      "speech": 2.02,
+      "duration": 2.37,
+      "words": [
+        [
+          0.06,
+          0.2,
+          "wide"
+        ],
+        [
+          0.2,
+          0.54,
+          "open"
+        ],
+        [
+          0.54,
+          0.85,
+          "wide"
+        ],
+        [
+          0.85,
+          1.01,
+          "wide"
+        ],
+        [
+          1.01,
+          1.37,
+          "round"
+        ],
+        [
+          1.37,
+          1.85,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "trace": 0.85
+      }
+    }
+  }
+}

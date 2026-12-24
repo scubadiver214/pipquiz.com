@@ -1,3 +1,9 @@
+# PipQuiz tour v3 review
+
+[Play the updated film](../../src/web/public/tour/v3/tour.mp4) · [Read the transcript](../../src/web/public/tour/v3/transcript.txt)
+
+The teaching chapter now demonstrates Hint me, the narrated ten-frame lesson and replay/skip controls. The Shape Shop and Pirate Math screenshots were recaptured from the fictional family fixture. This version retains the unchanged chapters from v2. Local verification decoded 6,948 frames at 30 fps (231.60 seconds), checked all 52 caption cues and eight chapters, and verified every delivery checksum. All five browser tour tests passed. Owner listening and visual review remains pending.
+
 # PipQuiz tour v2 review
 
 [Play the film](../../src/web/public/tour/v2/tour.mp4) · [Read the transcript](../../src/web/public/tour/v2/transcript.txt)

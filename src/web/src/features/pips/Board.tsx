@@ -3,6 +3,8 @@ import { useHintAudio } from "../play/useHintAudio";
 import Speak from "../play/Speak";
 import Icon from "@/components/Icon";
 import { Pip } from "../bonus/Pip";
+import CorrectCelebration from "../play/CorrectCelebration";
+import type { CelebrationSound } from "../play/useCelebrationSound";
 import { findValidAnswers, type NumberGroup, type Operation, type Tier } from "./engine";
 import { formatTime } from "./Home";
 import { tierNames } from "./progress";
@@ -81,24 +83,29 @@ function Tiles({ group, dots, wrong, highlight, solved, choose }: TilesProps) {
 
 export function Tutorial({
   playerId,
+  calm,
+  playSound,
   operation,
   start,
   resume,
 }: {
   playerId?: string;
+  calm?: boolean;
+  playSound: CelebrationSound;
   operation: Operation;
   start: () => void;
   resume: boolean;
 }) {
   const [choice, setChoice] = useState<string | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const sum = operation === "add";
   const group = [2, 3, sum ? 5 : 6, 9].map((value, i) => ({ id: String(i), value }));
   const { a, b, answer, equation } = proof(group, operation);
   const done = choice === answer.id;
   const startButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (done) startButton.current?.focus();
-  }, [done]);
+    if (done && !celebrating) startButton.current?.focus();
+  }, [done, celebrating]);
   const prompt = sum ? "Two plus three makes five. Tap 5." : "Two times three makes six. Tap 6.";
   return (
     <section className={styles.panel}>
@@ -111,7 +118,10 @@ export function Tutorial({
         dots={sum}
         highlight={[a.id, b.id]}
         solved={done ? answer.id : null}
-        choose={setChoice}
+        choose={(id) => {
+          setChoice(id);
+          if (id === answer.id) setCelebrating(true);
+        }}
         wrong={done ? null : choice}
       />
       <p role="status" className={styles.coaching}>
@@ -121,6 +131,7 @@ export function Tutorial({
             ? `Good try! Tap ${answer.value} to finish the equation.`
             : `Choose the tile that shows ${answer.value}.`}
       </p>
+      {celebrating && <CorrectCelebration playerId={playerId} calm={calm} playSound={playSound} finish={() => setCelebrating(false)} />}
       {done ? (
         <div className={styles.row}>
           <button onClick={() => setChoice(null)}>Replay example</button>
@@ -179,9 +190,11 @@ type BoardProps = {
   move: (move: PlayerMove) => void;
   sound: boolean;
   toggleSound?: () => void;
+  teaching?: boolean;
+  animatedReplay?: () => void;
 };
 
-export function Board({ playerId, round, move, sound, toggleSound }: BoardProps) {
+export function Board({ playerId, round, move, sound, toggleSound, teaching, animatedReplay }: BoardProps) {
   const { puzzle, index, phase, hintLevel, wrong } = round;
   const { operation, tier } = puzzle.config;
   const group = currentGroup(round);
@@ -189,7 +202,7 @@ export function Board({ playerId, round, move, sound, toggleSound }: BoardProps)
   const sum = operation === "add";
   const count = puzzle.groups.length;
   const last = index === count;
-  const solved = phase === "solved";
+  const solved = phase !== "playing";
   const label = last ? "Pip Finale" : `Group ${index + 1} of ${count}`;
   const prompt = sum ? "Add two tiles. Tap their sum." : "Multiply two tiles. Tap their product.";
   const choices = group.filter((cell) => cell === b || cell === answer).map((cell) => cell.value);
@@ -216,10 +229,10 @@ export function Board({ playerId, round, move, sound, toggleSound }: BoardProps)
           : [];
   const next = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (solved) next.current?.focus();
-  }, [solved]);
+    if (solved && !teaching) next.current?.focus();
+  }, [solved, teaching]);
   return (
-    <section className={styles.board} data-finale={last}>
+    <section className={styles.board} data-finale={last} inert={teaching}>
       <div className={styles.boardHead}>
         <div>
           <span>
@@ -262,8 +275,8 @@ export function Board({ playerId, round, move, sound, toggleSound }: BoardProps)
             ) : (
               <>
                 {hintLevel < 3 && (
-                  <button onClick={() => { hintAudio.prepare(); move({ type: "hint", index }); }}>
-                    {["Hint", "Another hint", "Show me"][hintLevel]}
+                  <button data-teaching-launch onClick={() => { if (!animatedReplay) hintAudio.prepare(); move({ type: "hint", index }); }}>
+                    {["Hint me", "Another hint", "Show me"][hintLevel]}
                   </button>
                 )}
                 <Speak
@@ -273,6 +286,7 @@ export function Board({ playerId, round, move, sound, toggleSound }: BoardProps)
                   rating={{ activity: "pips", surface: "game", encounter: `${puzzle.seed}/${index}`,
                     clue: ["", "Narrow down the tiles", "Start with one tile", "Show the equation"][hintLevel] }}
                   hintAudio={hintAudio}
+                  onReplayHint={animatedReplay}
                   hintParts={spokenHints[hintLevel]}
                   parts={[label, prompt, ...group.map(c => c.value), ...spokenHints[hintLevel]]}
                 />

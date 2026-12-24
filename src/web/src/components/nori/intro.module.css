@@ -10,13 +10,13 @@
   overflow-wrap: anywhere;
 }
 .intro > div:last-child { flex: 1 1 12rem; min-width: 0; }
-html[data-design="nori"] .intro > div h1 {
+html:root .intro > div h1 {
   color: white;
   margin: 0;
   font: 700 clamp(1.8rem, 3.5vw, 2.5rem)/1.12 var(--n-title);
   letter-spacing: -.035em;
 }
-html[data-design="nori"] .intro > div p {
+html:root .intro > div p {
   margin: 8px 0 0;
   font-size: 1.05rem;
   line-height: 1.45;

@@ -34,12 +34,10 @@ const cardSx = {
 /** Parent account controls and the family sections shown after switching to parent. */
 export default function AccountSecurity({
   initialParent,
-  nori,
   children,
   progress,
 }: {
   initialParent: Parent;
-  nori: boolean;
   children: ReactNode;
   progress: ReactNode;
 }) {
@@ -72,7 +70,7 @@ export default function AccountSecurity({
           <Typography sx={{ color: "text.secondary" }}>{parent.email}</Typography>
         </div>
         {parent.emailVerified && (
-          <Link className={nori ? "n-action" : undefined} data-variant="secondary" href="/hub?choose=1">
+          <Link className="n-action" data-variant="secondary" href="/hub?choose=1">
             Choose a player <Icon name="arrowRight" />
           </Link>
         )}

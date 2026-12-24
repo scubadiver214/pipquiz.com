@@ -11,10 +11,11 @@ const web = resolve("../src/web");
 const fromWeb = createRequire(web + "/package.json");
 const { chromium, expect } = fromWeb("@playwright/test");
 const fixture = JSON.parse(readFileSync("work/fixture.json"));
-const alex = fixture.children.children[0];
+const alex = { ...fixture.children.children[0], soundOn: true };
 assert.equal(alex.displayName, "Alex");
 assert.equal(fixture.summary.report.stats.accuracy, 86);
-const screens = {};
+const teachingOnly = process.argv.includes("--teaching-only");
+const screens = teachingOnly ? JSON.parse(readFileSync("work/screens.json")) : {};
 mkdirSync("work/screens", { recursive: true });
 let selected = false;
 let added = false;
@@ -38,7 +39,7 @@ function replay(path, body, res) {
   else if (path === "/api/hub") return finished ? fixture.hub : fixture.hubBefore;
   else if (path === "/api/scoreboard")
     return finished ? fixture.scoreboard : { ...fixture.scoreboard, children: [] };
-  else if (path.endsWith("/preferences")) return fixture.preferences;
+  else if (path.endsWith("/preferences")) return { ...fixture.preferences, sound: true, narration: true };
   else if (path.endsWith("/conversations")) return { conversations: [], assistance: [] };
   else if (path.startsWith("/api/play/activities/")) return fixture[path.split("/").at(-1)].levels;
   else if (path === "/api/play/sessions") {
@@ -127,6 +128,77 @@ async function checkTour(destination) {
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 }
+// The game portion can be refreshed without replacing unchanged tour chapters.
+async function captureTeachingGames() {
+  await button("pentagon").waitFor();
+  await expect(button("Watch the Tour")).toHaveCount(0);
+  const problem = parent(page.locator("[data-game-board]"));
+  const shadow = page.locator("[data-game-board] svg").first();
+  await shot("shape", problem, shadow);
+  await shot("guess", problem, button("pentagon"));
+  await button("pentagon").click();
+  const feedback = problem.getByRole("status");
+  await expect(feedback).toContainText("try again");
+  await shot("miss", problem, feedback);
+  await shot("corners", problem, shadow);
+  for (const shape of ["triangle", "square", "pentagon"]) {
+    await page.locator('[data-game-board] svg[aria-label="' + shape + '"]').first().waitFor();
+    await expect(shadow).toHaveAttribute("aria-label", shape);
+    await shot(shape, problem, button(shape));
+    await button(shape).click();
+  }
+  const result = parent(heading("Level complete!"));
+  await shot("result", result);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await go("/play/math?level=1");
+  await button("Hint me").waitFor();
+  await shot("coins", problem);
+  const game = page.locator("[data-pip-play]");
+  await shot("ask", game, button("Hint me"));
+  await button("Hint me").click();
+  const motion = page.locator("[data-motion][data-active=true]");
+  await expect(motion).toBeVisible();
+  await expect(motion).toHaveAttribute("data-motion", "look");
+  await expect(motion).toHaveAttribute("data-expanded", "true");
+  await page.waitForTimeout(600);
+  await button("Pause").press("Enter");
+  await shot("offer", motion);
+  await shot("clue", motion);
+  await button("Resume").click();
+  await expect(motion).toHaveAttribute("data-motion", "fill");
+  await page.waitForTimeout(800);
+  await button("Pause").press("Enter");
+  await shot("lesson", motion);
+  await shot("demo", motion);
+  await button("Resume").click();
+  await expect(motion).toHaveAttribute("data-motion", "left");
+  await button("Pause").press("Enter");
+  await shot("step", motion);
+  await shot("try", motion, button("Skip"));
+  await button("Skip").click();
+  await shot("two", problem, button("13"));
+  await button("13").click();
+  await expect(problem).toContainText("9 + 7");
+  await shot("break", problem, button("Break"));
+  await button("Break").click();
+  await shot("paused", parent(heading("Take a breath.")), button("Ready"));
+  await button("Ready").click();
+  await shot("four", problem, button("16"));
+  await button("16").click();
+  await expect(problem).toContainText("6 + 9");
+  await shot("five", problem, button("15"));
+  await button("15").click();
+  await shot("mathresult", result);
+  assert.ok(finished);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await go("/hub");
+  const progress = role("region", "Your progress");
+  await shot("badge", progress, progress.getByText("First Math"));
+  await shot("studio", progress, link("Dress your avatar"));
+  await go("/scoreboard");
+  await shot("best", page.locator("main article"));
+}
+
 async function capture() {
   await go("/");
   await shot("home", page.locator('[aria-labelledby="hero-title"]'));
@@ -166,66 +238,7 @@ async function capture() {
   await link(/^Shape Shop/).click();
   await shot("level", page.locator("main ol"), link(/Match the shadow/));
   await link(/Match the shadow/).click();
-  await button("pentagon").waitFor();
-  await expect(button("Watch the Tour")).toHaveCount(0);
-  const problem = parent(page.locator("[data-game-board]"));
-  const shadow = page.locator("[data-game-board] svg").first();
-  await shot("shape", problem, shadow);
-  await shot("guess", problem, button("pentagon"));
-  await button("pentagon").click();
-  const feedback = problem.getByRole("status");
-  await expect(feedback).toContainText("try again");
-  await shot("miss", problem, feedback);
-  await shot("corners", problem, shadow);
-  for (const shape of ["triangle", "square", "pentagon"]) {
-    await page.locator('[data-game-board] svg[aria-label="' + shape + '"]').first().waitFor();
-    await expect(shadow).toHaveAttribute("aria-label", shape);
-    await shot(shape, problem, button(shape));
-    await button(shape).click();
-  }
-  const result = parent(heading("Level complete!"));
-  await shot("result", result);
-  await go("/play/math?level=1");
-  await button("Ask Pip").waitFor();
-  await shot("coins", problem);
-  const game = page.locator("[data-pip-play]");
-  const coach = page.locator("[data-pip-coach]");
-  await shot("ask", game, button("Ask Pip"));
-  await button("Ask Pip").click();
-  await shot("offer", coach, button("Give me a clue"));
-  await button("Give me a clue").click();
-  await button("Guide me").waitFor();
-  await shot("clue", coach);
-  await shot("lesson", coach, button("Show me how"));
-  await button("Show me how").click();
-  await button("Next step").waitFor();
-  await shot("demo", coach, button("Next step"));
-  await button("Next step").click();
-  await shot("step", coach, button("Next step"));
-  await button("Next step").click();
-  await button("Next step").click();
-  await shot("try", coach, button("Let me try"));
-  await button("Let me try").click();
-  await shot("two", problem, button("13"));
-  await button("13").click();
-  await expect(problem).toContainText("9 + 7");
-  await shot("break", problem, button("Break"));
-  await button("Break").click();
-  await shot("paused", parent(heading("Take a breath.")), button("Ready"));
-  await button("Ready").click();
-  await shot("four", problem, button("16"));
-  await button("16").click();
-  await expect(problem).toContainText("6 + 9");
-  await shot("five", problem, button("15"));
-  await button("15").click();
-  await shot("mathresult", result);
-  assert.ok(finished);
-  await go("/hub");
-  const progress = role("region", "Your progress");
-  await shot("badge", progress, progress.getByText("First Math"));
-  await shot("studio", progress, link("Dress your avatar"));
-  await go("/scoreboard");
-  await shot("best", page.locator("main article"));
+  await captureTeachingGames();
   await go("/account");
   await shot("lock", page.locator("main form").filter({ has: button("Switch to parent") }), button("Switch to parent"));
   await page.locator('input[name="password"]').fill("demo");
@@ -269,7 +282,16 @@ async function capture() {
 }
 
 try {
-  await capture();
+  if (teachingOnly) {
+    verified = added = selected = true;
+    await page.context().addCookies(["pq_session", "pq_child"].map((name) => ({
+      name, value: "fictional", url: origin, httpOnly: true,
+    })));
+    await go("/play/shapes?level=1");
+    await captureTeachingGames();
+    assert.deepEqual(errors, []);
+    writeFileSync("work/screens.json", JSON.stringify(screens, null, 2));
+  } else await capture();
 } finally {
   await browser.close();
   site.close();

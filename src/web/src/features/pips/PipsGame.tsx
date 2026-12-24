@@ -6,8 +6,10 @@ import FooterLinks from "@/components/FooterLinks";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
 import { createGameEvents } from "../pip/gameEvents";
-import BonusCoach, { type BonusPlayer } from "../bonus/BonusCoach";
+import BonusCoach, { type BonusPlayer, useAnimatedBonusHints } from "../bonus/BonusCoach";
 import { Pip } from "../bonus/Pip";
+import CorrectCelebration from "../play/CorrectCelebration";
+import { useCelebrationSound } from "../play/useCelebrationSound";
 import { Board, Results, Tutorial } from "./Board";
 import { Home, Progress, Settings } from "./Home";
 import { difficulty, generatePuzzle } from "./engine";
@@ -27,6 +29,7 @@ import styles from "./pips.module.css";
 
 type Props = {
   storageKey: string;
+  motionEnabled?: boolean;
   signedIn: boolean;
   player: (Pick<Preferences, "calm" | "sound"> & BonusPlayer) | null;
 };
@@ -47,24 +50,6 @@ function load(key: string, tier: Game["options"]["tier"]) {
   }
 }
 
-function chime() {
-  if (!window.AudioContext) return;
-  try {
-    const context = new AudioContext();
-    const tone = context.createOscillator();
-    const gain = context.createGain();
-    tone.frequency.value = 660;
-    gain.gain.setValueAtTime(0.05, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.22);
-    tone.connect(gain).connect(context.destination);
-    tone.onended = () => void context.close();
-    tone.start();
-    tone.stop(context.currentTime + 0.23);
-  } catch {
-    // Audio may be blocked. Visible feedback always works.
-  }
-}
-
 const subscribe = () => () => {};
 export default function PipsGame(props: Props) {
   // Keep the server and first browser render identical until the device save can be read.
@@ -82,10 +67,12 @@ export default function PipsGame(props: Props) {
   );
 }
 
-function Session({ storageKey, player, signedIn }: Props) {
+function Session({ storageKey, player, signedIn, motionEnabled }: Props) {
   const tier = player?.ageBand === "scout" ? "brainy" : player ? "little" : "tiny";
   const [{ game, message }, setSession] = useState(() => load(storageKey, tier));
   const [screen, setScreen] = useState<Screen>(game.round ? "play" : "home");
+  const [teaching, setTeaching] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
   const [channel] = useState(() => createGameEvents("pips"));
   useEffect(() => () => channel.exit(), [channel]);
   const main = useRef<HTMLElement>(null);
@@ -95,6 +82,9 @@ function Session({ storageKey, player, signedIn }: Props) {
     sound: preferences.sound && player?.sound !== false,
     calm: preferences.calm || !!player?.calm,
   };
+
+  const playSound = useCelebrationSound(prefs.sound);
+  const animatedHints = useAnimatedBonusHints(player, prefs.calm, options.timed, motionEnabled);
 
   function save(next: Game) {
     try {
@@ -106,10 +96,12 @@ function Session({ storageKey, player, signedIn }: Props) {
   }
 
   function move(action: PlayerMove) {
-    if (!round) return;
+    if (!round || celebrating || (teaching && action.type === "choose")) return;
     const next = applyMove(round, action, performance.now());
     if (next === round) return;
-    if (action.type === "choose" && next.phase !== "playing" && prefs.sound) chime();
+    if (action.type === "choose" && next.phase !== "playing") {
+      setCelebrating(true);
+    }
     if (action.type === "choose") {
       channel.submit();
       channel.answer(next.phase !== "playing");
@@ -170,7 +162,7 @@ function Session({ storageKey, player, signedIn }: Props) {
     };
   }, []);
 
-  const complete = round?.phase === "completed";
+  const complete = round?.phase === "completed" && !celebrating;
   useEffect(() => {
     const heading = main.current?.querySelector("h1");
     if (heading) {
@@ -256,7 +248,7 @@ function Session({ storageKey, player, signedIn }: Props) {
           <Settings player={player} prefs={prefs} change={(preferences) => save({ ...game, preferences })} />
         )}
         {screen === "progress" && <Progress game={game} clear={clear} />}
-        {screen === "tutorial" && <Tutorial playerId={player?.id} operation={options.operation} resume={!!round} start={start} />}
+        {screen === "tutorial" && <Tutorial playerId={player?.id} calm={prefs.calm} playSound={playSound} operation={options.operation} resume={!!round} start={start} />}
         {screen === "play" &&
           round &&
           (complete ? (
@@ -272,6 +264,8 @@ function Session({ storageKey, player, signedIn }: Props) {
             </section>
           ) : (
             <Board
+              teaching={teaching || celebrating}
+              animatedReplay={animatedHints ? () => channel.replayHint() : undefined}
               playerId={player?.id}
               round={round}
               move={move}
@@ -283,11 +277,12 @@ function Session({ storageKey, player, signedIn }: Props) {
               }
             />
           ))}
-        {player && <BonusCoach channel={channel} player={player} calm={prefs.calm} sound={prefs.sound}
-          playing={screen === "play" && !!round && !round.paused && round.phase !== "solved"} home={screen === "home"}
+        {player && <BonusCoach motionEnabled={motionEnabled} onMotionChange={setTeaching} channel={channel} player={player} calm={prefs.calm} sound={prefs.sound}
+          playing={screen === "play" && !!round && !round.paused && round.phase === "playing" && !celebrating} home={screen === "home"}
           pause={() => move({ type: "pause" })}
           hint={() => { if (round) move({ type: "hint", index: round.index }); }} />}
       </main>
+      {celebrating && <CorrectCelebration playerId={player?.id} calm={prefs.calm} playSound={playSound} finish={() => setCelebrating(false)} />}
       {screen === "home" && (
         <footer className={styles.footer}>
           <Link href={signedIn ? "/hub" : "/#activities"} prefetch={false}>

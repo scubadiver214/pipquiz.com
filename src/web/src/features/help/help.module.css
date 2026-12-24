@@ -198,12 +198,12 @@
   .scroll { padding: .85rem; }
 }
 
-:global(html[data-design="nori"]) .launcher {
+:global(html:root) .launcher {
   background: var(--n-strong);
   box-shadow: 0 6px 18px #20183b38;
 }
-:global(html[data-design="nori"]) .launcher:hover { background: var(--n-dark); }
-:global(html[data-design="nori"]) .panel {
+:global(html:root) .launcher:hover { background: var(--n-dark); }
+:global(html:root) .panel {
   --purple: var(--n-strong);
   color: var(--n-ink);
   border-radius: 20px;

@@ -7,7 +7,6 @@ import { pipState, type PipState } from "./pipState";
 import { envelope, gesture, rest } from "./pipRig";
 import type { Guide } from "./guidance";
 import { usePointing } from "./usePointing";
-import { useNori } from "../../components/nori/DesignContext";
 import PipArt from "./PipArt";
 import styles from "./avatar.module.css";
 
@@ -50,7 +49,6 @@ function useExpression(state: PipState, wave: boolean) {
 }
 
 export default function PipAvatar({ state, size, reduced, guide, wave }: Props) {
-  const nori = useNori();
   const anchor = useRef<HTMLSpanElement>(null);
   // Keep the same rig when expressions change. Only its outer animation
   // can settle a one-shot pose, and a different request retires that result.
@@ -100,7 +98,7 @@ export default function PipAvatar({ state, size, reduced, guide, wave }: Props) 
                     "translate3d(" + frame.left + "px," + frame.top + "px,0) scale(" + frame.size / 168 + ")",
                 }}
               >
-                <PipArt letterFrames={nori} state="idle" pose={frame.pose} reduced={false} />
+                <PipArt state="idle" pose={frame.pose} reduced={false} />
               </div>
             </div>,
             document.body,
@@ -108,7 +106,6 @@ export default function PipAvatar({ state, size, reduced, guide, wave }: Props) 
         </>
       ) : (
         <PipArt
-          letterFrames={nori}
           pose={expression}
           state={pose}
           reduced={reduced}

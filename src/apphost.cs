@@ -16,10 +16,9 @@ var builder = DistributedApplication.CreateBuilder(args);
 // Keep the opt-in integration sandbox separate from the normal local family database.
 var mode = Environment.GetEnvironmentVariable("PIPQUIZ_FOCUS_PILOT");
 var pilot = mode is "1" or "read";
-var design = Environment.GetEnvironmentVariable("PIPQUIZ_REVIEW_DESIGN");
-var review = design is "classic" or "nori";
+var review = Environment.GetEnvironmentVariable("PIPQUIZ_REVIEW") == "1";
 if (review && !File.Exists(Path.Combine(builder.AppHostDirectory, "web", ".next", "standalone", "server.js")))
-    throw new InvalidOperationException("Run pnpm build in src/web before starting either review site.");
+    throw new InvalidOperationException("Run pnpm build in src/web before starting the review site.");
 
 var postgres = builder.AddPostgres("postgres").WithImageTag("17").WithPgWeb();
 // Independent review sites have disposable databases. Keep normal family and pilot data separate.
@@ -54,13 +53,12 @@ var api = builder.AddDotnetProject("api", "api/src/PipQuiz.Api/PipQuiz.Api.cspro
 // Use distinct hosts as well as ports. Browsers share cookies across ports on the same host.
 if (review)
 {
-    var hostname = design == "classic" ? "localhost" : "127.0.0.1";
-    var port = design == "classic" ? "3426" : "3428";
+    const string hostname = "127.0.0.1";
+    const string port = "3428";
     api.WithEnvironment("Email__PublicBaseUrl", $"http://{hostname}:{port}");
     builder.AddExecutable("web", "node", "web", ".next/standalone/server.js")
         .WaitFor(api)
         .WithEnvironment("API_URL", api.GetEndpoint("http"))
-        .WithEnvironment("PIPQUIZ_SITE_DESIGN", design!)
         .WithEnvironment("HOSTNAME", hostname)
         .WithEnvironment("PORT", port);
     builder.Build().Run();

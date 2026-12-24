@@ -6,7 +6,7 @@ export type Save = Preferences & { version: 1; tutorial: boolean; active: Run | 
 export type Win = Omit<Run, "board">;
 export type Book = { save: Save; wins: Win[] };
 export function blank(): Book {
-  return { save: { version: 1, calm: false, sound: false, tutorial: false, active: null }, wins: [] };
+  return { save: { version: 1, calm: false, sound: true, tutorial: false, active: null }, wins: [] };
 }
 
 export function unlocked(wins: Win[]) {

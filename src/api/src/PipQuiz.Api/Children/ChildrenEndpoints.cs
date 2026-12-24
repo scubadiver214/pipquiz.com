@@ -88,7 +88,7 @@ public static class ChildrenEndpoints
             DisplayName = displayName,
             AgeBand = ageBand,
             CalmMode = false,
-            SoundOn = false,
+            SoundOn = true,
             ClearStreak = 0,
             Avatar = null,
             CreatedAt = time.GetUtcNow().UtcDateTime,

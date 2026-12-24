@@ -5,6 +5,8 @@ import { start } from "./play";
 
 it("keeps tutorial completion separate from progress and restores every tile orientation", () => {
   let book = recordRun(blank(), start(example), true);
+  expect(book.save.sound).toBe(true);
+  book.save.sound = false;
   expect(book.save.tutorial).toBe(true);
   expect(book.wins).toHaveLength(0);
   const run = start(generate(0, 42), true);

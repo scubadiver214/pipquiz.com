@@ -2,7 +2,7 @@
 
 import { recordSample } from "../reports/activity";
 import dynamic from "next/dynamic";
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Child } from "../children/api";
 import {
@@ -24,13 +24,16 @@ import ReadAloud from "./lessons/ReadAloud";
 import { storyHints } from "../story/hints";
 import PipLine from "./PipLine";
 import { useReducedMotion } from "./useReducedMotion";
-import { pipSound } from "./pipSound";
 import { useSchedules } from "./PipProvider";
 import { record } from "./interaction";
 import { pipConfig } from "./pipConfig";
 import { pick } from "./motion";
 import { busyPage } from "./usePipPosition";
 import styles from "./coach.module.css";
+import { catalogLesson, demonstration, type Demonstration } from "./lessons/catalogMotion";
+import MotionSheet, { LessonBoundary } from "./lessons/MotionSheet";
+import CatalogScene from "./lessons/CatalogScene";
+import type { Run } from "./lessons/useLessonClock";
 
 const Lesson = dynamic(() => import("./lessons/Lesson"));
 type Props = {
@@ -40,6 +43,9 @@ type Props = {
   mood: "idle" | "cheer" | "think" | "oops";
   hint: () => Promise<boolean>;
   pause: () => void;
+  bonusMotion?: boolean;
+  teachingDemo?: Demonstration;
+  onMotionChange?: (active: boolean) => void;
 };
 const prompts: Record<Offer, string> = {
   encourage: "That’s a tricky one. Take your time. Would you like a clue?",
@@ -97,6 +103,9 @@ function CoachPanel({
   prefs,
   game,
   still,
+  bonusMotion,
+  teachingDemo,
+  onMotionChange,
 }: Props & {
   prefs: Preferences;
   game: GameContext;
@@ -113,8 +122,17 @@ function CoachPanel({
   const [answer, setAnswer] = useState(false);
   const [spoken, setSpoken] = useState("");
   const [quiet, setQuiet] = useState(false);
+  const [motionRun, setMotionRun] = useState<Run | null>(null);
+  const [motionText, setMotionText] = useState("");
+  useEffect(() => {
+    if (!motionRun) return;
+    onMotionChange?.(true);
+    return () => onMotionChange?.(false);
+  }, [motionRun, onMotionChange]);
   const launcher = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const pendingHelp = useRef(false);
+  const boardMotion = useRef(false);
   useEffect(
     () => () => {
       pendingHelp.current = false;
@@ -134,6 +152,11 @@ function CoachPanel({
   const visualFirst = !!diagram && prefersVisual(game, prefs);
   const suggested = visualFirst ? "visual" : "clue";
   const canSpeak = prefs.narration && child.soundOn;
+  const motionDemo = visuals && !child.calmMode
+    ? teachingDemo ?? (bonusMotion && !game.timed && game.question ? demonstration(game.activity, game.question) : null)
+    : null;
+  const motionHint = motionText || game.question?.hint || "";
+  const motionLesson = useMemo(() => catalogLesson(motionHint), [motionHint]);
 
   function remember(action: Assistance) {
     if (game.interactions.some((item) => item.kind === action.kind && item.stage === action.stage)) return;
@@ -240,9 +263,11 @@ function CoachPanel({
   }, [offer, engaged, step]);
   function close(dismiss = false) {
     pendingHelp.current = false;
+    boardMotion.current = false;
     if (canHelp && step < 0 && offer !== "break" && offer !== "manual")
       remember({ kind: suggested, stage: "declined" });
     setOffer(null);
+    setMotionRun(null);
     setSpoken("");
     setQuiet(true);
     setStep(-1);
@@ -259,11 +284,29 @@ function CoachPanel({
         .then(() => client.invalidateQueries({ queryKey: preferences(child.id).queryKey }))
         .catch(() => undefined);
     }
-    launcher.current?.focus({ preventScroll: true });
+    const scope = panelRef.current?.closest("[data-pip-play], main");
+    requestAnimationFrame(() => scope?.querySelector<HTMLElement>("[data-teaching-launch], [data-request-hint], [data-game-board] button:enabled")
+      ?.focus({ preventScroll: true }));
   }
-  async function accept(kind: Help) {
+  const bonusHint = useEffectEvent((event: GameContext) => {
+    if (!bonusMotion || !motionDemo || pendingHelp.current || event.phase !== "playing") return;
+    if (event.event !== "HINT_REQUESTED" && event.event !== "HINT_REPLAYED") return;
+    if (event.question?.id !== game.question?.id) return;
+    boardMotion.current = true;
+    setOffer("manual");
+    setStep(0);
+    animateHint(event.hintText ?? event.question?.hint ?? motionHint);
+  });
+  useEffect(() => channel.subscribe((event) => bonusHint(event)), [channel]);
+
+  function animateHint(text: string) {
+    setMotionText(text);
+    setMotionRun({ beat: "rise" });
+  }
+
+  async function accept(kind: Help, animate = !!motionDemo) {
     if (busy || !canHelp || pendingHelp.current) return;
-    if (!storySteps) hintAudio.prepare();
+    if (!storySteps && !animate) hintAudio.prepare();
     pendingHelp.current = true;
     const granted = (!storySteps && game.hints > 0) || (await hint());
     if (!pendingHelp.current) return;
@@ -273,13 +316,20 @@ function CoachPanel({
     remember({ kind, stage: "accepted" });
     setStep(kind === "visual" ? 1 : 0);
     setLesson(kind === "visual" ? "show" : null);
+    if (animate) {
+      const index = storySteps ? Math.min(Math.max(0, current.hints - 1), steps.length - 1) : kind === "visual" ? 1 : 0;
+      // The animated view uses the same recorded clue as its accompanying text.
+      animateHint(kind === "visual" ? (current.question?.hint ?? steps[index]) : steps[index]);
+    }
   }
-  function advance(keyboard: boolean) {
+  async function advance(keyboard: boolean) {
     if (storySteps) {
-      void hint();
+      if (await hint() && motionDemo) {
+        animateHint(storySteps[Math.min(channel.snapshot().hints - 1, storySteps.length - 1)]);
+      }
       return;
     }
-    hintAudio.prepare();
+    if (!motionDemo) hintAudio.prepare();
     if (step === 1 && math) {
       remember({ kind: "visual", stage: "accepted" });
       setFocusFirstCoin(keyboard);
@@ -288,6 +338,7 @@ function CoachPanel({
       setLesson("example");
     }
     setStep(step + 1);
+    if (motionDemo) animateHint(steps[step + 1]);
   }
   function message() {
     if (lesson && example) return exampleClue(example);
@@ -323,8 +374,10 @@ function CoachPanel({
     if (game.activity === "pencil" && mood === "think") return "writing";
     return text === spoken ? "listening" : "talking";
   }
+  if (!offer) return null;
   return (
     <aside
+      ref={panelRef}
       className={styles.coach}
       data-pip-coach=""
       data-expanded={!!offer}
@@ -338,15 +391,11 @@ function CoachPanel({
         type="button"
         className={styles.launch}
         ref={launcher}
-        aria-expanded={!!offer}
-        aria-label={offer ? "Minimize Pip" : "Ask Pip"}
-        onClick={() => {
-          if (offer) return close();
-          if (prefs.sound && child.soundOn) pipSound();
-          setOffer("manual");
-        }}
+        aria-expanded={true}
+        aria-label="Minimize Pip"
+        onClick={() => close()}
       >
-        {offer && (
+        {!motionRun && (
           <span className={styles.character}>
             <PipAvatar
               state={pose()}
@@ -364,27 +413,32 @@ function CoachPanel({
             />
           </span>
         )}
-        {!offer && (
-          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M4 4h16q2 0 2 2v10q0 2-2 2h-8l-6 4v-4H4q-2 0-2-2V6q0-2 2-2Z"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            {[7, 12, 17].map((x) => (
-              <circle key={x} cx={x} cy="11" r="1.3" fill="currentColor" />
-            ))}
-          </svg>
-        )}
-        {offer ? <span className={styles.minimize}>Minimize Pip</span> : "Ask Pip"}
+        <span className={styles.minimize}>Minimize Pip</span>
       </button>
       {offer && (
         <div className={styles.identity}>
           <strong>Pip</strong> Computer learning buddy
         </div>
       )}
-      {offer && (
+      {offer && motionRun && motionDemo && (
+        <LessonBoundary release={() => setMotionRun(null)}>
+          <MotionSheet
+            inline
+            lesson={motionLesson}
+            run={motionRun}
+            finish={() => {
+              if (boardMotion.current) close();
+              else { setMotionRun(null); launcher.current?.focus(); }
+            }}
+            reduced={still}
+            sound={canSpeak && prefs.sound}
+            scene={(clock) => <CatalogScene demo={motionDemo} clock={clock} reduced={still} />}
+            target={() => ({ x: 160, y: 90 })}
+            text={motionHint}
+          />
+        </LessonBoundary>
+      )}
+      {offer && !motionRun && (
         <div
           className={styles.panel}
           data-still={still}
@@ -407,25 +461,26 @@ function CoachPanel({
           )}
           {!storySteps && step >= 0 && text && (
             <Speak hintOnly rating={{ activity: game.activity, surface: "coach",
-              encounter: `${game.sessionId ?? game.started}/${game.question?.id}` }} playerId={child.id} parts={[text]} autoHint={text} turn={step} hintAudio={hintAudio} />
+              encounter: `${game.sessionId ?? game.started}/${game.question?.id}` }} playerId={child.id} parts={[text]} autoHint={text} turn={step} hintAudio={hintAudio} onReplayHint={motionDemo ? (value) => animateHint(value) : undefined} />
           )}
           {(still || text === spoken) && (
             <div className={styles.actions}>
               {canHelp && offer !== "break" && (
                 <>
+                  {bonusMotion && motionDemo && <button disabled={busy} onClick={() => void accept("visual", true)}>Watch Pip</button>}
                   {visualFirst && showLesson}
                   {step < 0 && (
                     <button
                       data-pip-point={!visualFirst ? "clue" : undefined}
                       disabled={busy}
-                      data-request-hint
+                      data-request-hint={motionDemo ? undefined : ""}
                       onClick={() => void accept("clue")}
                     >
                       Give me a clue
                     </button>
                   )}
                   {step >= 0 && shownStep < steps.length - 1 && (
-                    <button data-request-hint disabled={busy} onClick={(event) => advance(event.detail === 0)}>
+                    <button data-request-hint={motionDemo ? undefined : ""} disabled={busy} onClick={(event) => void advance(event.detail === 0)}>
                       {shownStep === 0 ? "Guide me" : shownStep === 1 ? "Step by step" : "A different example"}
                     </button>
                   )}

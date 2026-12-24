@@ -18,6 +18,8 @@ it("keeps clips and paint servers private to each layered actor", () => {
     "eraser",
     "glasses-left",
     "glasses-right",
+    "letter-p",
+    "letter-q",
     "left-arm",
     "right-arm",
     "thumb",

@@ -14,6 +14,7 @@ export default async function PatternLabPage() {
     <PatternGame
       key={child?.id ?? "guest"}
       signedIn={!!profiles}
+      motionEnabled={process.env.PIPQUIZ_MOTION_LESSON !== "0"}
       player={child ? { id: child.id, ageBand: child.ageBand, calm: child.calmMode, sound: child.soundOn } : null}
     />
   );

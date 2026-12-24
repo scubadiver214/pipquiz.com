@@ -1,23 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-const mode = process.env.PIPQUIZ_SITE_DESIGN;
-test.skip(mode !== "classic" && mode !== "nori", "Runs on a dedicated site.");
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("fixed site ignores the other design across deep links, redirects and navigation", async ({ page, context, baseURL }) => {
-  const nori = mode === "nori";
-  const other = nori ? "classic" : "nori";
-  if (!nori) await context.addCookies([{ name: "pq_design", value: "nori", url: baseURL! }]);
-  const response = await page.goto("/?design=" + other);
-  expect(/<html[^>]*data-design="nori"/.test(await response!.text())).toBe(nori);
+test("retired design cookies and links cannot select Classic", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "pq_design", value: "classic", url: baseURL! }]);
+  const response = await page.goto("/?design=classic");
+  await expect(page.getByRole("heading", { name: /Build focus/ })).toBeVisible();
   expect(await response!.headerValue("set-cookie") ?? "").not.toContain("pq_design");
   await expect(page.getByRole("button", { name: "Return to classic" })).toHaveCount(0);
   await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByText(/cookie remembers the design/)).toHaveCount(0);
-  await page.goto("/account?design=" + other);
+  await page.goto("/account?design=classic");
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
-  expect(await page.locator("html").getAttribute("data-design")).toBe(nori ? "nori" : null);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
   const missing = await page.goto("/missing-page");
   expect(missing?.status()).toBe(404);
   await page.getByRole("link", { name: "Go home" }).click();
@@ -25,7 +21,6 @@ test("fixed site ignores the other design across deep links, redirects and navig
 });
 
 test("adult feedback contains the site and optional rating while normal messages stay unchanged", async ({ page }) => {
-  const design = mode === "nori" ? "Nori" : "Classic";
   const sent: string[] = [];
   await page.route("**/api/contact", route => {
     sent.push(route.request().postDataJSON().message);
@@ -33,7 +28,7 @@ test("adult feedback contains the site and optional rating while normal messages
   });
   await page.goto("/");
   await page.getByRole("link", { name: "Give feedback on this design" }).click();
-  await expect(page.getByRole("heading", { name: design + " design feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nori design feedback" })).toBeVisible();
   await page.locator("input[name=email]").fill("review@example.test");
   const submit = page.getByRole("button", { name: "Send", exact: true });
   await submit.click();
@@ -48,5 +43,5 @@ test("adult feedback contains the site and optional rating while normal messages
   await page.locator("textarea[name=message]").fill("A different question");
   await submit.click();
   await expect(page.getByRole("heading", { name: "Message sent" })).toBeVisible();
-  expect(sent).toEqual([`Design feedback · ${design}\nEasy\n\nFinding a game was simple.`, "A different question"]);
+  expect(sent).toEqual([`Design feedback · Nori\nEasy\n\nFinding a game was simple.`, "A different question"]);
 });

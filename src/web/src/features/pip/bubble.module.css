@@ -183,13 +183,13 @@
   }
 }
 
-:global(html[data-design="nori"]) .bubble {
+:global(html:root) .bubble {
   color: var(--n-ink);
   border-color: #d4c7f4;
   box-shadow: 0 12px 32px #20183b1a;
 }
-:global(html[data-design="nori"]) .bubble::after { border-color: #d4c7f4; }
-:global(html[data-design="nori"]) .bubble :is(button, input, a) { border-radius: 12px; }
-:global(html[data-design="nori"]) .header { background: var(--n-accent); color: var(--n-dark); }
-:global(html[data-design="nori"]) .replies button { background: var(--n-brand); }
-:global(html[data-design="nori"]) .replies button:hover { background: var(--n-strong); }
+:global(html:root) .bubble::after { border-color: #d4c7f4; }
+:global(html:root) .bubble :is(button, input, a) { border-radius: 12px; }
+:global(html:root) .header { background: var(--n-accent); color: var(--n-dark); }
+:global(html:root) .replies button { background: var(--n-brand); }
+:global(html:root) .replies button:hover { background: var(--n-strong); }

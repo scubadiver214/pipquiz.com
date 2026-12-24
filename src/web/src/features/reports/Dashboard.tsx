@@ -19,7 +19,7 @@ function initialFilter(params: URLSearchParams) {
   };
 }
 
-export default function Dashboard({ nori }: { nori: boolean }) {
+export default function Dashboard() {
   const params = useSearchParams();
   const [data, setData] = useState<Summary>();
   const [filter, setFilter] = useState(() => initialFilter(params));
@@ -154,7 +154,7 @@ export default function Dashboard({ nori }: { nori: boolean }) {
         !error &&
         data &&
         (data.report ? (
-          <Insights report={data.report} nori={nori} />
+          <Insights report={data.report} />
         ) : (
           <p>
             Add a child in <Link href="/account">Account</Link> to start tracking progress.

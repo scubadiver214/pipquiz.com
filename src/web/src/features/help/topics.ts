@@ -163,7 +163,7 @@ export function answer(topic: Topic, audience: Audience): Answer {
     case "clues":
       return player(
         "How do I get a clue?",
-        "During a game, choose Ask Pip when it’s available. A grown-up can turn on Educational hints in Pip settings. For a pause, use the game’s Break button.",
+        "During a game, choose Hint me to see Pip explain the problem. A grown-up can turn on Educational hints in Pip settings. For a pause, use the game’s Break button.",
         settings,
       );
     case "reports":

@@ -1,5 +1,4 @@
 import styles from "@/features/auth/account.module.css";
-import { isNori } from "@/server/design";
 import { notFound, redirect } from "next/navigation";
 import ParentGate from "@/features/auth/ParentGate";
 import { getSession } from "@/features/auth/session";
@@ -24,5 +23,5 @@ export default async function FocusPage({ searchParams }: {
   const selected = family.find(item => item.child.id === query.child) ?? family[0];
   const content = <FocusFamily key={selected?.child.id} family={family} selected={selected}
     added={query.new === "1" && query.child === selected?.child.id} />;
-  return await isNori() ? <div className={styles.focus}>{content}</div> : content;
+  return <div className={styles.focus}>{content}</div>;
 }

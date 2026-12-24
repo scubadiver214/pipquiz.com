@@ -5,35 +5,68 @@ import { useHintAudio } from "./useHintAudio";
 import Speak from "./Speak";
 import GameCoach from "../pip/GameCoach";
 import type { Child } from "../children/api";
-import { type ReactNode } from "react";
+import { type ReactNode, type Ref } from "react";
+import MotionPilot from "../pip/lessons/MotionPilot";
 import type { usePlaySession } from "./usePlaySession";
 import styles from "./play.module.css";
+import CorrectCelebration from "./CorrectCelebration";
+import { useCelebrationSound } from "./useCelebrationSound";
 
-type Props<Config> = {
+export type PlayCardProps<Config> = {
   title: string;
   play: ReturnType<typeof usePlaySession<Config>>;
   children: ReactNode;
   child: Child;
   side?: ReactNode;
+  held?: boolean;
+  controls?: ReactNode;
+  hintRef?: Ref<HTMLButtonElement>;
   spokenChoices?: string;
+  motionEnabled?: boolean;
+  animatedHint?: (button: HTMLButtonElement) => void;
+  animatedReplay?: (text: string, button: HTMLButtonElement) => void;
 };
 
-export default function PlayCard<Config>({ title, play, children, side, child, spokenChoices }: Props<Config>) {
+export default function PlayCard<Config>(props: PlayCardProps<Config>) {
+  const playSound = useCelebrationSound(props.child.soundOn);
+  return <>
+    {props.motionEnabled === false || props.held !== undefined || props.side !== undefined ? <PlayCardBody {...props} /> : <MotionPilot {...props} />}
+    {props.play.celebrating && <CorrectCelebration playerId={props.child.id} calm={props.child.calmMode} playSound={playSound} finish={props.play.finishCelebration} />}
+  </>;
+}
+
+export function PlayCardBody<Config>({
+  title,
+  play,
+  children,
+  side,
+  held,
+  controls,
+  hintRef,
+  child,
+  spokenChoices,
+  animatedHint,
+  animatedReplay,
+}: PlayCardProps<Config>) {
   const { item } = play;
   const game = play.game.snapshot();
   const storySteps = storyHints(item?.id);
   const hintAudio = useHintAudio();
   // A requested clue is a playback action, just like the Speak button.
-  const spokenHint = play.feedback === "think"
-    ? play.message : undefined;
+  const spokenHint = play.feedback === "think" ? play.message : undefined;
   const playing = item && !play.error && !play.paused && play.stars === null;
   return (
     <section
       className={styles.card}
+      data-motion-card={held === undefined ? undefined : held ? "held" : "ready"}
       data-pip-play={playing ? "" : undefined}
-      onClickCapture={event => {
-        if (event.target instanceof Element && event.target.closest("[data-request-hint]") &&
-          (storySteps || !event.target.closest("[data-pip-coach]"))) hintAudio.prepare();
+      onClickCapture={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("[data-request-hint]") &&
+          (storySteps || !event.target.closest("[data-pip-coach]"))
+        )
+          hintAudio.prepare();
       }}
     >
       {side ?? (
@@ -46,7 +79,7 @@ export default function PlayCard<Config>({ title, play, children, side, child, s
           pause={() => play.setPaused(true)}
         />
       )}
-      <div className={styles.problem}>
+      <div className={styles.problem} inert={held || play.celebrating}>
         {play.error ? (
           <>
             <h1>{title}</h1>
@@ -87,21 +120,32 @@ export default function PlayCard<Config>({ title, play, children, side, child, s
               {play.message}
             </p>
             <div className={styles.controls}>
-              <button data-request-hint disabled={play.busy} onClick={play.hint}>
-                Hint
-              </button>
-              <Speak
-                key={item.id}
-                playerId={child.id}
-                autoHint={spokenHint}
-                rating={{ activity: game.activity, surface: "game", encounter: `${game.sessionId}/${item.id}` }}
-                turn={play.turn}
-                hintAudio={hintAudio}
-                parts={spokenChoices ? [item.prompt, spokenChoices] : [item.prompt]}
-              />
-              <button disabled={play.busy} onClick={() => play.setPaused(true)}>
-                Break
-              </button>
+              {controls ?? (
+                <>
+                  <button ref={hintRef} data-teaching-launch data-request-hint={animatedHint ? undefined : ""} disabled={play.busy} onClick={(event) => animatedHint ? animatedHint(event.currentTarget) : void play.hint()}>
+                    Hint me
+                  </button>
+                  {!held && !play.celebrating && (
+                    <Speak
+                      key={item.id}
+                      playerId={child.id}
+                      autoHint={spokenHint}
+                      rating={{
+                        activity: game.activity,
+                        surface: "game",
+                        encounter: `${game.sessionId}/${item.id}`,
+                      }}
+                      turn={play.turn}
+                      hintAudio={hintAudio}
+                      onReplayHint={animatedReplay}
+                      parts={spokenChoices ? [item.prompt, spokenChoices] : [item.prompt]}
+                    />
+                  )}
+                  <button disabled={play.busy} onClick={() => play.setPaused(true)}>
+                    Break
+                  </button>
+                </>
+              )}
             </div>
           </>
         ) : (

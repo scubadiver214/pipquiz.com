@@ -15,7 +15,7 @@ import { readProblemMessage } from "@/features/auth/problemDetails";
 const FALLBACK = "Could not send that. Try again.";
 const SERVER_TROUBLE = "Something went wrong on our side. Try again in a minute.";
 
-export default function ContactForm({ feedback }: { feedback?: "Classic" | "Nori" }) {
+export default function ContactForm({ feedback }: { feedback?: "Nori" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");

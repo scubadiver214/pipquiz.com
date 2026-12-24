@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useCallback, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { createSchedules } from "./interaction";
 
 const PipHost = dynamic(() => import("./PipHost"), { ssr: false });
@@ -42,5 +43,7 @@ export default function PipProvider({ children }: { children: ReactNode }) {
 
 export function PipDock({ side }: { side?: "left" | "right" }) {
   const attach = useContext(Slots);
+  const path = usePathname();
+  if (path === "/") return null;
   return <div data-pip-dock="" data-pip-side={side} ref={attach} />;
 }

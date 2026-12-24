@@ -1,4 +1,4 @@
-import { trackHintAudio } from "./hintAudio";
+import { trackCelebrationAudio, trackHintAudio } from "./hintAudio";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const url = "/bonus/pattern-lab";
@@ -12,12 +12,14 @@ async function finishWithHelp(page: Page) {
   const count = await page.getByRole("group", { name: "Workspace" }).getByRole("button").count();
   expect(count).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < count; i++) {
-    for (const name of ["Hint", "Find tile", "Show me"]) await button(page, name).click();
+    for (const name of ["Hint me", "Find tile", "Show me"]) await button(page, name).click();
   }
+  await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pattern complete!" })).toBeVisible();
 }
 
 test("catalog, pointer drop, swap, invalid drop and keyboard tutorial", async ({ page }) => {
+  await trackCelebrationAudio(page);
   await page.setViewportSize({ width: 1250, height: 850 });
   await page.goto("/");
   await page.getByRole("link", { name: /Pip’s Pattern Lab/ }).click();
@@ -44,6 +46,8 @@ test("catalog, pointer drop, swap, invalid drop and keyboard tutorial", async ({
   await expect(tile(page, 2)).toHaveAccessibleName(/up arrow, diamond, diamond, up arrow/);
   await page.keyboard.press("r");
   await spot(page, 2).press("Enter");
+  await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-celebration-sounds", "1", { timeout: 2000 });
   await button(page, "Replay example").click();
   await expect(tile(page, 1)).toBeVisible();
   await button(page, "Skip").click();
@@ -75,7 +79,7 @@ test("guest settings, checkpoint, pause, tier unlocks and one finish per seed", 
   await spot(page, 1).click();
   await button(page, "Return").click();
   await button(page, "Reset").click();
-  await button(page, "Hint").click();
+  await button(page, "Hint me").click();
   await expect(page.getByRole("status").filter({ hasText: "Look at spot" })).toBeVisible();
   const audio = page.locator("body");
   await expect(audio).toHaveAttribute("data-hints-played", "1");
@@ -99,9 +103,10 @@ test("guest settings, checkpoint, pause, tier unlocks and one finish per seed", 
     .click();
   await button(page, "Play").click();
   await finishWithHelp(page);
-  await button(page, "Try Builder").click();
+  await expect(page.getByText("Builder starts automatically in a moment.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Builder" })).toBeVisible();
   await finishWithHelp(page);
-  await button(page, "Try Master").click();
+  await expect(page.getByText("Master starts automatically in a moment.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Master" })).toBeVisible();
   for (const [width, height] of [
     [320, 645],
@@ -180,7 +185,7 @@ test("families can open the spoken hints post and rate the current hint", async 
   await page.getByRole("link", { name: "Try a spoken hint in Pattern Lab" }).click();
   await button(page, "Play").click();
   await button(page, "Skip").click();
-  await button(page, "Hint").click();
+  await button(page, "Hint me").click();
   const votes: string[] = [];
   await page.route("**/api/hint-feedback/*", async route => {
     votes.push(route.request().url());

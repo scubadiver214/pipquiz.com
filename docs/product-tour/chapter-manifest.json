@@ -1,5 +1,5 @@
 {
-  "version": "v2",
+  "version": "v3",
   "fps": 30,
   "width": 1920,
   "height": 1080,
@@ -45,15 +45,15 @@
       ]
     },
     {
-      "id": "pip", "title": "Ask Pip for help",
-      "description": "Add coins with a clue, a lesson and a break.",
-      "evidence": ["Content/math/sprout-level-1.json", "features/pip/GameCoach.tsx", "features/pip/lessons/Lesson.tsx"],
+      "id": "pip", "title": "Animated help from Pip",
+      "description": "Watch an animated lesson and return to your problem.",
+      "evidence": ["Content/math/sprout-level-1.json", "features/pip/lessons/MotionPilot.tsx", "features/pip/lessons/MotionSheet.tsx"],
       "cues": [
         ["coins", "Pirate Math", "On another day, Alex tries Pirate Math. How many coins are there altogether?"],
-        ["ask", "Ask Pip", "With coaching on, tap Ask Pip. Choose Give me a clue."],
-        ["clue", "Two groups", "Adding means putting two groups together."],
-        ["lesson", "Show me how", "For an addition lesson, pick Show me how."],
-        ["demo", "Count along", "Follow the steps. Then choose Let me try."],
+        ["ask", "Hint me", "Tap Hint me to watch Pip explain with an animation."],
+        ["clue", "Make a ten", "Start with eight coins. Look at the empty spaces in the ten frame."],
+        ["lesson", "Watch the coins move", "Pip shows two more coins filling the frame."],
+        ["demo", "Watch and try", "You can pause, replay or skip the lesson. Then try the question yourself."],
         ["two", "Your turn", "Eight plus five makes thirteen. Tap thirteen!"],
         ["break", "Take a breath", "Need a moment? Tap Break. Press Ready when you want to come back."]
       ]

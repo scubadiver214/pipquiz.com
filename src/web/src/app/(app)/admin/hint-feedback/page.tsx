@@ -36,7 +36,7 @@ export default async function HintFeedbackPage({ searchParams }: { searchParams:
       <h2>Ratings by hint</h2>
       <p>Hints with the most thumbs-down appear first.</p>
       <ul>{rows.map(row => <li key={JSON.stringify([row.activity, row.surface, row.clue])}>
-        <small>{games[row.activity] ?? row.activity} · {row.surface === "coach" ? "Ask Pip" : "Game hint"}</small>
+        <small>{games[row.activity] ?? row.activity} · {row.surface === "coach" ? "Pip coaching" : "Game hint"}</small>
         <strong>{row.clue}</strong>
         <span>{row.helpful} helpful · {row.unhelpful} unhelpful · {Math.round(100 * row.helpful / (row.helpful + row.unhelpful))}% helpful</span>
       </li>)}</ul>

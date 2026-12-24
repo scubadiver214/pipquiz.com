@@ -35,10 +35,10 @@ const Paints = memo(function Paints({ id }: { id: string }) {
   );
 });
 
-function Cap({ paint }: { paint: Paint }) {
+function Cap({ paint, lag }: { paint: Paint; lag: number }) {
   return (
     <>
-      <g data-part="eraser">
+      <g data-part="eraser" transform={`translate(0 ${lag})`}>
         <path d="M-83 -41V-76Q-82 -107 -48 -109Q8 -115 54 -106Q84 -101 84 -74V-36Z" fill={paint("rubber")} />
         <path
           d="M-79 -57V-76Q-79 -104 -47 -106Q5 -111 46 -105"
@@ -73,7 +73,17 @@ function Cap({ paint }: { paint: Paint }) {
   );
 }
 
-function Pencil({ paint, bend: b }: { paint: Paint; bend: number }) {
+function Pencil({
+  paint,
+  bend: b,
+  lag,
+  highlight,
+}: {
+  paint: Paint;
+  bend: number;
+  lag: number;
+  highlight: boolean;
+}) {
   // Each facet shares both edges with its neighbours as the shaft flexes.
   const top = (u: number) => [250 + 16 * b + u * (88 - 4 * b * b), 150 + 9 * b * b + u * 28 * b];
   const base = (u: number) => [250 + 83 * u, 345 - 9 * b * b - 9 * u * b + 8 * (1 - u * u)];
@@ -105,6 +115,7 @@ function Pencil({ paint, bend: b }: { paint: Paint; bend: number }) {
           fill={paint("lead")}
           d={["M", ...leadEdge(-1), "Q", tip - 6 * b, 388, ...leadEdge(1), "L", tip, 431, "Z"].join(" ")}
         />
+        {highlight && <path data-part="tip-highlight" d={`M${tip - 9} 406 l5 12`} stroke="#c784da" />}
       </g>
       <g data-part="pencil-body">
         <path
@@ -147,13 +158,27 @@ function Pencil({ paint, bend: b }: { paint: Paint; bend: number }) {
         />
       </g>
       <g transform={"translate(" + (250 + 16 * b) + " " + (150 + 9 * b * b) + ") rotate(" + 18 * b + ")"}>
-        <Cap paint={paint} />
+        <Cap paint={paint} lag={lag} />
       </g>
     </>
   );
 }
 
-function Face({ paint, pose, letterFrames }: { paint: Paint; pose: Gesture; letterFrames: boolean }) {
+const mouths = {
+  rest: "M-18 2Q0 13 18 2",
+  closed: "M-16 4Q0 7 16 4",
+  open: "M-16 1Q0 -5 16 1C18 26 -18 26 -16 1Z",
+  wide: "M-24 -1Q0 4 24 -1C17 17 -17 17 -24 -1Z",
+  round: "M-10 9a10 13 0 1 0 20 0a10 13 0 1 0 -20 0",
+};
+export type Mouth = keyof typeof mouths | "smile";
+type Expression = { mouth?: Mouth; brow?: "left" | "right" | "both" };
+function Face({
+  paint,
+  pose,
+  mouth = "smile",
+  brow,
+}: Expression & { paint: Paint; pose: Gesture }) {
   const { look, bend: b } = pose;
   const temples = [
     "M",
@@ -189,22 +214,18 @@ function Face({ paint, pose, letterFrames }: { paint: Paint; pose: Gesture; lett
         return (
           <g key={s} transform={"translate(" + s * 40 + " 0)"}>
             <circle cy="3" r="35" stroke="none" fill="#240a47" opacity=".55" />
-            {letterFrames ? (
-              // Mirror the p around the lens to form the q, keeping each rim and stem continuous.
-              <g data-part={"glasses-" + side} transform={`scale(${-s} 1)`}>
-                <path
-                  data-part={s === -1 ? "letter-p" : "letter-q"}
-                  d="M-40 -20Q-40 -30 -32 -30Q-27 -30 -25 -25A35.36 35.36 0 1 1 -24 26V62C-24 73 -40 73 -40 62Z"
-                  fill={paint("frame")}
-                />
-                <path d="M-36 4V-19Q-36 -25 -32 -25M-36 54V61" stroke="#ffed89" strokeWidth="3" fill="none" />
-              </g>
-            ) : (
-              <circle data-part={"glasses-" + side} r="34" fill={paint("frame")} />
-            )}
+            {/* Mirror the p around the lens to form the q, keeping each rim and stem continuous. */}
+            <g data-part={"glasses-" + side} transform={`scale(${-s} 1)`}>
+              <path
+                data-part={s === -1 ? "letter-p" : "letter-q"}
+                d="M-40 -20Q-40 -30 -32 -30Q-27 -30 -25 -25A35.36 35.36 0 1 1 -24 26V62C-24 73 -40 73 -40 62Z"
+                fill={paint("frame")}
+              />
+              <path d="M-36 4V-19Q-36 -25 -32 -25M-36 54V61" stroke="#ffed89" strokeWidth="3" fill="none" />
+            </g>
             <circle r="26" fill={paint("lens")} stroke="#722440" />
             <g data-part={"eye-" + side} stroke="none" transform={"scale(1 " + (1 - 0.92 * pose.blink) + ")"}>
-              <ellipse rx="19" ry="22" fill="#e5f5ff" />
+              <ellipse data-part={"lid-" + side} rx="19" ry="22" fill="#e5f5ff" />
               <g transform={"translate(" + (look.x - 2 * s) + " " + look.y + ")"}>
                 <g data-part={"pupil-" + side}>
                   <ellipse rx="11" ry="14" fill="#283145" />
@@ -221,7 +242,7 @@ function Face({ paint, pose, letterFrames }: { paint: Paint; pose: Gesture; lett
             />
             <path
               data-part={"eyebrow-" + side}
-              d="M-22 -21Q-11 -34 5 -30"
+              d={brow === side || brow === "both" ? "M-23 -30Q-11 -46 10 -36" : "M-22 -21Q-11 -34 5 -30"}
               stroke="#ffed89"
               fill="none"
               strokeWidth="3"
@@ -230,15 +251,25 @@ function Face({ paint, pose, letterFrames }: { paint: Paint; pose: Gesture; lett
         );
       })}
       <g transform={"translate(0 " + (50 - 3 * b * b) + ") rotate(" + -10 * b + ")"}>
-        <g data-part="mouth">
-          <path d="M-22 -4Q0 10 22 -4C18 31 -19 31 -22 -4Z" fill="#691027" />
-          <path
-            data-part="tongue"
-            d="M-15 12Q-10 3 -2 10Q6 3 13 13Q0 27 -15 12Z"
-            fill="#ff8a94"
-            strokeWidth="1.4"
-          />
-          <path d="M-26 0Q-25 -7 -18 -7M-15 24Q-2 35 12 25" fill="none" />
+        <g data-part="mouth" data-mouth={mouth}>
+          {mouth !== "smile" ? (
+            <path
+              d={mouths[mouth]}
+              fill={mouth === "closed" || mouth === "rest" ? "none" : "#691027"}
+              strokeWidth="4"
+            />
+          ) : (
+            <>
+              <path d="M-22 -4Q0 10 22 -4C18 31 -19 31 -22 -4Z" fill="#691027" />
+              <path
+                data-part="tongue"
+                d="M-15 12Q-10 3 -2 10Q6 3 13 13Q0 27 -15 12Z"
+                fill="#ff8a94"
+                strokeWidth="1.4"
+              />
+              <path d="M-26 0Q-25 -7 -18 -7M-15 24Q-2 35 12 25" fill="none" />
+            </>
+          )}
         </g>
       </g>
     </g>
@@ -317,14 +348,22 @@ function Arm({ side, pose, paint }: { side: Hand; pose: Gesture; paint: Paint })
   );
 }
 
-type Props = {
+type Props = Expression & {
+  eraserLag?: number;
   pose: Gesture;
   state: PipState;
   reduced: boolean;
-  letterFrames?: boolean;
   onFinish?: AnimationEventHandler<SVGSVGElement>;
 };
-export default function PipArt({ pose, state, reduced, letterFrames = false, onFinish }: Props) {
+export default function PipArt({
+  pose,
+  state,
+  reduced,
+  mouth,
+  brow,
+  eraserLag = 0,
+  onFinish,
+}: Props) {
   const id = useId();
   const paint: Paint = (name) => "url(#" + id + name + ")";
   return (
@@ -355,8 +394,8 @@ export default function PipArt({ pose, state, reduced, letterFrames = false, onF
       <g data-part="pip">
         <Arm side={-1} pose={pose} paint={paint} />
         <Arm side={1} pose={pose} paint={paint} />
-        <Pencil paint={paint} bend={pose.bend} />
-        <Face paint={paint} pose={pose} letterFrames={letterFrames} />
+        <Pencil paint={paint} bend={pose.bend} lag={eraserLag} highlight={!!mouth} />
+        <Face paint={paint} pose={pose} mouth={mouth} brow={brow} />
       </g>
     </svg>
   );

@@ -1,0 +1,155 @@
+{
+  "locale": "en-US",
+  "audio": "/speak/motion-makeTen-8b287201cfea.mp3",
+  "clips": {
+    "look": {
+      "text": "Eight fills the frame up to here.",
+      "start": 0.0,
+      "speech": 1.8567,
+      "duration": 2.2067,
+      "words": [
+        [
+          0.08,
+          0.29,
+          "wide"
+        ],
+        [
+          0.29,
+          0.65,
+          "wide"
+        ],
+        [
+          0.65,
+          0.74,
+          "open"
+        ],
+        [
+          0.74,
+          1.06,
+          "wide"
+        ],
+        [
+          1.06,
+          1.22,
+          "open"
+        ],
+        [
+          1.22,
+          1.39,
+          "round"
+        ],
+        [
+          1.39,
+          1.76,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "look": 0.56
+      }
+    },
+    "fill": {
+      "text": "Two more finish the ten.",
+      "start": 2.2067,
+      "speech": 1.4312,
+      "duration": 1.7812,
+      "words": [
+        [
+          0.04,
+          0.21,
+          "round"
+        ],
+        [
+          0.21,
+          0.45,
+          "open"
+        ],
+        [
+          0.45,
+          0.76,
+          "wide"
+        ],
+        [
+          0.76,
+          0.89,
+          "open"
+        ],
+        [
+          0.89,
+          1.33,
+          "wide"
+        ]
+      ],
+      "markers": {
+        "fill": 0.04
+      }
+    },
+    "left": {
+      "text": "Three are still outside.",
+      "start": 3.9879,
+      "speech": 1.4493,
+      "duration": 1.7993,
+      "words": [
+        [
+          0.06,
+          0.32,
+          "wide"
+        ],
+        [
+          0.32,
+          0.45,
+          "open"
+        ],
+        [
+          0.45,
+          0.76,
+          "wide"
+        ],
+        [
+          0.76,
+          1.24,
+          "round"
+        ]
+      ],
+      "markers": {
+        "left": 0.06
+      }
+    },
+    "ask": {
+      "text": "Your turn. How many coins?",
+      "start": 5.7872,
+      "speech": 1.7634,
+      "duration": 2.1134,
+      "words": [
+        [
+          0.05,
+          0.24,
+          "round"
+        ],
+        [
+          0.24,
+          0.72,
+          "open"
+        ],
+        [
+          0.78,
+          0.9,
+          "open"
+        ],
+        [
+          0.9,
+          1.12,
+          "wide"
+        ],
+        [
+          1.12,
+          1.6,
+          "round"
+        ]
+      ],
+      "markers": {
+        "ask": 0.78
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { trackHintAudio } from "./hintAudio";
+import { trackCelebrationAudio, trackHintAudio } from "./hintAudio";
 import { expect, test, type Page } from "@playwright/test";
 import cues from "../src/features/play/speakClips.json";
 import { defaultSpeed, voiceFile } from "../src/features/play/voiceSpeed";
@@ -34,12 +34,15 @@ async function finish(page: Page, groups: number, size: number, multiply: boolea
     const result = solve(await board(page, size), multiply);
     collected.push(result);
     await button(page, String(result)).press("Enter");
+    await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeHidden();
     await button(page, i === groups ? "Start finale" : "Next group").press("Enter");
   }
   await expect(page.getByText("Pip Finale", { exact: true })).toBeVisible();
   const finale = await board(page, groups);
   expect(finale).toEqual(collected);
   await button(page, String(solve(finale, multiply))).press("Space");
+  await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeVisible();
   await expect(page.getByText("Round complete!", { exact: true })).toBeVisible();
 }
 
@@ -55,10 +58,12 @@ test("guest can learn, pause, reload, solve and replay at 320px", async ({ page 
   await button(page, "9").press("Enter");
   await expect(button(page, "Start round")).not.toBeVisible();
   await button(page, "5").press("Enter");
+  await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Congratulations!" })).toBeHidden();
   await button(page, "Start round").press("Enter");
 
   const original = await board(page, 4);
-  await button(page, "Hint").click();
+  await button(page, "Hint me").click();
   const audio = page.locator("body");
   await expect(audio).toHaveAttribute("data-hints-played", "5");
   const cue = await audio.getAttribute("data-last-cue");
@@ -81,6 +86,7 @@ test("guest can learn, pause, reload, solve and replay at 320px", async ({ page 
 });
 
 test("Brainy multiplication carries five products into the finale on desktop", async ({ page }) => {
+  await trackCelebrationAudio(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(route);
   await page.getByText("Brainy Pips", { exact: true }).click();
@@ -89,6 +95,7 @@ test("Brainy multiplication carries five products into the finale on desktop", a
   await button(page, "Skip example").click();
   await page.context().setOffline(true);
   await finish(page, 5, 6, true);
+  await expect(page.locator("body")).toHaveAttribute("data-celebration-sounds", "6");
   await page.context().setOffline(false);
   await button(page, "Puzzle home").click();
   await expect(button(page, "Play")).toBeVisible();
@@ -173,7 +180,7 @@ test("Speak plays Pip's bundled voice on demand and reads the displayed tiles", 
   await button(page, "Speak").press("Enter");
   const group = starts(["Group 1 of 3", "Add two tiles. Tap their sum.", ...numbers]);
   await expect(body).toHaveAttribute("data-clips", tutorial + group);
-  await button(page, "Hint").click();
+  await button(page, "Hint me").click();
   await expect(button(page, "Speak")).toBeVisible();
   await button(page, "Speak").click();
   await expect.poll(async () => (await body.getAttribute("data-clips"))?.split(" ")).toContain(String(cues.Try.start / defaultSpeed));

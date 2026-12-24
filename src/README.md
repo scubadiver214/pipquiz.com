@@ -31,9 +31,9 @@ pnpm test
 pnpm build
 ```
 
-## Independent design review
+## Independent site review
 
-From `src/web`, run `pnpm build` and then `pnpm start:classic` or `pnpm start:nori`. Both can run at once in separate terminals. Each uses a disposable database and a separate local mailbox. See [design review](../docs/nori/review.md) for the links, feedback workflow and server settings.
+From `src/web`, run `pnpm build` and then `pnpm start:review` to launch the current site with a disposable database and separate local mailbox at http://127.0.0.1:3428/. See [site review](../docs/nori/review.md) for setup and verification.
 
 ## Local family demo
 

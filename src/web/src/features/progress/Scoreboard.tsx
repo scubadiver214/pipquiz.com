@@ -1,5 +1,4 @@
 "use client";
-import { useNori } from "../../components/nori/DesignContext";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import Link from "next/link";
@@ -19,7 +18,6 @@ type Board = {
 };
 const names: Record<string, string> = { hands: "Both Hands", stopgo: "Stop and Go" };
 export default function Scoreboard({ summary = false }: { summary?: boolean }) {
-  const nori = useNori();
   const client = useQueryClient();
   const family = useQuery({ queryKey: ["children"], queryFn: fetchChildrenFromBrowser });
   const [saving, setSaving] = useState(false);
@@ -97,7 +95,7 @@ export default function Scoreboard({ summary = false }: { summary?: boolean }) {
       {board.children.map((child) => (
         <article key={child.id}>
           <h2>{child.displayName}</h2>
-          <StudioProgress showMeter={nori}
+          <StudioProgress
             stars={child.totalStars}
             threshold={board.studioStars}
             tracks={Object.keys(child.starsBySkill)}
@@ -120,7 +118,7 @@ export default function Scoreboard({ summary = false }: { summary?: boolean }) {
             </div>
           )}
           <Badges badges={child.badges} />
-          {nori && !summary && family.data?.children.some(p => p.active && p.id === child.id) && (
+          {!summary && family.data?.children.some(p => p.active && p.id === child.id) && (
             <Link href="/avatar" prefetch={false}>Dress your avatar</Link>
           )}
         </article>

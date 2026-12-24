@@ -22,6 +22,7 @@ export default async function PipsPage() {
       key={scope}
       storageKey={`pipquiz.pips.v1.${scope}`}
       signedIn={!!profiles}
+      motionEnabled={process.env.PIPQUIZ_MOTION_LESSON !== "0"}
       player={child ? { id: child.id, ageBand: child.ageBand, calm: child.calmMode, sound: child.soundOn } : null}
     />
   );

@@ -14,7 +14,7 @@ import { type AgeBand, describeChildNameError, normalizeChildName } from "./vali
 /**
  * Add-a-child form. Renders only when the parent's email is confirmed and the household
  * has fewer than six children (`ChildrenSection` gates on both). It sends a name and an
- * age band in one request. A new profile starts with calm mode off and sound off; the
+ * age band in one request. A new profile starts with calm mode off and sound on; the
  * parent changes those with Edit.
  */
 export default function AddChildForm({ onAdded }: { onAdded: (child: Child) => Promise<void> | void }) {
@@ -94,7 +94,7 @@ export default function AddChildForm({ onAdded }: { onAdded: (child: Child) => P
       />
 
       <Typography sx={{ color: "text.secondary", fontSize: "0.875rem", mt: 2 }}>
-        Calm mode and sound start off. Change them with Edit.
+        Sound starts on and calm mode starts off. Change them with Edit.
       </Typography>
 
       <FormAlert message={error} />

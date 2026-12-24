@@ -1,0 +1,185 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: #30184c;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.screen[open] {
+  display: grid;
+  place-items: center;
+}
+
+.screen::backdrop {
+  background: rgb(30 19 48 / 68%);
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  grid-template-areas: "message" "pip" "continue";
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  padding: clamp(16px, 4vw, 32px);
+  border: 3px solid #f8d282;
+  border-radius: 30px;
+  background: #fffcf2;
+  box-shadow: 0 20px 70px rgb(24 10 44 / 24%);
+  text-align: center;
+}
+
+.message {
+  grid-area: message;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card h2 {
+  margin: 0;
+  color: #572a85;
+  font-size: clamp(25px, 5.5vw, 42px);
+  font-weight: 800;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.card p {
+  margin: 0;
+  font-size: clamp(16px, 3vw, 21px);
+  font-weight: 700;
+}
+
+.pip {
+  grid-area: pip;
+  width: min(100%, 310px, 48dvh);
+  aspect-ratio: 1;
+  animation: grow 850ms cubic-bezier(.2, .8, .25, 1) both;
+}
+
+.screen[data-position="left"] .pip {
+  justify-self: start;
+  --entry-offset: -18%;
+}
+
+.screen[data-position="right"] .pip {
+  justify-self: end;
+  --entry-offset: 18%;
+}
+
+@media (max-width: 639px) {
+  .screen[data-position="left"] .card {
+    grid-template-areas: "pip" "message" "continue";
+  }
+
+  .screen[data-position="left"] .pip,
+  .screen[data-position="right"] .pip {
+    width: min(86%, 310px, 48dvh);
+  }
+}
+
+@media (min-width: 640px) {
+  .screen[data-position="left"] .card,
+  .screen[data-position="right"] .card {
+    width: min(100%, 760px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    column-gap: clamp(8px, 2vw, 24px);
+    row-gap: 16px;
+  }
+
+  .screen[data-position="left"] .card {
+    grid-template-areas: "pip message" "pip continue";
+  }
+
+  .screen[data-position="right"] .card {
+    grid-template-areas: "message pip" "continue pip";
+  }
+
+  .screen[data-position="left"] .message,
+  .screen[data-position="right"] .message {
+    align-self: end;
+  }
+
+  .screen[data-position="left"] .card h2,
+  .screen[data-position="right"] .card h2 {
+    font-size: clamp(25px, 4vw, 36px);
+  }
+
+  .screen[data-position="left"] .continue,
+  .screen[data-position="right"] .continue {
+    align-self: start;
+  }
+
+  .screen[data-position="left"] .pip,
+  .screen[data-position="right"] .pip {
+    align-self: center;
+    justify-self: center;
+  }
+}
+
+.continue {
+  grid-area: continue;
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #61349a;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.continue:focus-visible {
+  outline: 3px solid #ec9625;
+  outline-offset: 4px;
+}
+
+.confetti {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -20px;
+  display: block;
+  animation: fall var(--fall) var(--delay) cubic-bezier(.25, .55, .65, 1) both;
+}
+
+@keyframes grow {
+  0% { transform: translateX(var(--entry-offset, 0)) scale(.16); }
+  72% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fall {
+  from { transform: translate3d(0, 0, 0) rotate(0); }
+  to { transform: translate3d(var(--drift), calc(100dvh + 40px), 0) rotate(var(--spin)); }
+}
+
+.screen[data-still="true"] .pip {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip { animation: none; }
+  .confetti { display: none; }
+}

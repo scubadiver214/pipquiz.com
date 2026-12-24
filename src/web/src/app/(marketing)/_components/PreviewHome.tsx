@@ -19,7 +19,7 @@ const actions: Record<Audience, string> = {
 const steps = [
   ["Set up your account", "A parent signs up and confirms their email with the link we send."],
   ["Choose a player", "Add a nickname and age group in Account. Open Choose a player and pick their name."],
-  ["Play one level", "Pick a game from today’s pair in the hub. Ask Pip for a clue or take a break along the way."],
+  ["Play one level", "Pick a game from today’s pair in the hub. Choose Hint me for Pip’s help or take a break along the way."],
   ["Look back together", "See which games your child tried. Ask them to show you how they solved a tricky puzzle."],
 ];
 
@@ -36,7 +36,7 @@ function HeroArt() {
         <circle cx="128" cy="43" r="5" fill="white" />
       </svg>
       <div className={styles.pip}>
-        <PipArt state="idle" pose={gesture(.4)} reduced letterFrames />
+        <PipArt state="idle" pose={gesture(.4)} reduced />
       </div>
       <Link href="/bonus/pattern-lab" prefetch={false} className={styles.demo}>
         <Tile pattern="0sod" />

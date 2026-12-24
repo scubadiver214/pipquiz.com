@@ -152,14 +152,22 @@
   }
 }
 
-:global(html[data-design="nori"]) .options button {
+:global(html:root) .options button {
   color: var(--n-dark);
   border-color: #8a73bd;
   background: #faf9ff;
   border-radius: 18px;
   box-shadow: 0 3px 0 #e0d8f1;
 }
-:global(html[data-design="nori"]) .options button:enabled:hover {
+:global(html:root) .options button:enabled:hover {
   background: #d8f7ef;
   border-color: #26786c;
+}
+
+.board .options button[data-retry] > span { display: none; }
+[data-motion-card] .board .options button[data-retry] > span { display: inline; }
+[data-motion-card] .board .options button[data-retry] {
+  background: #fff3da;
+  border-color: #a55416;
+  color: #713604;
 }

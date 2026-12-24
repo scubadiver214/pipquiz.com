@@ -281,16 +281,16 @@
   }
 }
 
-:global(html[data-design="nori"]) .tour {
+:global(html:root) .tour {
   --accent: var(--n-strong);
   --tint: var(--n-accent);
   border-radius: 20px;
   color: var(--n-ink);
 }
-:global(html[data-design="nori"]) .heading {
+:global(html:root) .heading {
   color: var(--n-dark);
   border-bottom: 1px solid var(--n-border);
 }
-:global(html[data-design="nori"]) .tour::backdrop { background: #160f30cf; }
-:global(html[data-design="nori"]) .tour .play { background: var(--n-brand); color: white; }
-:global(html[data-design="nori"]) .tour .play:hover { background: var(--n-strong); }
+:global(html:root) .tour::backdrop { background: #160f30cf; }
+:global(html:root) .tour .play { background: var(--n-brand); color: white; }
+:global(html:root) .tour .play:hover { background: var(--n-strong); }

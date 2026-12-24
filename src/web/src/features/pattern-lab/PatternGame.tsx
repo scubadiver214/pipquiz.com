@@ -148,7 +148,7 @@ async function profile(
   };
 }
 
-export default function PatternGame({ player, signedIn }: { player: Player | null; signedIn: boolean }) {
+export default function PatternGame({ player, signedIn, motionEnabled }: { player: Player | null; signedIn: boolean; motionEnabled?: boolean }) {
   const [store, setStore] = useState<Storage>();
   const [message, notice] = useState("");
   const [error, setError] = useState(false);
@@ -197,6 +197,7 @@ export default function PatternGame({ player, signedIn }: { player: Player | nul
       {...store}
       player={player}
       signedIn={signedIn}
+      motionEnabled={motionEnabled}
       status={message}
       retry={message === conflict ? () => window.location.reload() : store.retry}
     />

@@ -30,53 +30,53 @@
 }
 
 /* Shared launch and exit chrome. Keep board, row and tile rules independent. */
-:global(html[data-design="nori"]) .levels {
+:global(html:root) .levels {
   width: min(100%, 42rem);
   margin-block: clamp(24px, 4vw, 48px);
   overflow-wrap: anywhere;
 }
-:global(html[data-design="nori"]) .levels h1 {
+:global(html:root) .levels h1 {
   color: var(--n-dark);
   font-size: clamp(2rem, 4vw, 2.5rem);
   letter-spacing: -.035em;
 }
-:global(html[data-design="nori"]) .levels p { margin: 8px 0 0; color: var(--n-muted); }
-:global(html[data-design="nori"]) .levels ol { gap: 16px; }
-:global(html[data-design="nori"]) .levelCard,
-:global(html[data-design="nori"]) .locked {
+:global(html:root) .levels p { margin: 8px 0 0; color: var(--n-muted); }
+:global(html:root) .levels ol { gap: 16px; }
+:global(html:root) .levelCard,
+:global(html:root) .locked {
   padding: clamp(16px, 3vw, 24px);
   border-radius: 20px;
 }
-:global(html[data-design="nori"]) .levelCard {
+:global(html:root) .levelCard {
   box-shadow: var(--n-shadow);
   color: var(--n-dark);
   gap: clamp(10px, 2vw, 16px);
   border: 1px solid #b3a2da;
 }
-:global(html[data-design="nori"]) .levelCard:hover { background: var(--n-accent); border-color: var(--n-strong); }
-:global(html[data-design="nori"]) .locked {
+:global(html:root) .levelCard:hover { background: var(--n-accent); border-color: var(--n-strong); }
+:global(html:root) .locked {
   background: #f0eef6;
   color: var(--n-muted);
   border-color: var(--n-border);
 }
-:global(html[data-design="nori"]) .number {
+:global(html:root) .number {
   flex-shrink: 0;
   color: white;
   background: var(--n-brand);
   border-radius: 16px;
   font-size: 1.3rem;
 }
-:global(html[data-design="nori"]) .locked .number {
+:global(html:root) .locked .number {
   background: white;
   color: var(--n-muted);
 }
-:global(html[data-design="nori"]) .link,
-:global(html[data-design="nori"]) .crumb a,
-:global(html[data-design="nori"]) .next a {
+:global(html:root) .link,
+:global(html:root) .crumb a,
+:global(html:root) .next a {
   color: var(--n-strong);
   text-underline-offset: 4px;
 }
-:global(html[data-design="nori"]) .crumb span {
+:global(html:root) .crumb span {
   color: var(--n-strong);
   font-weight: 700;
 }
@@ -89,12 +89,12 @@
 @media (max-width: 380px) {
   .cue { display: none; }
 }
-:global(html[data-design="nori"]) .crumb span {
+:global(html:root) .crumb span {
   padding: 4px 14px;
   border-radius: 999px;
   background: var(--n-accent);
 }
-:global(html[data-design="nori"]) .next a {
+:global(html:root) .next a {
   min-height: 48px;
   padding-inline: 20px;
   border-radius: 999px;
@@ -102,11 +102,11 @@
   text-decoration: none;
   border: 1px solid var(--n-brand);
 }
-:global(html[data-design="nori"]) .next a:first-child {
+:global(html:root) .next a:first-child {
   background: var(--n-brand);
   color: white;
 }
-:global(html[data-design="nori"]) .next a:hover {
+:global(html:root) .next a:hover {
   background: var(--n-strong);
   color: white;
 }

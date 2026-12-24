@@ -1,15 +1,3 @@
-/* The shell and its floating Help control both use this width to size the main area. */
-:global(html:not([data-design="nori"])) main:has(> .account) {
-  --pq-column: 100vw;
-}
-
-@media (min-width: 960px) {
-  :global(html:not([data-design="nori"])) main:has(> .account) {
-    /* Match the space reserved on the right for the floating Pip and Help controls. */
-    padding-left: var(--dock-width, 24px);
-  }
-}
-
 .account {
   --panel-gap: clamp(1rem, 2vw, 1.5rem);
   display: grid;
@@ -79,8 +67,8 @@
   box-shadow: 0 8px 20px rgb(56 84 105 / 6%);
 }
 
-/* The preview uses the shared shell's gutters and Pip reservation. */
-:global(html[data-design="nori"]) .account {
+/* The account uses the shared shell's gutters and Pip reservation. */
+:global(html:root) .account {
   --pq-radius-card: 20px;
   --pq-navy: var(--n-strong);
   --pq-orange: var(--n-brand);
@@ -89,7 +77,7 @@
   gap: 36px;
 }
 
-:global(html[data-design="nori"]) .welcome {
+:global(html:root) .welcome {
   flex-flow: row wrap;
   text-align: left;
   gap: 16px;
@@ -100,17 +88,17 @@
   border-radius: 24px;
 }
 
-:global(html[data-design="nori"]) .welcome > div {
+:global(html:root) .welcome > div {
   flex: 1 1 18rem;
   min-width: 0;
 }
 
-:global(html[data-design="nori"]) .welcome h1 {
+:global(html:root) .welcome h1 {
   color: white;
   font-size: clamp(1.8rem, 3.4vw, 2.6rem);
 }
 
-:global(html[data-design="nori"]) .welcome p {
+:global(html:root) .welcome p {
   color: var(--n-accent);
 }
 
@@ -140,47 +128,47 @@
   text-underline-offset: .25em;
 }
 
-:global(html[data-design="nori"]) .heading {
+:global(html:root) .heading {
   color: var(--n-dark);
   text-align: left;
   font-size: clamp(1.5rem, 3vw, 2rem);
 }
 
-:global(html[data-design="nori"]) .description {
+:global(html:root) .description {
   text-align: left;
   margin-inline: 0;
 }
 
-:global(html[data-design="nori"]) .row {
+:global(html:root) .row {
   display: grid;
   align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 }
 
-:global(html[data-design="nori"]) .row:has(> [id="pip-settings"]) {
+:global(html:root) .row:has(> [id="pip-settings"]) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(19rem, 45%)), 1fr));
 }
 
-:global(html[data-design="nori"]) .row > * {
+:global(html:root) .row > * {
   max-width: 100%;
 }
 
-:global(html[data-design="nori"]) .row > form:only-child {
+:global(html:root) .row > form:only-child {
   max-width: 40rem;
 }
 
-:global(html[data-design="nori"]) .row > :is(form, section, :global(.MuiPaper-root)),
-:global(html[data-design="nori"]) .row > div > section {
+:global(html:root) .row > :is(form, section, :global(.MuiPaper-root)),
+:global(html:root) .row > div > section {
   border: 1px solid var(--n-border);
   box-shadow: var(--n-shadow);
   padding: clamp(16px, 2vw, 24px);
 }
 
-:global(html[data-design="nori"]) .row > form {
+:global(html:root) .row > form {
   border: 2px dashed #b6a4e5;
 }
 
-:global(html[data-design="nori"]) .account :global(.MuiButton-root) {
+:global(html:root) .account :global(.MuiButton-root) {
   min-height: 46px;
   padding: 10px 18px;
   font-size: 1rem;
@@ -188,43 +176,43 @@
   max-width: 100%;
 }
 
-:global(html[data-design="nori"]) .account :global(.MuiButton-contained):enabled {
+:global(html:root) .account :global(.MuiButton-contained):enabled {
   color: white;
   background: var(--n-brand);
 }
 
-:global(html[data-design="nori"]) .account :global(.MuiButton-contained):enabled:hover {
+:global(html:root) .account :global(.MuiButton-contained):enabled:hover {
   background: var(--n-strong);
 }
 
-:global(html[data-design="nori"]) .account :global(.MuiButton-outlinedSecondary) {
+:global(html:root) .account :global(.MuiButton-outlinedSecondary) {
   color: var(--n-strong);
   border-color: var(--n-brand);
 }
 
-:global(html[data-design="nori"]) .account :global(.MuiOutlinedInput-root) fieldset,
-:global(html[data-design="nori"]) .account [role="radiogroup"] label {
+:global(html:root) .account :global(.MuiOutlinedInput-root) fieldset,
+:global(html:root) .account [role="radiogroup"] label {
   border-color: #757186;
 }
 
-:global(html[data-design="nori"]) .account :global(.MuiInputLabel-root),
-:global(html[data-design="nori"]) .account :global(.MuiFormHelperText-root) {
+:global(html:root) .account :global(.MuiInputLabel-root),
+:global(html:root) .account :global(.MuiFormHelperText-root) {
   color: var(--n-muted);
 }
 
-:global(html[data-design="nori"]) .account [role="radiogroup"] label {
+:global(html:root) .account [role="radiogroup"] label {
   min-height: 48px;
   padding: 10px;
   border-radius: 12px;
 }
 
-:global(html[data-design="nori"]) .account [role="radiogroup"] label:has(input:checked) {
+:global(html:root) .account [role="radiogroup"] label:has(input:checked) {
   color: var(--n-strong);
   border-color: var(--n-brand);
   background: var(--n-accent);
 }
 
-:global(html[data-design="nori"]) .player {
+:global(html:root) .player {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -246,22 +234,22 @@
   padding: 4px 10px;
 }
 
-:global(html[data-design="nori"]) .playerActions {
+:global(html:root) .playerActions {
   grid-column: 1 / -1;
 }
 
-:global(html[data-design="nori"]) .playerActions > :is(div, a),
-:global(html[data-design="nori"]) .playerActions > div button {
+:global(html:root) .playerActions > :is(div, a),
+:global(html:root) .playerActions > div button {
   width: 100%;
   min-width: 0;
 }
 
-:global(html[data-design="nori"]) .playerActions > a {
+:global(html:root) .playerActions > a {
   justify-content: center;
   text-align: center;
 }
 
-:global(html[data-design="nori"]) .playerActions > button {
+:global(html:root) .playerActions > button {
   flex: 1;
 }
 
@@ -283,7 +271,7 @@
 }
 
 @media (max-width: 639px) {
-  :global(html[data-design="nori"]) .avatar { display: none; }
+  :global(html:root) .avatar { display: none; }
   .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .shortcuts a { font-size: .9375rem; }
 }

@@ -1,5 +1,5 @@
-/* Opt-in tokens. Keep game variables and viewport geometry independent. */
-html[data-design="nori"] {
+/* Site tokens. Keep game variables and viewport geometry independent. */
+html:root {
   --n-brand: #6941c6;
   --n-strong: #5332a8;
   --n-dark: #20183b;
@@ -19,13 +19,13 @@ html[data-design="nori"] {
   --n-section: clamp(48px, 7vw, 96px);
 }
 @media (min-width: 640px) {
-  html[data-design="nori"] { --n-gutter: 24px; }
+  html:root { --n-gutter: 24px; }
 }
 @media (min-width: 1024px) {
-  html[data-design="nori"] { --n-gutter: 32px; }
+  html:root { --n-gutter: 32px; }
 }
-html[data-design="nori"] body { background: var(--n-bg); color: var(--n-ink); }
-html[data-design="nori"] :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+html:root body { background: var(--n-bg); color: var(--n-ink); }
+html:root :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 3px solid var(--n-strong);
   outline-offset: 3px;
   box-shadow: 0 0 0 7px white;

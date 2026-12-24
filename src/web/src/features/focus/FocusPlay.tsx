@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { GameProps } from "@/features/play/ActivityPage";
 import PlayCard from "@/features/play/PlayCard";
+import AfterLevel from "@/features/play/AfterLevel";
 import { usePlaySession } from "@/features/play/usePlaySession";
 import PictureGrid, { type Picture } from "./PictureGrid";
 import styles from "./focus.module.css";
 
 type Board = { cells: Picture[]; before?: Picture[] };
 
-export default function FocusPlay({ level, hasNextLevel, child, bestStars }: GameProps) {
+export default function FocusPlay({ level, hasNextLevel, child, bestStars, motionPilot }: GameProps) {
   const play = usePlaySession<Board>("focus", level, bestStars);
   const { item } = play;
   const [revealedItem, setRevealedItem] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export default function FocusPlay({ level, hasNextLevel, child, bestStars }: Gam
       <nav aria-label="Focus Find levels" className={styles.crumb}>
         <Link href="/play/focus" prefetch={false}>Focus Find</Link><span>Level {level}</span>
       </nav>
-      <PlayCard child={child} title="Focus Find" play={play}>
+      <PlayCard motionEnabled={motionPilot} child={child} title="Focus Find" play={play}>
         {item && <>
           {before && <p>Look at the pictures, then press Ready.</p>}
           <PictureGrid key={item.id} cells={before ?? item.config.cells}
@@ -45,12 +46,7 @@ export default function FocusPlay({ level, hasNextLevel, child, bestStars }: Gam
           }}>Ready</button>}
         </>}
       </PlayCard>
-      {play.stars !== null && <nav aria-label="After this level" className={styles.next}>
-        {hasNextLevel && <Link href={`/play/focus?level=${level + 1}`} prefetch={false} data-focus-entry>
-          Play level {level + 1}
-        </Link>}
-        <Link href="/hub" prefetch={false} data-focus-entry>Back to hub</Link>
-      </nav>}
+      {play.stars !== null && <AfterLevel activity="focus" level={level} hasNextLevel={hasNextLevel} />}
     </div>
   );
 }

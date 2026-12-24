@@ -1,38 +1,22 @@
-# PipQuiz design review · December 15, 2026
+# PipQuiz site review
 
-**Local preview only.** Classic remains the default. Branch `redesign/nori-preview` starts at `7fa106c`. The independent launch build is `a8b7810`. No deployment, customer invitations or production traffic changes were made.
+Nori is the sole site design as of December 23, 2026. The comparison program has ended. Old design links and cookies no longer affect the site.
 
 [Phone preview](home-390.jpg) · [Desktop preview](home-1440.jpg) · [Reference analysis and ownership](audit.md) · [Release prerequisites](../../src/RELEASE.md)
 
-## Run the two sites
+## Run an isolated review site
 
-From `src/web`, install dependencies and run `pnpm build` once. With Docker running and the [local prerequisites](../../src/README.md) installed, run either command or both in separate terminals.
+From `src/web`, install dependencies and run `pnpm build`, then `pnpm start:review` with Docker running and the [local prerequisites](../../src/README.md) installed. Open http://127.0.0.1:3428/.
 
-| Command | Local entry | Behavior |
-| --- | --- | --- |
-| `pnpm start:classic` | [Classic](http://localhost:3426/) | Always Classic |
-| `pnpm start:nori` | [Nori](http://127.0.0.1:3428/) | Always Nori |
+The command copies the built web app and launches a local Aspire host, API, migrations, disposable PostgreSQL database and Mailpit. Wait for the API and web processes to start. Use the Mailpit link in that instance’s Aspire dashboard to confirm a synthetic account. Ctrl+C in the corresponding terminal stops the instance. Accounts, scores and captured messages are temporary. Rebuild and relaunch to review edits.
 
-Use the exact hostnames. This lets the two designs keep separate login cookies in one browser. Each command takes a copy of the built web app and launches its own local Aspire host, API, migrations, disposable PostgreSQL and Mailpit. Wait for the API and web processes to start. Use the Mailpit link in that instance’s Aspire dashboard to confirm a synthetic account. The command prints its temporary AppHost directory. Running `aspire describe` in that directory also lists Mailpit. Ctrl+C in the corresponding terminal stops the instance. Accounts, scores and captured messages are temporary. Rebuild and relaunch the desired instance to review edits. A second run of the same design would compete for its fixed port.
+For browser tests, set `PIPQUIZ_WEB_URL` and `PIPQUIZ_MAIL_URL` to the local services and run `pnpm test:e2e design.e2e.ts site.e2e.ts footer.e2e.ts` followed by the family scenarios in `demo.e2e.ts`. The contact page still accepts design feedback with an optional ease-of-use rating.
 
-### Comparison links and deployment
+For release validation and rollback, follow [RELEASE.md](../../src/RELEASE.md) and the [Railway instructions](../../deploy/railway.md). In an approved release, verify login, child selection, a saved game level and a parent report on the intended host. Restore the recorded previous web deployment if rollback is required.
 
-The existing web image accepts the server environment variable `PIPQUIZ_SITE_DESIGN` at runtime. Use these settings independently of the Playwright test variable `PIPQUIZ_DESIGN`.
+## Historical comparison evidence
 
-| Setting | Result |
-| --- | --- |
-| `classic` or `nori` | Fixed version. Ignores the design cookie and URL override, with no switch button. Guest and parent footers offer design feedback. |
-| Unset or `compare` | Nori by default. A full page visit to `/?design=classic` or **Return to classic** selects Classic for the browser session. `/?design=nori` switches back to Nori. |
-
-On a comparison site the preference is shared across tabs. It contains only the design name. It grants no account access. Use a separate browser profile if a comparison site shares a hostname with an independent local site backed by a different API. Different ports alone do not isolate login cookies.
-
-For an approved customer review, use distinct HTTPS hostnames and the [Railway deployment instructions](../../deploy/railway.md). Configure each web service with its own fixed setting and `API_URL`. For independent data and matching verification, recovery and report links, use separate environments with each API’s `Email__PublicBaseUrl` set to its own web origin. Keep production data out of test environments. To compare using one existing account and progress record, use the opt-in links on a single comparison site. Never share localhost, Aspire dashboard or Mailpit links with customers.
-
-### Review with adults
-
-Try the same tasks in both designs. Find a math game, start a level and locate its progress in the parent dashboard. Ask which part was easiest, where the reviewer hesitated and which version they would choose. Rotate the order between reviewers.
-
-**Give feedback on this design** opens `/contact?topic=design` outside play for guests and parents on both dedicated sites and on the Nori comparison preview. The form asks for an optional ease-of-use rating and a written comment. The existing contact endpoint sends the design name and optional rating with the message. Regular contact requests stay separate. Child mode has no design prompt. Keep children’s names and personal information out of comments. This is an opt-in qualitative review with no random assignment, exposure logging or conversion tracking.
+The following records describe the December 15–16 comparison review and its then-current configurations.
 
 ## Verification matrix
 
@@ -63,8 +47,6 @@ The separate local bundle `PipQuiz Nori Review/index.html` sits alongside this r
 - Started both commands concurrently and reached both standalone sites. Each service used a separate API and Mailpit. Verified the delivery label, rating, email verification origin, account confirmation, child exclusion and parent unlock on both with disposable accounts.
 - The production web build, TypeScript, lint and 200 unit tests passed. Five final browser checks passed on each fixed site, including family play, avatar and private progress, public pages, fixed design and feedback. Four switchable-site checks passed. Earlier integration batches also exercised touch coaching, reports, responsive account layouts, keyboard play, tour, Help and both bonus games.
 - Five-width Nori scans covered 36 states and found no unexpected overflow. Automated axe checks at 320 and 1440 reported no violations in these Nori states. Classic small account links now use the existing dark purple link color. The five affected screens passed a repeat scan. Classic decorations extend slightly outside some boxes, including the homepage steps and bonus game selector. At 320px the document remains 320px wide and the controls stay in view.
-- Dedicated tests use `PIPQUIZ_SITE_DESIGN=classic` or `nori`, the matching `PIPQUIZ_WEB_URL` and `PIPQUIZ_MAIL_URL`, and `pnpm test:e2e site.e2e.ts footer.e2e.ts` in `src/web`. Run `demo.e2e.ts` against disposable environments only. The standalone launcher requires a prior build.
-- Stop sharing a problematic dedicated site and restore its prior web deployment or restart its web service with `PIPQUIZ_SITE_DESIGN=classic`. Changing the URL parameter has no effect on a fixed site. Leave the other deployment and both databases intact.
 
 ## Railway image checks · December 15, 2026
 
@@ -83,15 +65,6 @@ These checks cover the local image. Before sharing the preview, verify the deplo
 - Independent browser review covered redirects, keyboard menu and tour focus return, back/forward navigation, enlarged text and cross-tab changes. Fixed mixed layouts across tabs and wrapping with enlarged text. Rechecked 200% root text size on home, registration, login and privacy. The final five-width scan at 320, 390, 768, 1024 and 1440 found no unexpected horizontal overflow. Automated axe checks on the 34 preview states at 320 and 1440 reported no violations for the selected WCAG A/AA rules.
 - Shared local auth rate limits delayed fixture cleanup. Retried after the rate window and confirmed deletion of the affected disposable households. Avoid concurrent auth-heavy suites against one API.
 - Five fresh local Chrome homepage loads per version at 390px, reduced motion, no throttling, 1.1s observation. Median LCP was 72ms on the baseline, 76ms on classic and 40ms on Nori. CLS was zero. Encoded JavaScript grew from 211,876 to 217,187 bytes for either design (+2.5%). Reading the preference in the root layout makes `/reports/unsubscribe` and `/star-watch` dynamic. Field performance including INP remains unmeasured.
-
-For repeatable selection checks, point `PIPQUIZ_WEB_URL` and `PIPQUIZ_MAIL_URL` at the local test services described in [the setup guide](../../src/README.md). Run `pnpm test:e2e design.e2e.ts` and `PIPQUIZ_DESIGN=nori pnpm test:e2e demo.e2e.ts`. Omit the design variable for classic family checks. The variable only seeds the browser test context.
-
-## Review and release
-
-- [ ] Obtain design and product review on desktop, phone and tablet. Confirm keyboard, actual browser zoom, screen reader, physical touch and Safari behavior. Exercise a real session expiry in the target environment.
-- [ ] Check existing asset permissions, privacy and legal review, mail delivery including recovery, proxy and cookie handling, and Railway release prerequisites. Record the current good deployment ID and configuration before any deployment. The source baseline is not a production deployment ID.
-- [ ] Obtain explicit deployment approval. Smoke test both links on the intended host with synthetic profiles before sharing a preview. Confirm caches keep the two versions separate. Keep classic as the default and invite only the approved feedback group. Review responses and existing aggregate errors, login, game completion and report delivery signals where available. Decide on any default change separately.
-- [ ] If the preview causes trouble, stop sharing the preview URL and use `?design=classic` for affected browsers. This clears only that browser's preference. For a site-wide rollback, restore the recorded previous web deployment through the existing release process and verify login, child selection, a saved level and a parent report. No data rollback is needed.
 
 ## Slice history
 

@@ -1,4 +1,3 @@
-import { isNori } from "@/server/design";
 import PageIntro from "@/components/nori/PageIntro";
 import GameArt from "../catalog/GameArt";
 import Icon from "../../components/Icon";
@@ -21,6 +20,7 @@ function levelStatus(level: Level) {
 export type LevelQuery = { searchParams: Promise<{ level?: string | string[] }> };
 
 export type GameProps = {
+  motionPilot?: boolean;
   level: number;
   hasNextLevel: boolean;
   bestStars: number;
@@ -66,6 +66,7 @@ export default async function ActivityPage({
       );
     return (
       <Game
+        motionPilot={process.env.PIPQUIZ_MOTION_LESSON !== "0"}
         activity={activity}
         title={title}
         child={player}
@@ -77,19 +78,14 @@ export default async function ActivityPage({
     );
   }
 
-  const nori = await isNori();
   const cleared = levels.filter(l => l.bestStars > 0).length;
   return (
     <section className={styles.levels}>
-      {nori ? (
-        <PageIntro
-          title={title}
-          art={<GameArt id={activity} />}
-          caption={cleared ? `${cleared} of ${levels.length} levels cleared. Choose a level.` : "Choose a level."}
-        />
-      ) : (
-        <><h1>{title}</h1><p>Choose a level.</p></>
-      )}
+      <PageIntro
+        title={title}
+        art={<GameArt id={activity} />}
+        caption={cleared ? `${cleared} of ${levels.length} levels cleared. Choose a level.` : "Choose a level."}
+      />
       <PipDock />
       <ol>
         {levels.map((l) => {
@@ -105,7 +101,7 @@ export default async function ActivityPage({
                 </strong>
                 <small>{levelStatus(l)}</small>
               </span>
-              {nori && l.unlocked && (
+              {l.unlocked && (
                 <span aria-hidden="true" className={styles.cue}>
                   {l.bestStars ? "★".repeat(l.bestStars) : <Icon name="arrowRight" />}
                 </span>

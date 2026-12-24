@@ -169,16 +169,6 @@
   .links { flex-wrap: wrap; }
 }
 
-/* Keep the full-bleed homepage backgrounds behind Pip. Only the reading
-   column needs to leave space for the companion and Help. */
-.home > [data-pip-dock] { background: var(--n-dark); }
-@media (min-width: 960px) {
-  .frame > main.home:has([data-pip-dock]) { padding-right: 0; }
-  .home:has([data-pip-dock]) :global(.n-wrap) {
-    padding-right: clamp(var(--n-gutter), var(--dock-width) - (100vw - var(--n-width)) / 2, var(--dock-width));
-  }
-}
-
 /* Move only Account beyond the centered row, preserving its original flex space. */
 .account {
   position: relative;

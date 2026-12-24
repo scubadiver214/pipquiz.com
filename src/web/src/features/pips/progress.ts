@@ -26,7 +26,7 @@ export type Game = {
 export function newGame(tier: Tier = "tiny"): Game {
   return {
     options: { tier, operation: "add", timed: false },
-    preferences: { sound: false, calm: false, large: false },
+    preferences: { sound: true, calm: false, large: false },
     round: null,
     history: [],
   };

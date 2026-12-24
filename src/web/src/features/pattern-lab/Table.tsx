@@ -99,7 +99,7 @@ function tileName(puzzle: Puzzle, board: Board, id: number) {
   return `Tile ${id + 1}, ${describe(rotate(puzzle.tiles[id], board[id].turns))}`;
 }
 
-export default function Table({ play, move, playerId }: { playerId?: string; play: Play; move: (action: Move) => void }) {
+export default function Table({ play, move, playerId, animatedReplay }: { playerId?: string; play: Play; move: (action: Move) => void; animatedReplay?: (text: string) => void }) {
   const hintAudio = useHintAudio();
   const { puzzle, run, selected, level, history } = play;
   const { board } = run;
@@ -263,14 +263,14 @@ export default function Table({ play, move, playerId }: { playerId?: string; pla
           Reset
         </button>
         {!demo && (
-          <button className={styles.hint} onClick={() => { hintAudio.prepare(); move({ type: "hint" }); }}>
+          <button data-teaching-launch className={styles.hint} onClick={() => { if (!animatedReplay) hintAudio.prepare(); move({ type: "hint" }); }}>
             <ToolIcon name="bulb" />
-            {["Hint", "Find tile", "Show me"][level]}
+            {["Hint me", "Find tile", "Show me"][level]}
           </button>
         )}
         {play.showingHint && (
           <Speak hintOnly rating={{ activity: "pattern", surface: "game", encounter: `${run.seed}/${run.hints}` }} playerId={playerId} parts={[play.message]} autoHint={play.message}
-            turn={run.hints} hintAudio={hintAudio} />
+            turn={run.hints} hintAudio={hintAudio} onReplayHint={animatedReplay} />
         )}
       </div>
       <details className={styles.help}>

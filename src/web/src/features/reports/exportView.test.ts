@@ -113,7 +113,7 @@ test("csv keeps commas inside names and leaves out questions", () => {
   expect(csv).not.toContain("Count.");
 });
 
-test("preview offers the plotted counts in a dated table and keeps classic unchanged", () => {
+test("shows plotted counts in a dated table", () => {
   const example = {
     ...report,
     days: [
@@ -121,12 +121,10 @@ test("preview offers the plotted counts in a dated table and keeps classic uncha
       { day: "2026-12-02", answers: 1, correct: 1, solved: 1, hints: 0, active: 40 },
     ],
   };
-  const render = (nori: boolean) => renderToStaticMarkup(createElement(Insights, { report: example, nori }));
-  const markup = render(true);
+  const markup = renderToStaticMarkup(createElement(Insights, { report: example }));
   expect(markup).toContain("<caption>2 days with play · UTC</caption>");
   expect(markup).toContain('<th scope="col">Puzzles solved</th>');
   expect(markup).toContain('<th scope="row">Dec 1, 2026</th><td>3</td>');
   expect(markup).toContain('<th scope="row">Dec 3, 2026</th><td>0</td>');
   expect(markup).not.toContain('<th scope="row">Dec 15, 2026</th>');
-  expect(render(false)).not.toContain("<table");
 });

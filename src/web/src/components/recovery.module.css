@@ -24,12 +24,12 @@
   background: var(--pq-navy);
   color: white;
 }
-:global(html[data-design="nori"]) .card {
+:global(html:root) .card {
   background: radial-gradient(ellipse at top right, #583496, transparent 70%), var(--n-dark);
   color: white;
   box-shadow: var(--n-shadow);
 }
-:global(html[data-design="nori"]) .card button {
+:global(html:root) .card button {
   background: #ffda7c;
   color: var(--n-dark);
 }

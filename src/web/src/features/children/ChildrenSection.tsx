@@ -17,13 +17,11 @@ import ChildCard from "./ChildCard";
  */
 export default function ChildrenSection({
   initialChildren,
-  nori,
   focus,
   invite = false,
   parentEmailVerified,
 }: {
   initialChildren: ChildrenList;
-  nori: boolean;
   focus?: Record<string, FocusSummary | undefined>;
   invite?: boolean;
   parentEmailVerified: boolean;
@@ -75,7 +73,7 @@ export default function ChildrenSection({
           <ChildCard
             key={child.id}
             child={child}
-            showProgress={nori && emailVerified}
+            showProgress={emailVerified}
             onChange={refreshAfterMutation}
             focusEnabled={!!focus}
             focus={focus?.[child.id]}

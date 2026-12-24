@@ -1,6 +1,5 @@
 "use client";
 
-import { useNori } from "../../components/nori/DesignContext";
 import PipArt from "../pip/PipArt";
 import { gesture } from "../pip/pipRig";
 import styles from "./onboarding.module.css";
@@ -24,10 +23,9 @@ export default function AuthFormShell({
   setup?: boolean;
   children: ReactNode;
 }) {
-  const nori = useNori();
-  const pip = nori && (
+  const pip = (
     <div className={styles.mark}>
-      <PipArt state="idle" pose={gesture(.4)} reduced letterFrames />
+      <PipArt state="idle" pose={gesture(.4)} reduced />
     </div>
   );
   return (

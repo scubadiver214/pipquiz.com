@@ -99,11 +99,14 @@ describe("Pips round", () => {
 describe("device saves", () => {
   it("regenerates a paused, solved board, preserving hints without serializing a puzzle", () => {
     const game = newGame();
+    expect(game.preferences.sound).toBe(true);
+    game.preferences.sound = false;
     game.options.timed = true;
     game.round = pick(applyMove(initial(true), { type: "hint", index: 0 }, 150), true);
     const raw = serialize(game, 400);
     expect(raw).not.toContain("finale");
     expect(deserialize(raw).round).toEqual({ ...game.round, paused: true });
+    expect(deserialize(raw).preferences.sound).toBe(false);
   });
 
   it("rejects unsupported versions, options, fields and inconsistent round boundaries", () => {

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import theme from "../../src/theme";
+import "../../src/components/nori/design.css";
 import SiteNav from "../../src/components/SiteNav";
 import { label } from "../../src/features/reports/model";
 import { family, initial, resume, type Family } from "./family";

@@ -4,16 +4,14 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const design = process.argv[2];
-if (design !== "classic" && design !== "nori") throw new Error("Choose classic or nori.");
 const src = fileURLToPath(new URL("../../", import.meta.url));
 if (!existsSync(join(src, "web/.next/standalone/server.js"))) {
-  throw new Error("Run pnpm build once in src/web before starting the review sites.");
+  throw new Error("Run pnpm build once in src/web before starting the review site.");
 }
 
 // Aspire stops an existing instance at the same AppHost path, even with
 // --isolated. Give each launch its own host file and a snapshot of the web build.
-const dir = mkdtempSync(join(tmpdir(), "pipquiz-" + design + "-"));
+const dir = mkdtempSync(join(tmpdir(), "pipquiz-review-"));
 try {
   for (const name of ["apphost.cs", "aspire.config.json", "global.json"]) {
     copyFileSync(join(src, name), join(dir, name));
@@ -31,9 +29,9 @@ try {
   cpSync(join(build, "static"), join(site, ".next/static"), { recursive: true });
   cpSync(join(src, "web/public"), join(site, "public"), { recursive: true });
   console.log("Review AppHost directory", dir);
-  console.log("Site address", design === "classic" ? "http://localhost:3426" : "http://127.0.0.1:3428");
+  console.log("Site address", "http://127.0.0.1:3428");
   const run = spawnSync("aspire", ["run", "--isolated"], {
-    cwd: dir, stdio: "inherit", env: { ...process.env, PIPQUIZ_REVIEW_DESIGN: design },
+    cwd: dir, stdio: "inherit", env: { ...process.env, PIPQUIZ_REVIEW: "1" },
   });
   if (run.error) throw run.error;
   process.exitCode = run.status ?? 1;

@@ -13,6 +13,7 @@ export type GameEvent =
   | "ANSWER_CORRECT"
   | "REPEATED_INCORRECT_ANSWERS"
   | "HINT_REQUESTED"
+  | "HINT_REPLAYED"
   | "USER_IDLE"
   | "USER_ACTIVE"
   | "LEVEL_COMPLETED"
@@ -54,6 +55,7 @@ export type GameContext = {
   recent: boolean[];
   successRate: number | null;
   hints: number;
+  hintText?: string;
   interactions: Assistance[];
 };
 
@@ -142,6 +144,7 @@ export function createGameEvents(activity: string, level = 1, clock = Date.now) 
       misses: 0,
       rapid: false,
       hints: hinted ? 1 : 0,
+      hintText: undefined,
       interactions: [],
     });
   }
@@ -191,8 +194,11 @@ export function createGameEvents(activity: string, level = 1, clock = Date.now) 
       if (misses >= 2) publish("REPEATED_INCORRECT_ANSWERS");
       if (next && (correct || next.id !== current.question?.id)) present(next);
     },
-    hint() {
-      publish("HINT_REQUESTED", { hints: current.hints + 1, lastInput: clock() });
+    hint(text?: string) {
+      publish("HINT_REQUESTED", { hints: current.hints + 1, hintText: text, lastInput: clock() });
+    },
+    replayHint(text?: string) {
+      if (current.phase === "playing") publish("HINT_REPLAYED", { hintText: text, lastInput: clock() });
     },
     interact(action: Assistance) {
       publish("USER_ACTIVE", {

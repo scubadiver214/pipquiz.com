@@ -66,7 +66,7 @@ export default function Today({ hub, offer, children }: {
             <PencilKid look={hub.avatar ?? starter} size={96} />
             <h2>Avatar Studio</h2>
           </div>
-          <StudioProgress showMeter
+          <StudioProgress
             stars={hub.totalStars}
             threshold={hub.studioStars}
             tracks={hub.activities.filter(a => a.levelsCleared).map(a => a.activityId)}

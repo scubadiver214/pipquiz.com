@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useEffect, type ReactNode } from "react";
+import { useRef, useEffect, useState, type ReactNode } from "react";
 import PlayCard from "./PlayCard";
+import AfterLevel from "./AfterLevel";
 import type { GameProps } from "./ActivityPage";
 import { usePlaySession } from "./usePlaySession";
 import styles from "../focus/focus.module.css";
@@ -14,6 +15,7 @@ export type BoardProps<T> = {
   send: (value: object) => void;
   hint: boolean;
   turn: number;
+  retryId?: string;
 };
 export function Game<T>({
   child,
@@ -23,6 +25,7 @@ export function Game<T>({
   title,
   activity,
   spokenChoices,
+  motionPilot,
   children,
 }: GameProps & {
   spokenChoices?: (config: T) => string;
@@ -30,6 +33,8 @@ export function Game<T>({
 }) {
   const play = usePlaySession<T>(activity, level, bestStars);
   const { item, turn, feedback, busy } = play;
+  const pilot = motionPilot !== false && !child.calmMode && item?.renderer === "choose-one";
+  const [choice, setChoice] = useState<string>();
   const area = useRef<HTMLDivElement>(null);
   const keyboard = useRef(false);
 
@@ -58,33 +63,31 @@ export function Game<T>({
         </Link>
         <span>Level {level}</span>
       </nav>
-      <PlayCard title={title} play={play} child={child} spokenChoices={item && spokenChoices ? spokenChoices(item.config) : undefined}>
+      <PlayCard
+        motionEnabled={motionPilot}
+        title={title}
+        play={play}
+        child={child}
+        spokenChoices={item && spokenChoices ? spokenChoices(item.config) : undefined}
+      >
         {item && (
-          <div key={item.id + "-" + turn} className={ui.board} data-game-board>
+          <div key={pilot ? item.id : item.id + "-" + turn} className={ui.board} data-game-board>
             {children({
               config: item.config,
               busy,
               turn,
+              retryId: pilot && feedback === "oops" ? choice : undefined,
               hint: feedback === "think",
               send: (value) => {
+                if (pilot && "choiceId" in value && typeof value.choiceId === "string")
+                  setChoice(value.choiceId);
                 void play.attempt(value);
               },
             })}
           </div>
         )}
       </PlayCard>
-      {play.stars !== null && (
-        <nav aria-label="After this level" className={styles.next}>
-          {hasNextLevel && (
-            <Link href={"/play/" + activity + "?level=" + (level + 1)} prefetch={false}>
-              Play level {level + 1}
-            </Link>
-          )}
-          <Link href="/hub" prefetch={false}>
-            Back to hub
-          </Link>
-        </nav>
-      )}
+      {play.stars !== null && <AfterLevel activity={activity} level={level} hasNextLevel={hasNextLevel} />}
     </div>
   );
 }
@@ -95,11 +98,19 @@ export function Choices({
   send,
   busy,
   draw,
+  retryId,
 }: BoardProps<Options> & { draw?: (label: string, count: number) => ReactNode }) {
   return (
     <div className={ui.options}>
       {config.choices.map(({ id, label, count }) => (
-        <button key={id} disabled={busy} onClick={() => send({ choiceId: id })}>
+        <button
+          key={id}
+          data-choice-id={id}
+          data-retry={retryId === id || undefined}
+          disabled={busy}
+          onClick={() => send({ choiceId: id })}
+        >
+          {retryId === id && <span aria-hidden="true">↻</span>}
           {draw?.(label, count ?? 1)}
           {count ? count + " " + label + (count === 1 ? "" : "s") : label}
         </button>

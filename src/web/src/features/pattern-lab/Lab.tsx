@@ -5,8 +5,11 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Logo from "@/components/Logo";
 import Icon from "@/components/Icon";
 import { createGameEvents } from "../pip/gameEvents";
-import BonusCoach, { type BonusPlayer } from "../bonus/BonusCoach";
+import BonusCoach, { type BonusPlayer, useAnimatedBonusHints } from "../bonus/BonusCoach";
 import { Pip } from "../bonus/Pip";
+import CorrectCelebration from "../play/CorrectCelebration";
+import AutoAdvanceNotice from "../play/AutoAdvanceNotice";
+import { useCelebrationSound } from "../play/useCelebrationSound";
 import { badgeNames } from "./badges";
 import { blank, earned, recordRun, unlocked, type Book, type Preferences, type Save } from "./book";
 import { example, freshPuzzle, generate, signature, tiers } from "./engine";
@@ -16,6 +19,7 @@ import styles from "./lab.module.css";
 
 type Props = {
   initial?: Book;
+  motionEnabled?: boolean;
   player?: (Preferences & BonusPlayer) | null;
   signedIn?: boolean;
   persist?: (book: Book) => void;
@@ -87,7 +91,10 @@ export default function Lab({
   persist,
   status,
   retry,
+  motionEnabled,
 }: Props) {
+  const [teaching, setTeaching] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
   const [channel] = useState(() => createGameEvents("pattern"));
   useEffect(() => () => channel.exit(), [channel]);
   const [book, setBook] = useState(initial);
@@ -109,10 +116,12 @@ export default function Lab({
   const title = useRef<HTMLElement>(null);
   const calm = !!player?.calm || save.calm;
   const sound = player?.sound !== false && save.sound;
+  const playSound = useCelebrationSound(sound);
+  const animatedHints = useAnimatedBonusHints(player, calm, play?.run.timed ?? false, motionEnabled);
   const active =
     !!save.active && !wins.some((w) => w.tier === save.active?.tier && w.seed === save.active?.seed);
   const demo = play?.run.seed === 0;
-  const done = !!play?.complete;
+  const done = !!play?.complete && !celebrating;
   const [recent, setRecent] = useState(() =>
     [...wins.slice(-8), ...(save.active ? [save.active] : [])].map((w) =>
       signature(generate(w.tier, w.seed)),
@@ -170,20 +179,20 @@ export default function Lab({
     const saved = recordRun(book, next.run, next.complete);
     if (saved !== book) update(saved);
     if (next.complete) {
+      setCelebrating(true);
       const earlier = wins.filter((win) => win.tier === next.run.tier && win.timed === next.run.timed);
       channel.complete(earlier.length > 0 && earlier.every((win) => next.run.timed
         ? next.run.elapsedMs < win.elapsedMs : next.run.moves < win.moves));
       const before = earned(wins);
       setNewBadges([...earned(saved.wins)].filter((b) => !before.has(b)));
-      if (sound) celebrate();
     }
   }
   function move(action: Move) {
-    if (!play || screen !== "table" || done) return;
+    if (!play || screen !== "table" || play.complete || celebrating || teaching) return;
     const next = apply(play, action);
     if (next.run === play.run) setPlay(next);
     else {
-      if (action.type === "hint") channel.hint();
+      if (action.type === "hint") channel.hint(next.message);
       else if (action.type === "drop" && action.slot >= 0) {
         channel.submit();
         channel.answer(!next.message);
@@ -192,7 +201,7 @@ export default function Lab({
     }
   }
   function pause() {
-    if (screen === "table" && play && !done) {
+    if (screen === "table" && play && !play.complete) {
       channel.pause(true);
       checkpoint(play);
       setScreen("paused");
@@ -411,6 +420,7 @@ export default function Lab({
                       ))}
                     </div>
                   )}
+                  {tier < 3 && <AutoAdvanceNotice label={tiers[tier + 1]} advance={() => begin(tier + 1)} />}
                   <button className={styles.primary} onClick={() => begin()}>
                     Another puzzle
                   </button>
@@ -419,39 +429,21 @@ export default function Lab({
               )}
             </section>
           ) : (
-            <section className={styles.game}>
+            <section className={styles.game} inert={teaching || celebrating}>
               <div className={styles.top}>
                 <h1>{demo ? "Try it with Pip" : tiers[play.puzzle.tier]}</h1>
-                {play.run.timed && <Clock run={play.run} since={since} />}
+                {play.run.timed && !play.complete && <Clock run={play.run} since={since} />}
                 {demo && <button onClick={() => (replay ? home() : begin())}>Skip</button>}
                 <button onClick={pause}>Ⅱ Pause</button>
               </div>
-              <Table play={play} move={move} playerId={player?.id} />
+              <Table play={play} move={move} playerId={player?.id} animatedReplay={animatedHints ? (text) => channel.replayHint(text) : undefined} />
             </section>
           ))}
-        {player && <BonusCoach channel={channel} player={player} calm={calm} sound={sound}
-          playing={screen === "table" && !demo} home={screen === "home"} pause={pause}
+        {player && <BonusCoach motionEnabled={motionEnabled} onMotionChange={setTeaching} channel={channel} player={player} calm={calm} sound={sound}
+          playing={screen === "table" && !demo && !play?.complete} home={screen === "home"} pause={pause}
           hint={() => move({ type: "hint" })} />}
       </main>
+      {celebrating && <CorrectCelebration playerId={player?.id} calm={calm} playSound={playSound} finish={() => setCelebrating(false)} />}
     </div>
   );
-}
-
-function celebrate() {
-  if (!window.AudioContext) return;
-  try {
-    const audio = new AudioContext();
-    const note = audio.createOscillator();
-    const volume = audio.createGain();
-    note.frequency.value = 523;
-    note.frequency.setValueAtTime(784, audio.currentTime + 0.13);
-    volume.gain.value = 0.05;
-    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.45);
-    note.connect(volume).connect(audio.destination);
-    note.onended = () => void audio.close();
-    note.start();
-    note.stop(audio.currentTime + 0.46);
-  } catch {
-    // The picture and badge feedback also work when audio is unavailable.
-  }
 }

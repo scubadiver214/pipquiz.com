@@ -52,6 +52,8 @@ public sealed class PatternLabTests(PipQuizDbFixture db)
         var alex = await Add(first,"Alex");
         var other = await Add(second,"Jo");
         var path = PathFor(alex);
+        var defaults = await first.GetFromJsonAsync<JsonElement>(path);
+        Assert.True(defaults.GetProperty("save").GetProperty("sound").GetBoolean());
         Run run = new(42,0,false,0,[new(2,0),new(1,0),new(-1,3)],3,0,true);
         SaveRequest Request(int revision) => new(alex, revision, new(1,false,true,true,run));
         Assert.Equal(HttpStatusCode.Forbidden,(await second.GetAsync(path)).StatusCode);
@@ -61,6 +63,7 @@ public sealed class PatternLabTests(PipQuizDbFixture db)
         var initial = await first.GetFromJsonAsync<JsonElement>(path);
         Assert.Equal(-1, initial.GetProperty("save").GetProperty("active").GetProperty("board")[2].GetProperty("slot").GetInt32());
         Assert.Equal(0,initial.GetProperty("wins").GetArrayLength());
+        Assert.False(initial.GetProperty("save").GetProperty("sound").GetBoolean());
         run.Board[2] = new(2,0);
         Assert.Equal(HttpStatusCode.BadRequest,(await first.PutAsJsonAsync(path,Request(1))).StatusCode);
         run.Board[2] = new(0,3);

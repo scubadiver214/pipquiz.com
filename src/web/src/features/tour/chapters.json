@@ -1,7 +1,7 @@
 {
-  "version": "v2",
+  "version": "v3",
   "fps": 30,
-  "duration": 227.9,
+  "duration": 231.6,
   "chapters": [
     {
       "id": "welcome",
@@ -35,52 +35,52 @@
     },
     {
       "id": "pip",
-      "title": "Ask Pip for help",
-      "description": "Add coins with a clue, a lesson and a break.",
+      "title": "Animated help from Pip",
+      "description": "Watch an animated lesson and return to your problem.",
       "startFrame": 2726,
-      "durationFrames": 970,
+      "durationFrames": 1081,
       "start": 90.866667,
-      "end": 123.2,
-      "transcript": "On another day, Alex tries Pirate Math. How many coins are there altogether? With coaching on, tap Ask Pip. Choose Give me a clue. Adding means putting two groups together. For an addition lesson, pick Show me how. Follow the steps. Then choose Let me try. Eight plus five makes thirteen. Tap thirteen! Need a moment? Tap Break. Press Ready when you want to come back."
+      "end": 126.9,
+      "transcript": "On another day, Alex tries Pirate Math. How many coins are there altogether? Tap Hint me to watch Pip explain with an animation. Start with eight coins. Look at the empty spaces in the ten frame. Pip shows two more coins filling the frame. You can pause, replay or skip the lesson. Then try the question yourself. Eight plus five makes thirteen. Tap thirteen! Need a moment? Tap Break. Press Ready when you want to come back."
     },
     {
       "id": "rewards",
       "title": "Stars and badges",
       "description": "See how a personal best and a badge are earned.",
-      "startFrame": 3696,
+      "startFrame": 3807,
       "durationFrames": 1003,
-      "start": 123.2,
-      "end": 156.633333,
+      "start": 126.9,
+      "end": 160.333333,
       "transcript": "Nine plus seven. Move one across to make ten, then add six. Sixteen! Six plus nine makes fifteen! We used a hint and got all three questions right. That earns two stars. Two for shapes, plus two for math. That makes four. Back in the hub, Alex has a First Math badge, too. Play a level again whenever you like. Only your best stars for that level count. The hub shows what’s left to open Avatar Studio."
     },
     {
       "id": "progress",
       "title": "Follow your progress",
       "description": "Connect a child’s turns with the family report.",
-      "startFrame": 4699,
+      "startFrame": 4810,
       "durationFrames": 898,
-      "start": 156.633333,
-      "end": 186.566667,
+      "start": 160.333333,
+      "end": 190.266667,
       "transcript": "Grown-ups, open Account and choose View progress under Parent Dashboard. Enter your parent password to view reports. Choose Alex and the last thirty days to see both games. Alex solved three puzzles in each game. That’s six altogether. The first guess counts too. Six correct answers out of seven gives us eighty-six percent accuracy. The calendar shows when Alex played. Ask which puzzle felt easier the second time."
     },
     {
       "id": "parents",
       "title": "Weekly reports for parents",
       "description": "Choose what to practice and control optional emails.",
-      "startFrame": 5597,
+      "startFrame": 5708,
       "durationFrames": 847,
-      "start": 186.566667,
-      "end": 214.8,
+      "start": 190.266667,
+      "end": 218.5,
       "transcript": "Choose a skill to see the games behind it. Pick one to practice together. Want a summary? Open Weekly email settings. Emails start off. Check the box, then choose a day, time, and time zone. Select the profiles to include, and save your preferences. Preview report shows the last seven full days. Here’s Alex’s math session. To stop the emails, clear the box and save again."
     },
     {
       "id": "closing",
       "title": "Your turn!",
       "description": "Start with one puzzle or the hub’s daily pair.",
-      "startFrame": 6444,
+      "startFrame": 6555,
       "durationFrames": 393,
-      "start": 214.8,
-      "end": 227.9,
+      "start": 218.5,
+      "end": 231.6,
       "transcript": "Ready for your turn? Try a bonus puzzle, or ask a grown-up to set up your profile. Pick one game in the hub and see what you notice. I’ll see you there!"
     }
   ]

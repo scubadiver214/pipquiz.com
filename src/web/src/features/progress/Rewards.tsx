@@ -25,9 +25,7 @@ export function StudioProgress({
   stars,
   threshold,
   tracks,
-  showMeter = false,
 }: {
-  showMeter?: boolean;
   stars: number;
   threshold: number;
   tracks: string[];
@@ -36,7 +34,7 @@ export function StudioProgress({
   const left = Math.max(0, threshold - stars);
   return (
     <p>
-      {showMeter && threshold > 0 && (
+      {threshold > 0 && (
         <progress className={styles.meter} value={Math.min(stars, threshold)} max={threshold}
           aria-label="Stars toward Avatar Studio" />
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { storyHints } from "../story/hints";
 import { trackActivity } from "../reports/activity";
 import { createGameEvents } from "../pip/gameEvents";
@@ -59,7 +59,21 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const [paused, changePause] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+  const celebration = useRef<(() => void) | null>(null);
+  const activeRun = useRef<AbortSignal | null>(null);
+  const finishCelebration = useCallback(() => {
+    const resolve = celebration.current;
+    celebration.current = null;
+    resolve?.();
+  }, []);
   const session = useRef("");
+  const held = useRef(false);
+  const [motionHeld, setMotionHeld] = useState(false);
+  const [motionControl] = useState(() => (value: boolean) => {
+    held.current = value;
+    setMotionHeld(value);
+  });
   const seq = useRef(1);
   const best = useRef(previousBest);
   const pending = useRef<Action | null>(null);
@@ -67,6 +81,7 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
 
   useEffect(() => {
     const controller = new AbortController();
+    activeRun.current = controller.signal;
     async function start() {
       try {
         const res = await post("", { activityId, level }, controller.signal);
@@ -99,12 +114,18 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     return () => {
       clearTimeout(timer);
       controller.abort();
+      finishCelebration();
+      session.current = "";
+      pending.current = null;
+      locked.current = false;
       game.exit();
     };
-  }, [activityId, level, run, game]);
+  }, [activityId, level, run, game, finishCelebration]);
 
   function restart() {
     pending.current = null;
+    finishCelebration();
+    setCelebrating(false);
     session.current = "";
     setItem(null);
     setStars(null);
@@ -116,15 +137,15 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     setRun((n) => n + 1);
   }
 
-  async function complete(path: string, stars: number) {
-    await post(path + "complete");
+  function finishLevel(stars: number) {
     game.complete(best.current > 0 && stars > best.current);
     best.current = Math.max(best.current, stars);
     setStars(stars);
   }
 
-  async function submit(action: Action) {
-    if (locked.current) return false;
+  async function submit(action: Action, onHint?: (text: string) => void) {
+    const signal = activeRun.current;
+    if (locked.current || !signal || signal.aborted || !session.current) return false;
     locked.current = true;
     setBusy(true);
     setError("");
@@ -139,46 +160,70 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
         if (!progression || current.hints === 0) {
           const res = await post(path + "hint", action.body);
           hint = (await res.json()).hint;
+          if (signal.aborted) return false;
           seq.current++;
         }
         game.hint();
-        setMessage(progression?.[Math.min(current.hints, progression.length - 1)] ?? hint);
+        const text = progression?.[Math.min(current.hints, progression.length - 1)] ?? hint;
+        setMessage(text);
         setTurn((n) => n + 1);
         setFeedback("think");
+        onHint?.(text);
       } else if (action.kind === "attempts") {
         if (game.snapshot().event !== "ANSWER_SUBMITTED") game.submit();
         const res = await post(path + "attempts", action.body);
         const data: Attempt<Config> = await res.json();
+        if (signal.aborted) return false;
         seq.current++;
-        game.answer(data.correct, data.item);
-        setItem(data.item);
-        setTurn((n) => n + 1);
+        game.answer(data.correct, data.correct ? undefined : data.item);
         setFeedback(data.correct ? "cheer" : "oops");
         setMessage(data.coaching);
+        if (data.correct) {
+          const wait = new Promise<void>((resolve) => { celebration.current = resolve; });
+          setCelebrating(true);
+          // Save a cleared level as soon as the answer is accepted, while Pip celebrates.
+          if (data.levelCleared) {
+            pending.current = { kind: "complete", stars: data.stars };
+            const [saved] = await Promise.allSettled([post(path + "complete"), wait]);
+            if (signal.aborted) return false;
+            if (saved.status === "rejected") throw saved.reason;
+          } else {
+            await wait;
+            if (signal.aborted) return false;
+          }
+          setCelebrating(false);
+          if (data.item) game.present(data.item);
+        }
+        setItem(data.item);
+        setTurn((n) => n + 1);
         if (!data.correct && data.item?.renderer === "sequence") {
           const body = { seq: seq.current };
           pending.current = { kind: "hint", body };
           await post(path + "hint", body);
+          if (signal.aborted) return false;
           seq.current++;
           game.hint();
           setMessage("Watch again");
         }
-        if (data.levelCleared) {
-          pending.current = { kind: "complete", stars: data.stars };
-          await complete(path, data.stars);
-        }
+        if (data.levelCleared) finishLevel(data.stars);
       } else {
-        await complete(path, action.stars);
+        await post(path + "complete");
+        if (signal.aborted) return false;
+        finishLevel(action.stars);
       }
       pending.current = null;
       return true;
     } catch (e) {
+      if (signal.aborted) return false;
+      setCelebrating(false);
       if (e instanceof PlayError && [401, 403, 404, 409, 410].includes(e.status)) pending.current = null;
       setError(e instanceof PlayError ? e.message : "Could not reach the activity. Try that turn again.");
       return false;
     } finally {
-      locked.current = false;
-      setBusy(false);
+      if (!signal.aborted) {
+        locked.current = false;
+        setBusy(false);
+      }
     }
   }
 
@@ -189,7 +234,10 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     feedback,
     message,
     error,
-    busy,
+    busy: busy || motionHeld,
+    motionControl,
+    celebrating,
+    finishCelebration,
     paused,
     game,
     setPaused: (value: boolean) => {
@@ -197,8 +245,8 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
       changePause(value);
     },
     restart,
-    attempt: (response: object) => submit({ kind: "attempts", body: { seq: seq.current, response } }),
-    hint: () => submit({ kind: "hint", body: { seq: seq.current } }),
+    attempt: (response: object) => held.current ? Promise.resolve(false) : submit({ kind: "attempts", body: { seq: seq.current, response } }),
+    hint: (onHint?: (text: string) => void) => submit({ kind: "hint", body: { seq: seq.current } }, onHint),
     retry: () => (pending.current ? submit(pending.current) : restart()),
   };
 }

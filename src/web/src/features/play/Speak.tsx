@@ -21,9 +21,10 @@ type Props = {
   hintParts?: readonly (string | number)[];
   hintOnly?: boolean;
   hintAudio?: ReturnType<typeof useHintAudio>;
+  onReplayHint?: (text: string, button: HTMLButtonElement) => void;
 };
 
-export default function Speak({ parts, playerId, preview, autoHint, turn, hintAudio, hintParts, hintOnly, rating }: Props) {
+export default function Speak({ parts, playerId, preview, autoHint, turn, hintAudio, hintParts, hintOnly, rating, onReplayHint }: Props) {
   const label = hintOnly ? "Read hint again" : preview ? "Preview voice" : "Speak";
   const [status, setStatus] = useState<"idle" | "speaking" | "failed">("idle");
   const active = useRef<AbortController | null>(null);
@@ -46,6 +47,10 @@ export default function Speak({ parts, playerId, preview, autoHint, turn, hintAu
 
   const readHint = useEffectEvent((text: string) => {
     if (!hintAudio?.requested.current) return;
+    if (onReplayHint) {
+      hintAudio.requested.current = false;
+      return;
+    }
     hintAudio.requested.current = false;
     void play(hintParts ?? [text], hintAudio.context.current);
   });
@@ -121,12 +126,17 @@ export default function Speak({ parts, playerId, preview, autoHint, turn, hintAu
   const replayParts = hintParts ?? (autoHint ? [autoHint] : parts);
   return <>
     <button type="button"
-      onClick={() => active.current ? active.current.abort() : void play(hintOnly ? replayParts : parts)}
+      data-teaching-launch={hintOnly && onReplayHint ? "" : undefined}
+      onClick={(event) => {
+        if (active.current) active.current.abort();
+        else if (hintOnly && autoHint && onReplayHint) onReplayHint(autoHint, event.currentTarget);
+        else void play(hintOnly ? replayParts : parts);
+      }}
       aria-label={status === "speaking" ? "Stop speaking" : label}>
       {status === "speaking" ? "Stop" : label}
     </button>
     {!hintOnly && autoHint && status !== "speaking" && (
-      <button type="button" onClick={() => void play(replayParts)}>Read hint again</button>
+      <button type="button" data-teaching-launch={onReplayHint ? "" : undefined} onClick={(event) => onReplayHint ? onReplayHint(autoHint, event.currentTarget) : void play(replayParts)}>Read hint again</button>
     )}
     {rating && autoHint && <HintFeedback location={rating} hint={autoHint} />}
     {status === "failed" && <span role="status">Couldn’t play the voice. Tap {label} to try again.</span>}

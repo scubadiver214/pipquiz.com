@@ -39,7 +39,7 @@ internal static class PatternEndpoints
             var wins = await conn.QueryAsync<string>(
                 "SELECT result::text FROM pattern_finishes WHERE child_id=@player ORDER BY finished_at, seed",
                 new {player}, tx);
-            var save = current.Json is null ? new Checkpoint(1,false,false,false,null)
+            var save = current.Json is null ? new Checkpoint(1,true,false,false,null)
                 : JsonSerializer.Deserialize<Checkpoint>(current.Json, JsonSerializerOptions.Web);
             await tx.CommitAsync(ct);
             return Results.Ok(new { current.Revision, save, wins = wins.Select(json => JsonSerializer.Deserialize<JsonElement>(json)) });

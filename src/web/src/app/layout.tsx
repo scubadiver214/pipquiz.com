@@ -1,8 +1,4 @@
-import { siteDesign } from "@/server/siteDesign";
-import { NoriContext } from "@/components/nori/DesignContext";
-import DesignSync from "@/components/nori/DesignSync";
 import "@/components/nori/design.css";
-import { isNori } from "@/server/design";
 import PipProvider from "@/features/pip/PipProvider";
 import QueryProvider from "@/components/QueryProvider";
 import type { Metadata } from "next";
@@ -20,17 +16,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const nori = await isNori();
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" data-design={nori ? "nori" : undefined} className={fontVariables}>
+    <html lang="en" className={fontVariables}>
       <body>
-        {siteDesign() === "compare" && <DesignSync nori={nori} />}
         <SiteThemeProvider>
           <QueryProvider>
-            <NoriContext value={nori}>
-              <PipProvider>{children}</PipProvider>
-            </NoriContext>
+            <PipProvider>{children}</PipProvider>
           </QueryProvider>
         </SiteThemeProvider>
       </body>
