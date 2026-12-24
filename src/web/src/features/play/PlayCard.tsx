@@ -63,7 +63,7 @@ export function PlayCardBody<Config>({
       onClickCapture={(event) => {
         if (
           event.target instanceof Element &&
-          event.target.closest("[data-request-hint]") &&
+          event.target.closest("[data-request-hint], [data-teaching-launch]") &&
           (storySteps || !event.target.closest("[data-pip-coach]"))
         )
           hintAudio.prepare();
