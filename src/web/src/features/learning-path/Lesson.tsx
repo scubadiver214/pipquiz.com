@@ -89,10 +89,10 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
     setConfirmed(true);
     setModel(!finished && !state.paused && state.turn%5===0 && !turnActions.some(a=>a.kind==="choose" || a.kind==="hint" || a.kind==="start"));
   };
-  return <section className={styles.card}><p>Look twice with Pip</p>
+  return <section className={styles.card}><header className={styles.lessonHeader}><a className="n-action" href="/hub">← Back to games</a><span>Look twice with Pip</span></header>
     <Visit child={id} run={state.run}/>
-    {returning && spoken && <ReadAloud text={recap} label="Hear my recap"/>}
-    <PathMap lessons={state.lessons} turn={state.turn}/>
+
+    {(!model || finished || celebrate) && <PathMap lessons={state.lessons} turn={state.turn}/>}
     {!confirmed ? <><PencilKid look={avatar ?? starter} size={80}/><h1>It’s {name}’s turn</h1><p>{recap}</p>
       {spoken && <ReadAloud text={recap} label="Hear my recap"/>}
       <button disabled={blocked} onClick={intro}>That’s me</button> <Link href="/hub?choose=1">Switch player</Link></>
@@ -108,16 +108,23 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
       {finished ? <p>{new Date(previous!.at).toLocaleDateString()} · You used the card in {state.lessons.map(id=>stops[id]).join(", ")}.</p>
       : <button onClick={() => {setCelebrate(false);setModel(true);setDemoMessage("");}}>Next lesson: {stops[state.lessons[lesson]]}</button>}</>
     : state.paused ? <><h1>Take a break, {name}.</h1><p>{state.turn%5} of 5 done.</p><button disabled={blocked} onClick={() => act("resume")}>{bookmark(state)}</button></>
-    : model ? <><h1>{stops[state.lessons[lesson]]}: watch, then try</h1>
-      <p>Pause. Look at the rule. Choose. Pip sees {board.icons[0]} on the card and chooses {board.icons[0]}.</p>
-      {spoken && <ReadAloud text={"Pip sees a "+board.labels[0]+" and chooses the matching "+board.labels[0]+"."}/>}
-      <p>{warmup ? "Warm-up" : "Your practice card"}: {board.icons[practiceTarget]} · {board.labels[practiceTarget]}</p>
-      {[0,1].map(i=><button key={i} disabled={blocked} onClick={()=>{if(warmup) act("warmup-answer",i);setDemoMessage(i===practiceTarget ? "That matches! Ready to play?" : "Look at the card and try again.");}}>{board.icons[i]} {board.labels[i]}</button>)}
+    : model ? <><h1>Which one matches Pip’s card?</h1>
+      {spoken && <ReadAloud text={"Pip’s card shows " + board.labels[practiceTarget] + ". Tap the one that matches."} label="Listen"/>}
+      <div className={styles.rule}>Pip’s card<strong aria-hidden="true">{board.icons[practiceTarget]}</strong>{board.labels[practiceTarget]}</div>
+      <div className={styles.choices}>{[0,1].map(i =>
+        <button key={i} disabled={blocked} onClick={() => {
+          if (warmup) act("warmup-answer", i);
+          else if (i === practiceTarget) act("start");
+          setDemoMessage(i === practiceTarget ? "" : "Look at Pip’s card. Try the other one.");
+        }}>
+          <b aria-hidden="true">{board.icons[i]}</b>{board.labels[i]}
+        </button>)}</div>
       <p role="status">{demoMessage}</p>
-      {!warmup && previousEvidence.supported>=3 && <button disabled={blocked} onClick={()=>act("warmup")}>Try an easier warm-up</button>}
-      <button disabled={blocked} onClick={()=>act("easier")}>Use two choices</button>
-      <button disabled={blocked} onClick={()=>act("harder")}>{previousEvidence.independent===5 ? "Try a harder round" : "Use three choices"}</button>
-      <button disabled={blocked} onClick={()=>act("start")}>Start {stops[state.lessons[lesson]]}</button></>
+      {warmup && turnActions.some(a => a.kind === "warmup-answer" && a.choice === practiceTarget) &&
+        <button disabled={blocked} onClick={()=>act("start")}>That matches! Let’s play</button>}
+      {!warmup && previousEvidence.supported >= 3 && <button disabled={blocked} onClick={()=>act("warmup")}>Try an easier warm-up</button>}
+      {previousEvidence.independent === 5 && !turnActions.some(a => a.kind === "harder") &&
+        <button disabled={blocked} onClick={()=>act("harder")}>Try a harder round</button>}</>
     : <><h1>{board.instruction}</h1><p>Turn {state.turn%5+1} of 5 · Pause. Look at the rule. Choose.</p>
       {spoken && <ReadAloud text={board.instruction+" Pause. Look at the rule. Choose."}/>}
       <div className={styles.rule}>Rule card<strong aria-label={board.labels[state.target]}>{board.icons[state.target]}</strong></div>
@@ -129,6 +136,6 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
       <button disabled={blocked} onClick={() => act("pause")}>Pause</button></>}
     <p role="status">{message}</p>
     {blocked && message && <button onClick={() => window.location.reload()}>Reload and retry</button>}
-    <p><a href="/hub">Done for now</a> · <Link href={"/account/learning-path?child="+id}>Show my grown-up</Link></p>
+    <p><Link href={"/account/learning-path?child="+id}>Show my grown-up</Link></p>
   </section>;
 }

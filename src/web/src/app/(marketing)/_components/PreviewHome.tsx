@@ -126,9 +126,9 @@ function Questions() {
   );
 }
 
-type Props = { audience: Audience; start: string; catalog: ReactNode };
+type Props = { audience: Audience; start: string; resume?: ReactNode; catalog: ReactNode };
 
-export default function PreviewHome({ start, audience, catalog }: Props) {
+export default function PreviewHome({ start, audience, catalog, resume }: Props) {
   return (
     <div className={styles.home}>
       <section className={styles.hero} aria-labelledby="hero-title">
@@ -141,6 +141,7 @@ export default function PreviewHome({ start, audience, catalog }: Props) {
               about ten minutes a day, with room to try again.
             </p>
             <div className={styles.actions}>
+              {resume}
               <Link className="n-action" href={start}>{actions[audience]} <Icon name="arrowRight" size={16} /></Link>
               <a className={styles.more} href="#activities">Explore games</a>
             </div>

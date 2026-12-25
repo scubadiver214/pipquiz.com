@@ -5,7 +5,7 @@ using PipQuiz.Api.Play.Rewards;
 
 namespace PipQuiz.Api.Play;
 
-internal sealed record StartRequest(string? ActivityId, int Level);
+internal sealed record StartRequest(string? ActivityId, int Level, Guid? ResumeSessionId = null);
 internal sealed record PictureChange(string ItemId);
 internal sealed record AttemptRequest(int Seq, JsonElement Response);
 

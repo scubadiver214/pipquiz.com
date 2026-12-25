@@ -1421,6 +1421,9 @@ test("a family can start from the hub and continue the saved turn on another vis
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({width, height: 900});
     await expect(page.getByRole("link", {name: "Set up with a grown-up"})).toBeVisible();
+    const sections = await page.locator("main h2").allTextContents();
+    expect(sections.indexOf("All games")).toBe(0);
+    expect(sections.indexOf("Bonus games")).toBeLessThan(sections.indexOf("Start a learning path"));
     expect(await page.locator("html, main, main section").evaluateAll(nodes =>
       nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
   }
@@ -1428,10 +1431,15 @@ test("a family can start from the hub and continue the saved turn on another vis
   await unlock(page, family.password);
   await page.getByRole("button", {name: "Start this path"}).click();
   await page.getByRole("button", {name: "That’s me"}).click();
-  await page.getByRole("button", {name: "Start Find it"}).click();
+  await expect(page.getByRole("heading", {name: "Which one matches Pip’s card?"})).toBeVisible();
+  await page.getByRole("button", {name: "circle", exact: true}).click();
+  await expect(page.getByText("Look at Pip’s card. Try the other one.")).toBeVisible();
+  await page.getByRole("button", {name: "triangle", exact: true}).click();
   await expect(page.getByText(/^Turn 1 of 5/)).toBeVisible();
-  await page.getByRole("link", {name: "Done for now"}).click();
-  await page.getByRole("link", {name: "Continue where you left off"}).click();
+  await page.getByRole("link", {name: "← Back to games"}).click();
+  await expect(page.getByRole("heading", {name: "Today for Alex"})).toBeVisible();
+  await expect(page.getByRole("region", {name: "Your progress"})).toBeVisible();
+  await page.getByRole("link", {name: "Continue guided lesson"}).click();
   await page.getByRole("button", {name: "Ask Pip"}).click();
   const hint = page.getByText(/^Pip says: look for/);
   await expect(hint).toBeVisible();
@@ -1447,10 +1455,34 @@ test("a family can start from the hub and continue the saved turn on another vis
     const home = await second.newPage();
     await home.goto("/hub?choose=1");
     await home.getByRole("button", {name: "Play as Alex"}).click();
-    await home.getByRole("link", {name: "Continue where you left off"}).click();
+    await home.getByRole("link", {name: "Continue guided lesson"}).click();
     await expect(home.getByText(savedHint, {exact:true})).toBeVisible();
     await expect(home.getByText(/^Turn 1 of 5/)).toBeVisible();
   } finally {
     await second.close();
+  }
+});
+
+test("home and hub resume Shape Shop on problem two without a guided path", async ({page, family, browser, baseURL}) => {
+  expect(family.alex).toBeTruthy();
+  await page.goto("/play/shapes?level=1");
+  const board = page.locator("[data-game-board]");
+  await board.getByRole("button", {name:"triangle", exact:true}).click();
+  await expect(board.getByRole("img", {name:"square", exact:true})).toBeVisible();
+  const cookies = await page.context().cookies();
+  await page.close();
+  const returned = await browser.newContext({baseURL});
+  try {
+    await returned.addCookies(cookies);
+    const home = await returned.newPage();
+    for (const route of ["/", "/hub"]) {
+      await home.goto(route);
+      const resume = home.getByRole("link", {name:/Continue where I left off.*Shape Shop.*problem 2/i});
+      await expect(resume).toHaveAttribute("href", /^\/play\/shapes\?level=1&resume=[a-f0-9-]+$/);
+      await resume.click();
+      await expect(home.locator("[data-game-board]").getByRole("img", {name:"square", exact:true})).toBeVisible();
+    }
+  } finally {
+    await returned.close();
   }
 });

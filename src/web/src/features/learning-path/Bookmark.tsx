@@ -10,7 +10,7 @@ export default function Bookmark({child,path}:{child:string;path:PathState}) {
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
   const label = path.actions.length && path.turn < path.lessons.length * 5
-    ? "Continue where you left off" : bookmark(path);
+    ? "Continue guided lesson" : bookmark(path);
   if (!path.paused) return <Link className="n-action" href={href} prefetch={false}>{label}</Link>;
   async function resume() {
     setBusy(true);

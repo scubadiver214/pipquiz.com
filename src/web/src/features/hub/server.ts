@@ -4,6 +4,7 @@ import { getSessionCookieHeader } from "@/features/auth/session";
 import { type Child } from "@/features/children/server";
 
 type Hub = {
+  resume?: { sessionId: string; activityId: string; level: number; problem: number } | null;
   child: Child;
   plan: { activityId: string; title: string; href: string; done: boolean }[];
   activities: { activityId: string; title: string; bestStars: number; levelsCleared: number }[];

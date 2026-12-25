@@ -28,3 +28,5 @@
 }
 .familyLinks { margin-top: .75rem; }
 .familyLinks a { margin: 0; }
+
+.lessonHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }

@@ -167,7 +167,7 @@ it("keeps interactive guidance child-paced and separate from ordinary playback a
   expect(page).toContain("Start over");
   expect(page).not.toMatch(/Listen|Pause|Next step|two|>2</i);
   expect(coinWalkthrough(spec, [0, 1]).line).toContain("Choose your answer in the game");
-  expect(renderToStaticMarkup(<Lesson spec={spec} guided reduced narration />)).toContain("Listen");
+  expect(renderToStaticMarkup(<Lesson spec={spec} guided reduced narration />)).not.toContain("Listen");
   expect(renderToStaticMarkup(<Lesson spec={spec} guided practice reduced narration />)).toContain(">Play<");
   expect(renderToStaticMarkup(<Lesson spec={{ ...spec, reveal: true }} guided reduced narration />)).toBe("");
 });

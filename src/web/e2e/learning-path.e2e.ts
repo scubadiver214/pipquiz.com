@@ -18,7 +18,7 @@ test("an acknowledged first attempt and hint survive closing the browser, and al
     await first.goto("/account/learning-path?child="+id);
     await first.getByRole("button",{name:"Start this path"}).click();
     await first.getByRole("button",{name:"That’s me"}).click();
-    await first.getByRole("button",{name:"Start Find it"}).click();
+    await first.getByRole("button",{name:"triangle",exact:true}).click();
     const rule = await first.locator("strong[aria-label]").getAttribute("aria-label");
     const choices = first.locator("button").filter({has:first.locator("b")});
     const wrong = (await choices.allTextContents()).find(label=>!label.includes(rule!))!;
@@ -34,7 +34,7 @@ test("an acknowledged first attempt and hint survive closing the browser, and al
       expect((await second.request.post("/api/children/"+id+"/select")).ok()).toBeTruthy();
       const page = await second.newPage();
       await page.goto("/hub");
-      await page.getByRole("link",{name:"Continue where you left off"}).click();
+      await page.getByRole("link",{name:"Continue guided lesson"}).click();
       await expect(page.getByText("Pip says: look for "+rule+".")).toBeVisible();
       await second.setOffline(true);
       await page.getByRole("button",{name:"Ask Pip"}).click();
@@ -53,19 +53,21 @@ test("an acknowledged first attempt and hint survive closing the browser, and al
         if (i===12) {
           await page.getByRole("button",{name:"Pause",exact:true}).click();
           await expect(page.getByRole("heading",{name:"Take a break, Maya."})).toBeVisible();
-          await page.getByRole("link",{name:"Done for now"}).click();
+          await page.getByRole("link",{name:"← Back to games"}).click();
           await expect(page.getByText("Sort it · 2 of 5 turns done")).toBeVisible();
-          await page.getByText("All Games",{exact:true}).click();
+          await expect(page.getByRole("heading", {name: "Today for Maya"})).toBeVisible();
+          await expect(page.getByRole("region", {name: "Your progress"})).toBeVisible();
           const before=await (await second.request.get(route)).json();
           await page.goto("/play/shapes");
           await page.goto("/hub");
           expect((await (await second.request.get(route)).json()).revision).toBe(before.revision);
-          await page.getByRole("button",{name:"Continue where you left off"}).click();
+          await page.getByRole("button",{name:"Continue guided lesson"}).click();
           await expect(page.getByRole("heading",{name:"Tap the matching basket."})).toBeVisible();
         }
         if (i>0 && i%5===0) {
           await page.getByRole("button",{name:/Next lesson:/}).click();
-          await page.getByRole("button",{name:/^Start /}).click();
+          await expect(page.getByRole("heading",{name:"Which one matches Pip’s card?"})).toBeVisible();
+          await page.getByRole("button").filter({has:page.locator("b")}).nth(1).click();
         }
         const target = await page.locator("strong[aria-label]").getAttribute("aria-label");
         const saved = page.waitForResponse(r=>r.url().endsWith("/actions") && r.request().method()==="POST");

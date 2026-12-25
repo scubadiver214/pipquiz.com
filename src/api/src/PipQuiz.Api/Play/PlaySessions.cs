@@ -75,6 +75,8 @@ internal sealed class PlaySessions(
             SELECT * FROM sessions WHERE child_id = @childId AND activity_id = @activityId
                 AND level = @level AND status = 'active'
             """, key, tx);
+        if (request.ResumeSessionId is Guid expected && session?.Id != expected)
+            return Problem(409, "That saved game is no longer in progress. Go back to your games.");
         var level = catalog.Find(request.ActivityId, session?.AgeBand ?? band, request.Level);
         if (level is null) return MissingLevel();
         var now = clock.GetUtcNow().UtcDateTime;

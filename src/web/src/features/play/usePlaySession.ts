@@ -85,9 +85,15 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     activeRun.current = controller.signal;
     async function start() {
       try {
-        const res = await post("", { activityId, level }, controller.signal);
+        const url = new URL(window.location.href);
+        const resumeSessionId = url.searchParams.get("resume");
+        const res = await post("", { activityId, level, resumeSessionId }, controller.signal);
         const data: Start<Config> = await res.json();
         if (controller.signal.aborted) return;
+        if (resumeSessionId) {
+          url.searchParams.delete("resume");
+          window.history.replaceState(window.history.state, "", url);
+        }
         session.current = data.sessionId;
         seq.current = Number(res.headers.get("X-Play-Next-Seq"));
         game.start(data.item, {

@@ -1,3 +1,5 @@
+import { getHub } from "@/features/hub/server";
+import ContinueGame from "@/features/hub/ContinueGame";
 import Catalog from "@/features/catalog/Catalog";
 import PreviewHome from "./_components/PreviewHome";
 import { getSession } from "@/features/auth/session";
@@ -15,5 +17,6 @@ export default async function HomePage() {
   const audience = !parent ? "guest" : !parent.emailVerified ? "parent" : playing ? "verified" : "setup";
   const start = !parent ? "/register" : playing ? "/hub" : parent.emailVerified ? "/hub?choose=1" : "/account";
 
-  return <PreviewHome start={start} audience={audience} catalog={<Catalog start={start} />} />;
+  const resume = playing ? (await getHub())?.resume : null;
+  return <PreviewHome resume={resume && <ContinueGame game={resume}/>} start={start} audience={audience} catalog={<Catalog start={start} />} />;
 }

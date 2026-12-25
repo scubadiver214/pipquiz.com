@@ -17,7 +17,7 @@ export default function Catalog({ start, activities }: { start: string; activiti
     <section id="activities" aria-labelledby="activity-grid" className={styles.catalog} data-hub={!!activities}>
       <div className={activities ? undefined : "n-wrap"}>
         <div className={styles.toolbar}>
-          <h2 className="n-title" id="activity-grid">{activities ? "All activities" : "Explore the games"}</h2>
+          <h2 className="n-title" id="activity-grid">{activities ? "All games" : "Explore the games"}</h2>
           <input className="n-field" type="search" aria-label="Search games by title or skill" placeholder="Search games or skills"
             value={query} onChange={event => search(event.target.value)} />
         </div>

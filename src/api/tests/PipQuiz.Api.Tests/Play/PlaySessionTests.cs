@@ -176,6 +176,32 @@ public sealed class PlaySessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Hub_points_to_yesterdays_unfinished_game_for_only_that_child()
+    {
+        var (client, _) = await Player("10.25.8.1");
+        var (other, _) = await Player("10.25.8.2");
+        async Task<JsonElement> StartShapes() => await Json(await client.PostAsJsonAsync(Sessions,
+            new { activityId = "shapes", level = 1 }));
+        var start = await StartShapes();
+        var id = start.GetProperty("sessionId").GetGuid();
+        var second = (await Json(await Attempt(client, id, 1, "b"))).GetProperty("item");
+        clock.Now += TimeSpan.FromDays(1);
+        var bookmark = (await Json(await client.GetAsync("/api/hub"))).GetProperty("resume");
+        Assert.Equal("shapes", bookmark.GetProperty("activityId").GetString());
+        Assert.Equal(1, bookmark.GetProperty("level").GetInt32());
+        Assert.Equal(2, bookmark.GetProperty("problem").GetInt32());
+        Assert.Equal(JsonValueKind.Null, (await Json(await other.GetAsync("/api/hub"))).GetProperty("resume").ValueKind);
+        var savedId = bookmark.GetProperty("sessionId").GetGuid();
+        Assert.Equal(id, savedId);
+        var resumeRequest = new { activityId = "shapes", level = 1, resumeSessionId = savedId };
+        Assert.Equal(HttpStatusCode.Conflict, (await other.PostAsJsonAsync(Sessions, resumeRequest)).StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await Json(await other.GetAsync("/api/hub"))).GetProperty("resume").ValueKind);
+        var resumed = await Json(await client.PostAsJsonAsync(Sessions, resumeRequest));
+        Assert.Equal(id, resumed.GetProperty("sessionId").GetGuid());
+        Assert.True(JsonElement.DeepEquals(second, resumed.GetProperty("item")));
+    }
+
+    [Fact]
     public async Task Expired_attempt_resumes_same_session_and_foreign_players_cannot_write()
     {
         var (client, _) = await Player("10.25.0.2");

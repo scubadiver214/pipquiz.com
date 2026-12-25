@@ -1,7 +1,6 @@
-import PencilKid, { starter } from "@/features/avatar/PencilKid";
+import ContinueGame from "@/features/hub/ContinueGame";
 import Bookmark from "@/features/learning-path/Bookmark";
 import { stops } from "@/features/learning-path/model";
-import PathMap from "@/features/learning-path/Map";
 import { pathEnabled, getPath } from "@/features/learning-path/server";
 import { getSession } from "@/features/auth/session";
 import { Suspense } from "react";
@@ -67,17 +66,17 @@ async function Hub({ searchParams }: Props) {
   const reviewUrl = "/account/learning-path?child=" + hub.child.id;
   const path = eligible ? await getPath(hub.child.id) : null;
   const offer = (await searchParams).skipWatch ? null : await getPlayer(hub.child.id);
-  if (path) return <div className={styles.hub}><h1>{hub.child.displayName}’s path</h1>
-    <PencilKid look={hub.avatar ?? starter} size={72}/><section className="n-card"><h2>Look twice with Pip</h2><p>{stops[path.lessons[Math.min(path.lessons.length-1,Math.floor(path.turn/5))]]} · {path.turn === path.lessons.length*5 ? 5 : path.turn%5} of 5 turns done</p>
-        <PathMap lessons={path.lessons} turn={path.turn}/>{session?.childMode ? <Bookmark child={hub.child.id} path={path}/> : <Link className="n-action" href={reviewUrl}>Open {hub.child.displayName}’s saved path</Link>}</section>
-
-    <Link href="/hub?choose=1">Switch player</Link>
-    {offer?.available && <VisitOffer id={offer.id} first={offer.first}/>}
-    <details><summary>All Games</summary><Catalog start="/hub" activities={hub.activities}/><BonusSection/></details></div>;
+  const lesson = path && Math.min(path.lessons.length - 1, Math.floor(path.turn / 5));
   return (
-    <Today hub={hub} pathSetup={eligible && <section className="n-card">
+    <Today hub={hub} pathAction={hub.resume && <ContinueGame game={hub.resume}/>}
+      pathSetup={path && lesson != null ? <section id="learning-path" className="n-card">
+      <h2>Your learning path: Look twice with Pip</h2>
+      <p>Lesson {lesson + 1} of {path.lessons.length}. Playing other games won’t change your place.</p>
+      <p>{stops[path.lessons[lesson]]} · {path.turn === path.lessons.length * 5 ? 5 : path.turn % 5} of 5 turns done</p>
+      {session?.childMode ? <Bookmark child={hub.child.id} path={path}/> : <Link className="n-action" href={reviewUrl}>Open {hub.child.displayName}’s saved path</Link>}
+    </section> : eligible && <section id="learning-path" className="n-card">
       <h2>Start a learning path</h2>
-      <p>Play five short lessons with Pip. Your place is saved after each turn, even if you come back another day.</p>
+      <p>Pick any game above, or follow five short lessons with Pip. Start the path with a grown-up once. Return here to continue your guided lesson.</p>
       <Link className="n-action" href={reviewUrl}>Set up with a grown-up</Link>
     </section>} offer={offer?.available && <VisitOffer id={offer.id} first={offer.first} />}>
       <Catalog start="/hub" activities={hub.activities} />
