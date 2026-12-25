@@ -433,10 +433,11 @@
   .collection li { width: 40px; height: 38px; }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 900px) {
   .main:has(> [data-pip-coach]) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(45%, 29rem);
+    width: min(calc(100% - 2rem), 84rem);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: .75rem;
     align-content: start;
     align-items: start;

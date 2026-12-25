@@ -108,6 +108,9 @@
     gap: .5rem;
     padding: .5rem 0 0 var(--pip-lane);
   }
+  [data-bonus-board] > .coach[data-expanded="true"]:has([data-inline="true"]) {
+    padding-inline-start: 0;
+  }
   [data-pip-play] > .coach .identity {
     grid-area: 1 / 1;
     text-align: left;
