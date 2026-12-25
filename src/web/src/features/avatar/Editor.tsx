@@ -24,9 +24,13 @@ const colors: Record<string, string> = {
   "#F15F25": "Orange",
   "#6754E9": "Purple",
 };
+const partNames: Record<string, string> = {
+  smile: "Smile", wink: "Wink", freckles: "Freckles", surprised: "Surprised",
+  tiger: "Tiger stripes", blush: "Rosy cheeks",
+};
 function StudioForm({ studio, childId }: { studio: Studio; childId: string }) {
   const { parts, costs, studioOnly: exclusive } = studio.partsCatalog;
-  const [look, setLook] = useState(studio.current ?? starter);
+  const [look, setLook] = useState({ ...starter, ...studio.current });
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   async function save() {
@@ -49,50 +53,52 @@ function StudioForm({ studio, childId }: { studio: Studio; childId: string }) {
       <div className={styles.preview}>
         <PencilKid look={look} size={160} />
       </div>
-      <StudioProgress stars={studio.stars} tracks={studio.tracks} threshold={studio.studioStars} />
-      {(Object.keys(parts) as (keyof Appearance)[]).map((key) => (
-        <fieldset key={key} disabled={saving}>
-          <legend>{key[0].toUpperCase() + key.slice(1)}</legend>
-          <div className={styles.parts}>
-            {parts[key].map((code) => {
-              const studioOnly = exclusive.includes(code);
-              const locked = studioOnly && !studio.studioUnlocked;
-              const cost = costs[code];
-              const earned = studio.cosmetics.includes(code) || studio.stars >= cost;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={look[key] === code}
-                  disabled={locked || Boolean(cost && !earned)}
-                  style={
-                    colors[code]
-                      ? { background: code, color: code === "#6754E9" ? "white" : "#16161F" }
-                      : undefined
-                  }
-                  onClick={() => {
-                    setLook({ ...look, [key]: code });
-                    setMessage("");
-                  }}
-                >
-                  {colors[code] ?? code.split("-").reverse().join(" ")}
-                  {locked && <small>Studio</small>}
-                  {cost && !earned && <small>{cost} stars</small>}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ))}
-      <div className={styles.row} data-pip-avoid>
-        <button className={styles.primary} disabled={saving} onClick={() => void save()}>
-          Save avatar
-        </button>
-        <Link href="/hub" prefetch={false}>
-          Back to hub
-        </Link>
+      <div className={styles.avatarControls}>
+        <StudioProgress stars={studio.stars} tracks={studio.tracks} threshold={studio.studioStars} />
+        {(Object.keys(parts) as (keyof Appearance)[]).map((key) => (
+          <fieldset key={key} disabled={saving}>
+            <legend>{key === "paint" ? "Face paint" : key[0].toUpperCase() + key.slice(1)}</legend>
+            <div className={styles.parts}>
+              {parts[key].map((code) => {
+                const studioOnly = exclusive.includes(code);
+                const locked = studioOnly && !studio.studioUnlocked;
+                const cost = costs[code];
+                const earned = studio.cosmetics.includes(code) || studio.stars >= cost;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-pressed={look[key] === code}
+                    disabled={locked || Boolean(cost && !earned)}
+                    style={
+                      colors[code]
+                        ? { background: code, color: code === "#6754E9" ? "white" : "#16161F" }
+                        : undefined
+                    }
+                    onClick={() => {
+                      setLook({ ...look, [key]: code });
+                      setMessage("");
+                    }}
+                  >
+                    {partNames[code] ?? colors[code] ?? code.split("-").reverse().join(" ")}
+                    {locked && <small>Studio</small>}
+                    {cost && !earned && <small>{cost} stars</small>}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+        <div className={styles.row} data-pip-avoid>
+          <button className={styles.primary} disabled={saving} onClick={() => void save()}>
+            Save avatar
+          </button>
+          <Link href="/hub" prefetch={false}>
+            Back to hub
+          </Link>
+        </div>
+        <p role="status">{message}</p>
       </div>
-      <p role="status">{message}</p>
     </section>
   );
 }

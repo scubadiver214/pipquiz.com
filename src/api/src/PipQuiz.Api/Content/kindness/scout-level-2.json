@@ -7,7 +7,7 @@
     {
       "id": "kindness-scout-2-1",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "You want to post a team lunch photo. One person declines. What would you do? Choose one way to respond.",
       "hint": "Sharing a photo needs everyone’s permission.",
       "config": {
         "scene": "You want to post a team lunch photo. One person declines.",
@@ -39,7 +39,7 @@
     {
       "id": "kindness-scout-2-2",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "You hear a rumor about why a friend gets a different lunch. What would you do? Choose one way to respond.",
       "hint": "Stop the rumor without asking for private details.",
       "config": {
         "scene": "You hear a rumor about why a friend gets a different lunch.",
@@ -71,7 +71,7 @@
     {
       "id": "kindness-scout-2-3",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "One teammate keeps interrupting another during planning. What would you do? Choose one way to respond.",
       "hint": "Restore the interrupted turn and leave room for both.",
       "config": {
         "scene": "One teammate keeps interrupting another during planning.",

@@ -237,6 +237,7 @@ function Session({ storageKey, player, signedIn, motionEnabled }: Props) {
         )}
         {screen === "home" && (
           <Home
+            playerId={player?.id}
             game={game}
             onChange={(options) => save({ ...game, options })}
             learn={() => setScreen("tutorial")}

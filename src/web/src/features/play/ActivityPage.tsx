@@ -1,3 +1,4 @@
+import GameInstructions from "./GameInstructions";
 import PageIntro from "@/components/nori/PageIntro";
 import GameArt from "../catalog/GameArt";
 import Icon from "../../components/Icon";
@@ -50,10 +51,10 @@ export default async function ActivityPage({
   if (!res.ok) throw new Error(`Could not load activity levels (${res.status}).`);
   const { levels, title, startingLevel = 1 }: { title: string; levels: Level[]; startingLevel?: number } = await res.json();
   const { level } = await searchParams;
+  const player = (await getChildren())?.children.find(c => c.active);
+  if (!player) redirect("/hub?choose=1");
   if (level !== undefined) {
     const selected = levels.find((l) => String(l.level) === level && l.unlocked);
-    const player = (await getChildren())?.children.find((c) => c.active);
-    if (!player) redirect("/hub?choose=1");
     if (!selected)
       return (
         <section className={styles.levels}>
@@ -89,6 +90,7 @@ export default async function ActivityPage({
         art={<GameArt id={activity} />}
         caption={cleared ? `${cleared} of ${levels.length} levels cleared. Choose a level.` : "Choose a level."}
       />
+      <GameInstructions activity={activity} playerId={player.id} />
       <PipDock />
       <ol>
         {orderedLevels.map((l) => {

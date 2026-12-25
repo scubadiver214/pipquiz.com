@@ -215,17 +215,21 @@
   border-color: transparent;
 }
 :global(html:root) .page .primary:disabled { background: var(--n-muted); }
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.preview svg { width: min(10rem, 18dvh); height: auto; }
+.avatarControls { min-width: 0; }
+.avatarControls :is(button, a) { scroll-margin-top: calc(18dvh + 2rem); }
 @media (min-width: 768px) {
-  :global(html:root) .page .card:has(.preview) {
+  .card:has(.avatarControls) {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr);
     align-items: start;
+    gap: 24px;
   }
-  :global(html:root) .preview + p { align-self: center; }
-  :global(html:root) .page fieldset:first-of-type,
-  :global(html:root) .page .row,
-  :global(html:root) .page p[role="status"] { grid-column: 1 / -1; }
 }
 
 .meter {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import GameInstructions from "../play/GameInstructions";
 import VoiceSpeedSetting from "../play/VoiceSpeedSetting";
 import Icon from "@/components/Icon";
 import { Pip } from "../bonus/Pip";
@@ -13,6 +14,7 @@ function supportsProducts(tier: Tier) {
 }
 
 type HomeProps = {
+  playerId?: string;
   game: Game;
   onChange: (options: Options) => void;
   play: () => void;
@@ -20,7 +22,7 @@ type HomeProps = {
   discard: () => void;
 };
 
-export function Home({ game, onChange, play, learn, discard }: HomeProps) {
+export function Home({ playerId, game, onChange, play, learn, discard }: HomeProps) {
   const { round, options } = game;
   const { tier, operation, timed } = options;
   const multiply = operation === "multiply";
@@ -35,10 +37,7 @@ export function Home({ game, onChange, play, learn, discard }: HomeProps) {
           Pips Math <span>Puzzle</span>
         </h1>
         <ExampleArt multiply={multiply} />
-        <p>
-          {multiply ? "Multiply" : "Add"} two tiles. Tap the {multiply ? "product" : "sum"}.<br />
-          Collect your answers for the Pip Finale!
-        </p>
+        <GameInstructions activity={multiply ? "pipsMultiply" : "pipsAdd"} playerId={playerId} />
         <button className={styles.textButton} onClick={learn}>
           How to play <Icon name="arrowRight" size={16} />
         </button>

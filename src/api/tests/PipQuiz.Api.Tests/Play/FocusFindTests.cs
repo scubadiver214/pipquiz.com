@@ -26,7 +26,7 @@ public sealed class FocusFindTests(PipQuizDbFixture db)
         string[] targets = band == "sprout"
             ? ["sun", "fish", "leaf", "butterfly", "moon", "crab"]
             : ["star-dim", "spiral", "maple", "star", "spiral", "seedling"];
-        var early = await client.PostAsJsonAsync("/api/play/sessions", new { activityId = "focus", level = 2 });
+        var early = await client.PostAsJsonAsync("/api/play/sessions", new { activityId = "focus", level = 3 });
         Assert.Equal(HttpStatusCode.Forbidden, early.StatusCode);
 
         for (var level = 1; level <= 3; level++)
@@ -35,6 +35,19 @@ public sealed class FocusFindTests(PipQuizDbFixture db)
             var session = await Read(start);
             var id = session.GetProperty("sessionId").GetGuid();
             var item = session.GetProperty("item");
+            for (var change = 0; change < 3; change++)
+            {
+                var replacement = await Read(await client.PostAsJsonAsync($"/api/play/sessions/{id}/pictures",
+                    new { itemId = item.GetProperty("id").GetString() }));
+                Assert.NotEqual(item.GetProperty("prompt").GetString(), replacement.GetProperty("prompt").GetString());
+                if (change == 0)
+                {
+                    var stale = await client.PostAsJsonAsync($"/api/play/sessions/{id}/attempts",
+                        new { seq = 1, response = new { index = 0, itemId = item.GetProperty("id").GetString() } });
+                    Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+                }
+                item = replacement;
+            }
             var seq = 1;
             for (var n = 0; n < 3; n++)
             {

@@ -36,10 +36,14 @@ export default function FocusPlay({ level, hasNextLevel, child, bestStars, motio
       </nav>
       <PlayCard motionEnabled={motionPilot} child={child} title="Focus Find" play={play}>
         {item && <>
+          <button disabled={play.busy} onClick={() => {
+            setRevealedItem(null);
+            void play.changePictures();
+          }}>Change pictures</button>
           {before && <p>Look at the pictures, then press Ready.</p>}
           <PictureGrid key={item.id} cells={before ?? item.config.cells}
             preview={Boolean(before)} busy={play.busy} prompt={item.prompt}
-            onPick={index => { restoreFocus.current = true; void play.attempt({ index }); }} />
+            onPick={index => { restoreFocus.current = true; void play.attempt({ index, itemId: item.id }); }} />
           {before && <button data-focus-entry onClick={() => {
             restoreFocus.current = true;
             setRevealedItem(item.id);

@@ -221,7 +221,11 @@ test("family demo, separate progress, private scoreboard and avatar gate", async
   await page.reload();
   await expect(page.getByRole("link", { name: /Focus Find.*3 stars/ })).toBeVisible();
   await page.goto("/avatar");
-  await expect(page.getByRole("button", { name: /wink/i })).toBeDisabled();
+  const face = page.getByRole("button", { name: "Wink", exact: true });
+  const preview = page.getByRole("img", { name: "Pencil avatar" }).first();
+  const smile = await preview.innerHTML();
+  await face.click();
+  await expect.poll(() => preview.innerHTML()).not.toBe(smile);
   await page.getByRole("button", { name: "captain hat" }).click();
   const save = page.getByRole("button", { name: "Save avatar" });
   await expect(page.locator("[data-pose]")).toBeVisible();
@@ -243,6 +247,7 @@ test("family demo, separate progress, private scoreboard and avatar gate", async
   await save.click();
   await expect(page.getByText("Your avatar is saved.")).toBeVisible();
   await page.reload();
+  await expect(face).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "captain hat" })).toHaveAttribute("aria-pressed", "true");
   expect(
     (await page.request.post("/api/children/" + family.sam + "/select", { data: {} })).ok(),
@@ -274,7 +279,7 @@ test("family demo, separate progress, private scoreboard and avatar gate", async
   await page.goto("/scoreboard");
   await expect(page.getByRole("heading", { name: "Alex" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sam" })).toBeVisible();
-  expect((await page.request.put("/api/avatar", { data: { ...starter, face: "wink" } })).status()).toBe(403);
+  expect((await page.request.put("/api/avatar", { data: { ...starter, hat: "crown" } })).status()).toBe(403);
   expect(
     (await page.request.put("/api/avatar", { data: { ...starter, color: "#3DB7FF" } })).ok(),
   ).toBeTruthy();
@@ -1303,4 +1308,93 @@ test("Shape Shop replays an animated clue without charging another hint", async 
     await page.setViewportSize({ width, height: 850 });
     await fits(page);
   }
+});
+
+test("avatar and game feedback works on phones, tablets and desktops", async ({ page, family }) => {
+  expect(family.alex).toBeTruthy();
+  await page.goto("/avatar");
+  const preview = page.locator("section svg[aria-label='Pencil avatar']");
+  const wink = page.getByRole("button", { name: "Wink", exact: true });
+  await expect(wink).toBeEnabled();
+  const smile = await preview.innerHTML();
+  await wink.click();
+  await expect.poll(() => preview.innerHTML()).not.toBe(smile);
+  await page.getByRole("button", { name: "Tiger stripes" }).click();
+  const glasses = page.getByRole("button", { name: "round glasses" });
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    await glasses.scrollIntoViewIfNeeded();
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    await glasses.click();
+    await fits(page);
+  }
+  await page.getByRole("button", { name: "Save avatar" }).click();
+  await expect(page.getByText("Your avatar is saved.")).toBeVisible();
+  await page.reload();
+  await expect(wink).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Tiger stripes" })).toHaveAttribute("aria-pressed", "true");
+  await expect(glasses).toHaveAttribute("aria-pressed", "true");
+
+  await page.goto("/play/focus");
+  const instruction = page.getByText("Find the picture that fits the clue. Look at every row before you choose.");
+  await expect(instruction).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(instruction.locator("..")).toHaveCSS("background-color", "rgb(73, 50, 138)");
+  const speak = page.getByRole("button", { name: "Speak", exact: true });
+  for (const target of [speak.locator("span"), speak]) {
+    await target.click();
+    await expect(page.getByRole("button", { name: "Stop speaking" })).toBeVisible();
+    await expect(speak).toBeVisible();
+    await expect(page.getByText(/Couldn’t play the voice/)).toHaveCount(0);
+  }
+  await page.getByRole("link", { name: /Odd one out/ }).click();
+  for (const target of ["fish", "leaf", "sun"]) {
+    await page.getByRole("button", { name: "Change pictures" }).click();
+    await expect(page.getByRole("heading", { name: "Find the " + target + "." })).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp("^" + target + ",", "i") })).toBeVisible();
+  }
+  const attempt = page.waitForResponse(r => r.url().endsWith("/attempts"));
+  await page.getByRole("button", { name: /^Sun,/ }).click();
+  expect((await (await attempt).json()).correct).toBe(true);
+  await page.goto("/play/math?level=1");
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    const sum = page.locator("[class*='calculation']").first();
+    await expect(sum).toHaveText("8+5?");
+    const operands = await sum.locator("span").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    expect(operands[0].bottom).toBeLessThanOrEqual(operands[1].top + 1);
+    expect(operands[0].right).toBe(operands[1].right);
+    await fits(page);
+  }
+  await page.goto("/play/pencil?level=1");
+  const canvas = page.getByRole("application");
+  await canvas.scrollIntoViewIfNeeded();
+  const rect = (await canvas.boundingBox())!;
+  const x = (n: number) => rect.x + rect.width * n / 100;
+  const y = (n: number) => rect.y + rect.height * n / 100;
+  const cdp = await page.context().newCDPSession(page);
+  for (const input of ["touch", "mouse"]) {
+    await expect(page.getByRole("button", { name: "Hint me" })).toBeEnabled();
+    if (input === "touch") {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x(10), y: y(75) }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x(90), y: y(75) }] });
+    } else {
+      await page.mouse.move(x(10), y(75));
+      await page.mouse.down();
+      await page.mouse.move(x(90), y(75));
+    }
+    const line = canvas.locator("polyline");
+    await expect(line).toHaveAttribute("points", /.+ .+/);
+    const endX = await line.evaluate(node => {
+      const { points } = node as SVGPolylineElement;
+      return points.getItem(points.numberOfItems - 1).x;
+    });
+    expect(endX).toBeLessThan(16);
+    const miss = page.waitForResponse(r => r.url().endsWith("/attempts"));
+    if (input === "touch") await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    else await page.mouse.up();
+    expect((await (await miss).json()).correct).toBe(false);
+  }
+  await cdp.detach();
+  await page.goto("/play/kindness?level=1");
+  await expect(page.getByRole("heading", { name: /sandwich.*What would you do/ })).toBeVisible();
 });

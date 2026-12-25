@@ -40,6 +40,7 @@ public sealed class FamilyTests(PipQuizDbFixture db)
             var result = await a.PutAsJsonAsync("/api/avatar", look);
             Assert.Equal(expected, result.StatusCode);
         }
+        await Save(wink);
         await Save(smile);
         await Save(smile with { ChildId = other }, HttpStatusCode.Forbidden);
         await using var conn = new NpgsqlConnection(db.ConnectionString);
@@ -79,9 +80,9 @@ public sealed class FamilyTests(PipQuizDbFixture db)
             INSERT INTO progress SELECT @alex, skill, level, 3, 1, now(), now() FROM
                 (VALUES ('math',2),('math',3),('memory',1),('memory',2),('memory',3),('focus',1),('focus',2)) AS seed(skill,level)
             """,new { alex });
-        await Save(wink, HttpStatusCode.Forbidden);
+        await Save(smile with { Hat = "crown" }, HttpStatusCode.Forbidden);
         await conn.ExecuteAsync("UPDATE progress SET activity_id='kindness',best_stars=2 WHERE child_id=@alex AND activity_id='focus' AND level=1",new { alex });
-        await Save(wink, HttpStatusCode.Forbidden);
+        await Save(smile with { Hat = "crown" }, HttpStatusCode.Forbidden);
         await conn.ExecuteAsync("UPDATE progress SET best_stars=3 WHERE child_id=@alex AND activity_id='kindness'",new { alex });
         await Save(wink);
         Assert.Equal("wink",(await a.GetFromJsonAsync<JsonElement>("/api/hub")).GetProperty("avatar").GetProperty("face").GetString());

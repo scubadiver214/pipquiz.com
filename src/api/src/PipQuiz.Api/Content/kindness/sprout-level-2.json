@@ -7,7 +7,7 @@
     {
       "id": "kindness-sprout-2-1",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Two people reach for the last roll. Both want some. What would you do? Choose one way to respond.",
       "hint": "Suggest a plan that works for both.",
       "config": {
         "scene": "Two people reach for the last roll. Both want some.",
@@ -39,7 +39,7 @@
     {
       "id": "kindness-sprout-2-2",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "You bump a tray and spill juice on a friend’s book. What would you do? Choose one way to respond.",
       "hint": "Take responsibility and offer a repair.",
       "config": {
         "scene": "You bump a tray and spill juice on a friend’s book.",
@@ -71,7 +71,7 @@
     {
       "id": "kindness-sprout-2-3",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Jo is telling a story. You remember a funny detail. What would you do? Choose one way to respond.",
       "hint": "Let the speaker finish first.",
       "config": {
         "scene": "Jo is telling a story. You remember a funny detail.",

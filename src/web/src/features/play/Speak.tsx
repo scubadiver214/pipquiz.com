@@ -133,6 +133,7 @@ export default function Speak({ parts, playerId, preview, autoHint, turn, hintAu
         else void play(hintOnly ? replayParts : parts);
       }}
       aria-label={status === "speaking" ? "Stop speaking" : label}>
+      {label === "Speak" && status !== "speaking" && <span aria-hidden="true">📣 </span>}
       {status === "speaking" ? "Stop" : label}
     </button>
     {!hintOnly && autoHint && status !== "speaking" && (

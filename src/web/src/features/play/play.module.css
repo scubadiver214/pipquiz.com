@@ -150,3 +150,24 @@
 }
 
 .card[data-motion-card]:not(:has(> [data-pip-coach])) .problem { max-width: 42rem; margin-inline: auto; }
+
+:global(html:root) .instructions,
+:global(html:root) .problem h1:has([data-pip-point="problem"]) {
+  background: #49328a;
+  color: white;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+:global(html:root) .instructions { margin-block: 1rem; }
+:global(html:root) div.instructions > p { color: white; margin: 0 0 .75rem; }
+:global(html:root) .instructions button {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 0;
+  border-radius: 2rem;
+  background: white;
+  color: #39246e;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}

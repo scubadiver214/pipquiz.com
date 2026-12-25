@@ -1,4 +1,9 @@
 {
+  "instructions-979bf9bd5842.mp3": {
+    "0.7": "instructions-6c9c2ca206c7.mp3",
+    "0.85": "instructions-01dea885f76c.mp3",
+    "1.2": "instructions-7a2a10b51e94.mp3"
+  },
   "_sample-a515fa57a0d2.mp3": {
     "0.7": "_sample-456800997da4.mp3",
     "0.85": "_sample-29f0ae645254.mp3",
@@ -14,20 +19,20 @@
     "0.85": "hands-b218204eb99e.mp3",
     "1.2": "hands-e23412322718.mp3"
   },
-  "kindness-8b4f404e964e.mp3": {
-    "0.7": "kindness-037b5c2ce620.mp3",
-    "0.85": "kindness-1de9f893baa7.mp3",
-    "1.2": "kindness-ecf605316996.mp3"
+  "kindness-187fb7c58392.mp3": {
+    "0.7": "kindness-5ef271444efd.mp3",
+    "0.85": "kindness-bb8b70867d55.mp3",
+    "1.2": "kindness-f3ae12dc760f.mp3"
   },
   "logic-97fa1d779269.mp3": {
     "0.7": "logic-08830d5b80a2.mp3",
     "0.85": "logic-431c1c83f467.mp3",
     "1.2": "logic-a0d33d0bd073.mp3"
   },
-  "math-b2b3e188f1fe.mp3": {
-    "0.7": "math-1ec4c99906c1.mp3",
-    "0.85": "math-9ca9a2149038.mp3",
-    "1.2": "math-80e98e70febb.mp3"
+  "math-acb92ee08151.mp3": {
+    "0.7": "math-12d2c951d111.mp3",
+    "0.85": "math-8cbc4e100077.mp3",
+    "1.2": "math-43f93f2f8f25.mp3"
   },
   "memory-7faa046c772c.mp3": {
     "0.7": "memory-f0b9bd120479.mp3",

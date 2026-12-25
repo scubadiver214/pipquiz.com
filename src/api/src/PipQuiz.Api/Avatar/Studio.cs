@@ -6,7 +6,8 @@ using System.Text.Json.Serialization;
 namespace PipQuiz.Api.Avatar;
 
 internal sealed record Appearance(string Face, string Hat, string Color, string Cape, string Sticker,
-    string Glasses, string Template, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ChildId = null);
+    string Glasses, string Template, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ChildId = null,
+    string Paint = "none");
 
 internal sealed record Studio(int Stars, int Clears, int StudioStars, string[] Tracks, string[] Badges,
     string[] Cosmetics, Appearance? Avatar)
@@ -39,14 +40,15 @@ internal sealed record Studio(int Stars, int Clears, int StudioStars, string[] T
     private static readonly Dictionary<string, string[]> Parts = new()
     {
         ["color"] = ["#FFD23F", "#3DB7FF", "#F15F25", "#6754E9"],
-        ["face"] = ["smile", "wink", "freckles"],
+        ["face"] = ["smile", "wink", "freckles", "surprised"],
+        ["paint"] = ["none", "tiger", "blush"],
         ["hat"] = ["none", "hat-captain", "bow", "crown"],
         ["cape"] = ["none", "cape-blue"],
         ["sticker"] = ["none", "sticker-star"],
-        ["glasses"] = ["none", "glasses-star"],
+        ["glasses"] = ["none", "glasses-round", "glasses-star"],
         ["template"] = ["none", "template-pencil"]
     };
-    private static readonly string[] StudioOnly = ["wink", "freckles", "bow", "crown", "template-pencil"];
+    private static readonly string[] StudioOnly = ["bow", "crown", "template-pencil"];
 
     public object PartsCatalog => new { parts = Parts, costs = Costs, studioOnly = StudioOnly };
     public Appearance? Current => Avatar;
@@ -55,7 +57,7 @@ internal sealed record Studio(int Stars, int Clears, int StudioStars, string[] T
     {
         if (!Parts["face"].Contains(a.Face) || !Parts["hat"].Contains(a.Hat) || !Parts["color"].Contains(a.Color) ||
             !Parts["cape"].Contains(a.Cape) || !Parts["sticker"].Contains(a.Sticker) ||
-            !Parts["glasses"].Contains(a.Glasses) || !Parts["template"].Contains(a.Template))
+            !Parts["paint"].Contains(a.Paint) || !Parts["glasses"].Contains(a.Glasses) || !Parts["template"].Contains(a.Template))
             return Results.Problem(statusCode: 400, title: "Choose a part from the studio");
         if (!StudioUnlocked && new[] { a.Face, a.Hat, a.Template }.Any(StudioOnly.Contains))
             return Results.Problem(statusCode: 403, title: "Keep playing to open the studio");

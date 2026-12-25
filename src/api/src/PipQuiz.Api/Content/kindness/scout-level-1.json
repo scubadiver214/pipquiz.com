@@ -7,7 +7,7 @@
     {
       "id": "kindness-scout-1-1",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "A classmate says they want to eat quietly today. What would you do? Choose one way to respond.",
       "hint": "Honor the request without guessing why.",
       "config": {
         "scene": "A classmate says they want to eat quietly today.",
@@ -39,7 +39,7 @@
     {
       "id": "kindness-scout-1-2",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Your table earns praise for an idea Kai suggested in private. What would you do? Choose one way to respond.",
       "hint": "Recognize the work and ask before speaking for Kai.",
       "config": {
         "scene": "Your table earns praise for an idea Kai suggested in private.",
@@ -71,7 +71,7 @@
     {
       "id": "kindness-scout-1-3",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "You promised to help clear trays but must catch your bus. What would you do? Choose one way to respond.",
       "hint": "Offer a specific way to keep the work fair.",
       "config": {
         "scene": "You promised to help clear trays but must catch your bus.",

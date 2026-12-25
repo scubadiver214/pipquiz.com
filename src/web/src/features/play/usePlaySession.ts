@@ -45,6 +45,7 @@ async function post(path: string, body?: unknown, signal?: AbortSignal) {
 type Action =
   | { kind: "attempts"; body: { seq: number; response: object } }
   | { kind: "hint"; body: { seq: number } }
+  | { kind: "pictures"; body: { itemId: string } }
   | { kind: "complete"; stars: number };
 
 export function usePlaySession<Config>(activityId: string, level = 1, previousBest = 0) {
@@ -152,7 +153,16 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
     pending.current = action;
     const path = "/" + session.current + "/";
     try {
-      if (action.kind === "hint") {
+      if (action.kind === "pictures") {
+        const res = await post(path + "pictures", action.body, signal);
+        const next: PlayItem<Config> = await res.json();
+        if (signal.aborted) return false;
+        game.present(next);
+        setItem(next);
+        setTurn(n => n + 1);
+        setFeedback("idle");
+        setMessage("");
+      } else if (action.kind === "hint") {
         const current = game.snapshot();
         const progression = storyHints(current.question?.id);
         let hint = current.question?.hint ?? "";
@@ -245,6 +255,7 @@ export function usePlaySession<Config>(activityId: string, level = 1, previousBe
       changePause(value);
     },
     restart,
+    changePictures: () => item && !held.current && submit({ kind: "pictures", body: { itemId: item.id } }),
     attempt: (response: object) => held.current ? Promise.resolve(false) : submit({ kind: "attempts", body: { seq: seq.current, response } }),
     hint: (onHint?: (text: string) => void) => submit({ kind: "hint", body: { seq: seq.current } }, onHint),
     retry: () => (pending.current ? submit(pending.current) : restart()),

@@ -1,5 +1,6 @@
 "use client";
 
+import GameInstructions from "../play/GameInstructions";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Logo from "@/components/Logo";
@@ -281,7 +282,7 @@ export default function Lab({
                 <Pip size={170} />
                 <Target puzzle={generate(1, 52)} />
               </div>
-              <p>Turn the tiles. Match the picture.</p>
+              <GameInstructions activity="pattern" playerId={player?.id} />
               <button className={styles.light} onClick={() => tutorial(true)}>
                 How to play <Icon name="arrowRight" />
               </button>

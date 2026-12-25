@@ -125,6 +125,30 @@ internal sealed class PlaySessions(
         conn.QuerySingleOrDefaultAsync<string>("SELECT age_band FROM children WHERE id = @id AND household_id = @householdId FOR UPDATE",
             new { child.Id, child.HouseholdId }, tx);
 
+    public async Task<IResult> ChangePictures(HttpContext http, Guid id, string itemId)
+    {
+        var child = await http.ActiveChildAsync(source, http.RequestAborted);
+        if (child is null) return SelectChild();
+        await using var conn = await source.OpenConnectionAsync(http.RequestAborted);
+        await using var tx = await conn.BeginTransactionAsync(http.RequestAborted);
+        await LockChild(conn, tx, child);
+        var session = await conn.QuerySingleOrDefaultAsync<Session>("SELECT * FROM sessions WHERE id=@id FOR UPDATE", new { id }, tx);
+        if (CheckOwner(session, child) is { } error) return error;
+        var now = clock.GetUtcNow().UtcDateTime;
+        if (session!.ActivityId != "focus" || session.Status != "active" || session.ExpiresAt <= now)
+            return Problem(409, "Open Focus Find again.");
+        var level = catalog.Find("focus", session.AgeBand, session.Level)!;
+        var current = session.Current(level);
+        if (current.Id == itemId)
+        {
+            current = level.Items[(Array.IndexOf(level.Items, current) + 1) % level.Items.Length];
+            await conn.ExecuteAsync("UPDATE sessions SET node_id=@node, item_shown_at=@now WHERE id=@id",
+                new { node = current.Id, now, id }, tx);
+        }
+        await tx.CommitAsync();
+        return Results.Ok(current);
+    }
+
     public async Task<IResult> Complete(HttpContext http, Guid id)
     {
         var child = await http.ActiveChildAsync(source, http.RequestAborted);
@@ -166,6 +190,9 @@ internal sealed class PlaySessions(
 
         var level = catalog.Find(session.ActivityId, session.AgeBand, session.Level)!;
         var item = session.Current(level);
+        if (session.ActivityId == "focus" && kind == "attempt" && response.TryGetProperty("itemId", out var shown)
+            && (shown.ValueKind != JsonValueKind.String || shown.GetString() != item.Id))
+            return Problem(409, "The pictures changed. Open this board again.");
         var correct = false;
         object result;
         if (kind == "hint")
@@ -202,6 +229,8 @@ internal sealed class PlaySessions(
             index++;
             if (score.NextNodeId is not null)
                 next = level.Items.Single(i => i.Id == score.NextNodeId);
+            else if (session.ActivityId == "focus" && index < level.Items.Length)
+                next = level.Items[(Array.IndexOf(level.Items, item) + 1) % level.Items.Length];
             else if (session.NodeId is null && index < level.Items.Length)
                 next = level.Items[index];
             else
@@ -216,7 +245,7 @@ internal sealed class PlaySessions(
                 item_shown_at = CASE WHEN @cleared THEN item_shown_at ELSE @now END,
                 status = CASE WHEN @cleared THEN 'completed' ELSE 'active' END,
                 completed_at = CASE WHEN @cleared THEN @now END WHERE id = @id
-            """, new { session.Id, index, node = score.Correct ? score.NextNodeId : score.RetryNodeId ?? session.NodeId,
+            """, new { session.Id, index, node = score.Correct ? (session.ActivityId == "focus" ? next?.Id : score.NextNodeId) : score.RetryNodeId ?? session.NodeId,
                 miss = score.Correct ? 0 : 1, now, cleared }, tx);
         if (cleared)
         {

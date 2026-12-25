@@ -1,5 +1,6 @@
 export const starter = {
   face: "smile",
+  paint: "none",
   hat: "none",
   color: "#FFD23F",
   cape: "none",
@@ -7,9 +8,9 @@ export const starter = {
   glasses: "none",
   template: "none",
 };
-export type Appearance = typeof starter;
+export type Appearance = Omit<typeof starter, "paint"> & { paint?: string };
 export default function PencilKid({ look, size = 132 }: { look: Appearance; size?: number }) {
-  const { face, hat, color, cape, sticker, glasses, template } = look;
+  const { face, paint, hat, color, cape, sticker, glasses, template } = look;
   return (
     <svg
       role="img"
@@ -33,11 +34,14 @@ export default function PencilKid({ look, size = 132 }: { look: Appearance; size
       <ellipse cx="80" cy="80" rx="36" ry="29" fill="#fff3d6" />
       <path d="M66 72v5" strokeWidth="7" />
       <path d={face === "wink" ? "M88 76l9-3" : "M94 72v5"} strokeWidth={face === "wink" ? 4 : 7} />
-      <path d="M72 88Q80 98 88 88" fill="none" />
+      {face === "surprised" ? <ellipse cx="80" cy="90" rx="5" ry="7" fill="#66394a" /> : <path d="M72 88Q80 98 88 88" fill="none" />}
+      {paint === "blush" && <g fill="#eb8892" stroke="none"><ellipse cx="58" cy="85" rx="7" ry="4" /><ellipse cx="102" cy="85" rx="7" ry="4" /></g>}
+      {paint === "tiger" && <path d="m48 76 12 5-12 2m64-7-12 5 12 2M70 55l5 10 2-10m7 0 2 10 5-10" fill="#be6526" stroke="none" />}
       {face === "freckles" && (
         <path d="M55 83h1m5 4h1m1-5h1M96 83h1m5 4h1m1-5h1" stroke="#ae5224" strokeWidth="3" />
       )}
-      {glasses !== "none" && (
+      {glasses === "glasses-round" && <g fill="none"><circle cx="65" cy="75" r="10" /><circle cx="95" cy="75" r="10" /><path d="M75 75q5-5 10 0" /></g>}
+      {glasses === "glasses-star" && (
         <g fill="none">
           <path d="M66 59L71 69L82 70L74 78L76 89L66 84L56 89L58 78L50 70L61 69Z M94 59L99 69L110 70L102 78L104 89L94 84L84 89L86 78L78 70L89 69Z" />
         </g>

@@ -6,6 +6,7 @@ using PipQuiz.Api.Play.Rewards;
 namespace PipQuiz.Api.Play;
 
 internal sealed record StartRequest(string? ActivityId, int Level);
+internal sealed record PictureChange(string ItemId);
 internal sealed record AttemptRequest(int Seq, JsonElement Response);
 
 internal static class PlayEndpoints
@@ -47,6 +48,8 @@ internal static class PlayEndpoints
                 && seq.ValueKind == JsonValueKind.Number && seq.TryGetInt32(out var value)
                 ? play.Write(http, id, value, body, "hint")
                 : Task.FromResult(Problem(400, "A hint needs a sequence number.")));
+        writes.MapPost("/{id:guid}/pictures", (Guid id, PictureChange request, HttpContext http, PlaySessions play) =>
+            play.ChangePictures(http, id, request.ItemId));
         writes.MapPost("/{id:guid}/complete", (Guid id, HttpContext http, PlaySessions play) =>
             play.Complete(http, id));
     }

@@ -60,6 +60,9 @@ def script(text):
 
 
 def lines():
+    instructions = WEB / "src/features/play/instructions.json"
+    for text in json.loads(instructions.read_text()).values():
+        yield "instructions", text
     for path in sorted(CONTENT.glob("*/*.json")):
         for item in json.loads(path.read_text())["items"]:
             yield path.parent.name, item["prompt"]

@@ -7,7 +7,7 @@
     {
       "id": "kindness-scout-3-1",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "You joked about a friend’s cooking. They tell you it hurt. What would you do? Choose one way to respond.",
       "hint": "Acknowledge the impact and name what you will change.",
       "config": {
         "scene": "You joked about a friend’s cooking. They tell you it hurt.",
@@ -39,7 +39,7 @@
     {
       "id": "kindness-scout-3-2",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "A club vote leaves a member without a lunch they can eat. What would you do? Choose one way to respond.",
       "hint": "Include everyone without demanding personal details.",
       "config": {
         "scene": "A club vote leaves a member without a lunch they can eat.",
@@ -71,7 +71,7 @@
     {
       "id": "kindness-scout-3-3",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Two friends disagree about who should lead lunch cleanup. Both ask you to take sides. What would you do? Choose one way to respond.",
       "hint": "Propose a process both can use again.",
       "config": {
         "scene": "Two friends disagree about who should lead lunch cleanup. Both ask you to take sides.",

@@ -7,7 +7,7 @@
     {
       "id": "kindness-sprout-1-1",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "A friend offers half a sandwich. You already ate. What would you do? Choose one way to respond.",
       "hint": "Decline without judging their lunch.",
       "config": {
         "scene": "A friend offers half a sandwich. You already ate.",
@@ -39,7 +39,7 @@
     {
       "id": "kindness-sprout-1-2",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Sam saved a seat for you. You promised to sit with Lee. What would you do? Choose one way to respond.",
       "hint": "Keep your promise and include Sam.",
       "config": {
         "scene": "Sam saved a seat for you. You promised to sit with Lee.",
@@ -71,7 +71,7 @@
     {
       "id": "kindness-sprout-1-3",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Someone is about to clear your plate. You’re still eating. What would you do? Choose one way to respond.",
       "hint": "Explain what you still need.",
       "config": {
         "scene": "Someone is about to clear your plate. You’re still eating.",

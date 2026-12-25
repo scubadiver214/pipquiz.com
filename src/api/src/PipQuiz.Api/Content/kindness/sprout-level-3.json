@@ -7,7 +7,7 @@
     {
       "id": "kindness-sprout-3-1",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "A new classmate eats alone. You don’t know if they want company. What would you do? Choose one way to respond.",
       "hint": "Give them a choice without drawing attention.",
       "config": {
         "scene": "A new classmate eats alone. You don’t know if they want company.",
@@ -39,7 +39,7 @@
     {
       "id": "kindness-sprout-3-2",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "A friend asks you to trade food after you already said no. What would you do? Choose one way to respond.",
       "hint": "Keep your boundary clear and kind.",
       "config": {
         "scene": "A friend asks you to trade food after you already said no.",
@@ -71,7 +71,7 @@
     {
       "id": "kindness-sprout-3-3",
       "renderer": "manners",
-      "prompt": "What could you say?",
+      "prompt": "Your team forgot to save a plate for the helper. What would you do? Choose one way to respond.",
       "hint": "Include the helper and offer a solution.",
       "config": {
         "scene": "Your team forgot to save a plate for the helper.",

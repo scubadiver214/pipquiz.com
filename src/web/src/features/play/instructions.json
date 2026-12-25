@@ -1,0 +1,15 @@
+{
+  "pipsAdd": "Add two tiles. Tap the tile that shows their sum. Collect your answers for the Pip Finale!",
+  "pipsMultiply": "Multiply two tiles. Tap the tile that shows their product. Collect your answers for the Pip Finale!",
+  "pattern": "Match the picture with your tiles. Choose a tile, turn it, and tap its spot.",
+  "focus": "Find the picture that fits the clue. Look at every row before you choose.",
+  "hands": "Help your hands follow the pattern. Look at the sides, then tap them as the clue asks.",
+  "kindness": "Help a friend at the table. Read what happened, then choose a kind way to respond.",
+  "logic": "Solve the puzzle. Look for a pattern or follow the path to the star.",
+  "math": "Count the pirate's treasure. Look at the numbers, then choose the answer.",
+  "memory": "Remember the flower pattern. Watch first, then tap the flowers in the same order.",
+  "pencil": "Trace the purple path. Start at the dot and drag along the line.",
+  "shapes": "Solve the shape puzzle. Look at the shapes, then choose the answer that fits.",
+  "stopgo": "Follow the clue. Look carefully before you tap. If it says to wait, keep still.",
+  "story": "Help Pip finish the story. Read what happens, then follow the clue."
+}

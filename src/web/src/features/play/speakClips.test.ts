@@ -2,12 +2,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { difficulty } from "../pips/engine";
+import instructions from "./instructions.json";
 import clips from "./speakClips.json";
 import { patternClue } from "../pattern-lab/play";
 import { storyHints } from "../story/hints";
 import { speeds, voiceFile } from "./voiceSpeed";
 
 test("every authored game prompt has a bundled Speak clip", () => {
+  for (const text of Object.values(instructions)) expect(Object.hasOwn(clips, text), text).toBe(true);
   const content = "../api/src/PipQuiz.Api/Content";
   for (const dir of readdirSync(content, { withFileTypes: true })) {
     if (!dir.isDirectory()) continue;

@@ -4,7 +4,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import type { GameProps } from "../play/ActivityPage";
 import { Game, type BoardProps } from "../play/Game";
 import ui from "../play/activities.module.css";
-type Point = [number, number];
+import { advance, type Point } from "./trace";
 type Trace = { points: Point[]; closed: boolean };
 function Canvas({
   config: { points, closed },
@@ -15,12 +15,13 @@ function Canvas({
 }: BoardProps<Trace> & { calm: boolean }) {
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", { noSsr: true });
   const [stroke, setStroke] = useState<Point[]>([]);
+  const activeLine = useRef<Point[]>([]);
   const drawing = useRef<number | null>(null);
   const target = "M" + points.join(" L") + (closed ? " Z" : "");
   function point(e: PointerEvent<SVGSVGElement>): Point {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const scale = (value: number) => Math.max(0, Math.min(100, Math.round((value * 100) / rect.width)));
-    return [scale(e.clientX - rect.left), scale(e.clientY - rect.top)];
+    const svg = e.currentTarget;
+    const pos = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    return [pos.x, pos.y];
   }
   function finish(line: Point[]) {
     setStroke(line);
@@ -50,31 +51,32 @@ function Canvas({
             return;
           }
           const vector: Record<string, Point> = {
-            ArrowLeft: [-5, 0],
-            ArrowRight: [5, 0],
-            ArrowDown: [0, 5],
-            ArrowUp: [0, -5],
+            ArrowLeft: [-3, 0],
+            ArrowRight: [3, 0],
+            ArrowDown: [0, 3],
+            ArrowUp: [0, -3],
           };
           const delta = vector[e.key];
           if (!delta) return;
           e.preventDefault();
           const line = stroke.length ? stroke : [points[0]];
           const [x, y] = line[line.length - 1];
-          setStroke([
-            ...line,
-            [Math.min(100, Math.max(0, x + delta[0])), Math.min(100, Math.max(0, y + delta[1]))],
-          ]);
+          setStroke(advance(line, [x + delta[0], y + delta[1]], points, closed));
         }}
         onPointerDown={(e) => {
           if (busy || !e.isPrimary) return;
+          const [x, y] = point(e);
+          if (Math.hypot(x - points[0][0], y - points[0][1]) > 6) return;
           drawing.current = e.pointerId;
           e.currentTarget.setPointerCapture(e.pointerId);
-          setStroke([point(e)]);
+          activeLine.current = [points[0]];
+          setStroke(activeLine.current);
         }}
         onPointerMove={(e) => {
           if (drawing.current === e.pointerId) {
             const p = point(e);
-            setStroke((line) => [...line, p]);
+            activeLine.current = advance(activeLine.current, p, points, closed);
+            setStroke(activeLine.current);
           }
         }}
         onPointerCancel={() => {
@@ -84,7 +86,7 @@ function Canvas({
         onPointerUp={(e) => {
           if (drawing.current === e.pointerId) {
             drawing.current = null;
-            finish([...stroke, point(e)]);
+            finish(advance(activeLine.current, point(e), points, closed));
           }
         }}
       >
@@ -106,8 +108,7 @@ function Canvas({
           points={stroke.join(" ")}
           fill="none"
           stroke="#f15f25"
-          strokeWidth={16}
-          vectorEffect="non-scaling-stroke"
+          strokeWidth={4}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
