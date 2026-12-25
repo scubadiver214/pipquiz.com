@@ -106,6 +106,8 @@
 }
 
 .sheet[data-inline="true"] {
+  grid-column: 1 / -1;
+  min-width: 0;
   position: relative;
   left: auto;
   width: 100%;
@@ -115,5 +117,6 @@
   text-align: center;
 }
 .sheet[data-inline="true"] .content { overflow: visible; }
-.sheet[data-inline="true"] .top { position: relative; }
+.sheet[data-inline="true"] .top { position: relative; flex-wrap: wrap; }
+.sheet[data-inline="true"] .caption { flex-basis: 10rem; min-width: 0; }
 .sheet[data-inline="true"] .transport { max-height: none; }
