@@ -46,6 +46,16 @@ function Garden({ config: { sequence }, busy, send, calm }: BoardProps<Pattern> 
       <p role="status">
         {taps.length ? taps.join(" → ") : "Your turn"} · {taps.length} of {sequence.length}
       </p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          setTaps([]);
+          setStep(0);
+        }}
+      >
+        Watch again
+      </button>
       <div className={ui.flowers}>
         {(Object.keys(colors) as Token[]).map((token) => (
           <button
