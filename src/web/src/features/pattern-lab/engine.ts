@@ -185,7 +185,7 @@ export function signature(puzzle: Puzzle) {
 }
 
 // Pick harder boards without changing the layout of any saved seed.
-export function freshPuzzle(tier: number, seed: number, recent: readonly string[], band?: "sprout" | "scout") {
+export function freshPuzzle(tier: number, seed: number, recent: readonly string[], band?: import("../children/validation").AgeBand) {
   let fallback: Puzzle | undefined;
   for (let i = 0; i < 24; i++) {
     const candidate = generate(tier, seed);

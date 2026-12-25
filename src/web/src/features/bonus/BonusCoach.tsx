@@ -4,7 +4,7 @@ import { preferences } from "../pip/pipApi";
 import type { GameChannel } from "../pip/gameEvents";
 import { PipDock } from "../pip/PipProvider";
 
-export type BonusPlayer = { id: string; ageBand: "sprout" | "scout" };
+export type BonusPlayer = { id: string; ageBand: import("../children/validation").AgeBand };
 
 type Props = {
   player: BonusPlayer;

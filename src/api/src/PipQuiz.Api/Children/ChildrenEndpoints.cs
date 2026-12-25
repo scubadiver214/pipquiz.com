@@ -75,12 +75,15 @@ public static class ChildrenEndpoints
             return Problem(StatusCodes.Status400BadRequest, "Invalid name", nameError);
         }
 
-        if (!ChildValidation.TryNormalizeAgeBand(body.AgeBand, out var ageBand, out var bandError))
+        if (!ChildValidation.TryNormalizeAgeBand(body.AgeBand, out var ageBand, out var bandError,
+            LearningPath.PathEndpoints.Enabled(http.RequestServices.GetRequiredService<IConfiguration>(),http.HouseholdId())))
         {
             return Problem(StatusCodes.Status400BadRequest, "Invalid age band", bandError);
         }
 
         var householdId = http.HouseholdId();
+        if (body.AvatarColor is not (null or "#FFD23F" or "#3DB7FF" or "#F15F25" or "#6754E9"))
+            return Results.BadRequest();
         var child = new Child
         {
             Id = Guid.NewGuid(),
@@ -88,9 +91,10 @@ public static class ChildrenEndpoints
             DisplayName = displayName,
             AgeBand = ageBand,
             CalmMode = false,
-            SoundOn = true,
+            SoundOn = body.SoundOn ?? true,
             ClearStreak = 0,
-            Avatar = null,
+            Avatar = body.AvatarColor == null ? null : System.Text.Json.JsonSerializer.Serialize(
+                new Avatar.Appearance("smile","none",body.AvatarColor,"none","none","none","none"), System.Text.Json.JsonSerializerOptions.Web),
             CreatedAt = time.GetUtcNow().UtcDateTime,
         };
 
@@ -142,7 +146,8 @@ public static class ChildrenEndpoints
         string? normalizedBand = null;
         if (body.AgeBand is not null)
         {
-            if (!ChildValidation.TryNormalizeAgeBand(body.AgeBand, out var ageBand, out var bandError))
+            if (!ChildValidation.TryNormalizeAgeBand(body.AgeBand, out var ageBand, out var bandError,
+            LearningPath.PathEndpoints.Enabled(http.RequestServices.GetRequiredService<IConfiguration>(),http.HouseholdId())))
             {
                 return Problem(StatusCodes.Status400BadRequest, "Invalid age band", bandError);
             }

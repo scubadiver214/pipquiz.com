@@ -6,7 +6,7 @@
 export const CHILD_NAME_MIN = 1;
 export const CHILD_NAME_MAX = 20;
 
-export type AgeBand = "sprout" | "scout";
+export type AgeBand = "seedling" | "sprout" | "scout";
 
 export const AGE_BANDS: readonly AgeBand[] = ["sprout", "scout"] as const;
 
@@ -14,12 +14,13 @@ export const AGE_BANDS: readonly AgeBand[] = ["sprout", "scout"] as const;
  * The label shown on cards and buttons for each age band. Keep the stored band IDs stable.
  */
 export function ageBandLabel(band: AgeBand): string {
+  if (band === "seedling") return "Seedling (ages 4–6)";
   return band === "sprout" ? "Sprout (ages 7–9)" : "Scout (ages 10–12)";
 }
 
 /** True iff the string is one of the two allowed bands. */
 export function isAgeBand(raw: string): raw is AgeBand {
-  return (AGE_BANDS as readonly string[]).includes(raw);
+  return raw === "seedling" || (AGE_BANDS as readonly string[]).includes(raw);
 }
 
 // Convert the typographic apostrophe phones insert (U+2019) to the straight one so

@@ -7,28 +7,28 @@
     {
       "id": "math-scout-2-1",
       "renderer": "choose-one",
-      "prompt": "8 × 7 = ? How many coins?",
+      "prompt": "16 × 7 = ? How many coins?",
       "hint": "Split one factor into smaller parts and add the products.",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "48"
+            "label": "96"
           },
           {
             "id": "b",
-            "label": "54"
+            "label": "102"
           },
           {
             "id": "c",
-            "label": "64"
+            "label": "122"
           },
           {
             "id": "d",
-            "label": "56"
+            "label": "112"
           }
         ],
-        "expression": "8 × 7"
+        "expression": "16 × 7"
       },
       "answer": {
         "choiceId": "d"
@@ -37,13 +37,13 @@
     {
       "id": "math-scout-2-2",
       "renderer": "choose-one",
-      "prompt": "96 ÷ 8 = ? How many coins?",
+      "prompt": "156 ÷ 12 = ? How many coins?",
       "hint": "Which number times the divisor makes the total?",
       "config": {
         "choices": [
           {
             "id": "a",
-            "label": "12"
+            "label": "13"
           },
           {
             "id": "b",
@@ -51,14 +51,14 @@
           },
           {
             "id": "c",
-            "label": "13"
+            "label": "15"
           },
           {
             "id": "d",
             "label": "11"
           }
         ],
-        "expression": "96 ÷ 8"
+        "expression": "156 ÷ 12"
       },
       "answer": {
         "choiceId": "a"

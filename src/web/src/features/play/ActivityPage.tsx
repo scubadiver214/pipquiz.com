@@ -48,7 +48,7 @@ export default async function ActivityPage({
   if (res.status === 401) redirect("/login");
   if (res.status === 409) redirect("/hub?choose=1");
   if (!res.ok) throw new Error(`Could not load activity levels (${res.status}).`);
-  const { levels, title }: { title: string; levels: Level[] } = await res.json();
+  const { levels, title, startingLevel = 1 }: { title: string; levels: Level[]; startingLevel?: number } = await res.json();
   const { level } = await searchParams;
   if (level !== undefined) {
     const selected = levels.find((l) => String(l.level) === level && l.unlocked);
@@ -79,6 +79,9 @@ export default async function ActivityPage({
   }
 
   const cleared = levels.filter(l => l.bestStars > 0).length;
+  const orderedLevels = !cleared && startingLevel > 1
+    ? [...levels.filter(l => l.level === startingLevel), ...levels.filter(l => l.level !== startingLevel)]
+    : levels;
   return (
     <section className={styles.levels}>
       <PageIntro
@@ -88,7 +91,7 @@ export default async function ActivityPage({
       />
       <PipDock />
       <ol>
-        {levels.map((l) => {
+        {orderedLevels.map((l) => {
           const card = (
             <>
               <span className={styles.number} aria-hidden="true">
@@ -99,7 +102,7 @@ export default async function ActivityPage({
                   <span className={styles.srOnly}>Level {l.level}. </span>
                   {names[l.level - 1]}
                 </strong>
-                <small>{levelStatus(l)}</small>
+                <small>{!cleared && l.level === startingLevel ? "Start here" : levelStatus(l)}</small>
               </span>
               {l.unlocked && (
                 <span aria-hidden="true" className={styles.cue}>

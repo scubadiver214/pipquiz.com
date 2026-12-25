@@ -53,7 +53,7 @@ internal static partial class ChildValidation
         return true;
     }
 
-    public static bool TryNormalizeAgeBand(string? raw, out string ageBand, out string error)
+    public static bool TryNormalizeAgeBand(string? raw, out string ageBand, out string error, bool youngerPilot = false)
     {
         ageBand = string.Empty;
         if (string.IsNullOrWhiteSpace(raw))
@@ -63,7 +63,7 @@ internal static partial class ChildValidation
         }
 
         var lower = raw.Trim().ToLowerInvariant();
-        if (lower != AgeBands.Sprout && lower != AgeBands.Scout)
+        if (lower != AgeBands.Sprout && lower != AgeBands.Scout && !(youngerPilot && lower == "seedling"))
         {
             error = "Pick an age band: Sprout or Scout.";
             return false;

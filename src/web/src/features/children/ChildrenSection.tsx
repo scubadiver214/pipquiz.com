@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMe, type Parent } from "../auth/api";
 import { fetchChildrenFromBrowser, type ChildrenList, type Child } from "./api";
+import { PilotContext } from "./PilotContext";
 import AddChildForm from "./AddChildForm";
 import type { FocusSummary } from "../star-watch/server";
 import ChildCard from "./ChildCard";
@@ -16,11 +17,13 @@ import ChildCard from "./ChildCard";
  * form appears here without a reload.
  */
 export default function ChildrenSection({
+  pilot = false,
   initialChildren,
   focus,
   invite = false,
   parentEmailVerified,
 }: {
+  pilot?:boolean;
   initialChildren: ChildrenList;
   focus?: Record<string, FocusSummary | undefined>;
   invite?: boolean;
@@ -60,7 +63,7 @@ export default function ChildrenSection({
   }
 
   return (
-    <section id="children">
+    <PilotContext.Provider value={pilot}><section id="children">
       <AccountRow
         title="Children"
         description={children.length
@@ -91,7 +94,7 @@ export default function ChildrenSection({
           }}
         />
       </AccountRow>
-    </section>
+    </section></PilotContext.Provider>
   );
 }
 

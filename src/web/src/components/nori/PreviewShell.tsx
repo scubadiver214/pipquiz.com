@@ -12,7 +12,7 @@ import styles from "./shell.module.css";
 type Props = {
   role: "guest" | "parent" | "child";
   audience: Audience;
-  showFocus: boolean;
+  showFocus: boolean; showPath?: boolean;
   play: boolean;
   cta: { href: string; label: string };
   player?: ReactNode;
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export default function PreviewShell({
-  role, audience, showFocus, play, cta, player, services, footerLinks, children,
+  role, audience, showFocus, showPath, play, cta, player, services, footerLinks, children,
 }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -44,16 +44,18 @@ export default function PreviewShell({
   }, [open]);
 
   const links = role === "guest"
-    ? [["/#activities", "Games"], ["/#how-it-works", "How it works"], ["/#for-parents", "For parents"], ["/login", "Log in"]]
+    ? [["/#activities", "Games"], ["/how-it-works", "How it works"], ["/#for-parents", "For parents"], ["/login", "Log in"]]
     : role === "child"
       ? [
           ["/scoreboard", "Scoreboard"],
           ...(showFocus ? [["/account/focus", "Focus & Growth"]] : []),
+          ...(showPath ? [["/account/learning-path","Learning Path"]] : []),
         ]
       : [
           ["/#activities", "Games"],
           ...(audience !== "parent" ? [["/account/reports", "Progress"]] : []),
           ...(showFocus ? [["/account/focus", "Focus & Growth"]] : []),
+          ...(showPath ? [["/account/learning-path","Learning Path"]] : []),
         ];
   const home = path === "/";
   return (

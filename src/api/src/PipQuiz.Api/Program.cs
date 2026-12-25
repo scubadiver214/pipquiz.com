@@ -53,6 +53,7 @@ app.MapChildrenEndpoints();
 app.MapPipEndpoints();
 app.MapPlayEndpoints();
 app.MapPatternLab();
+PipQuiz.Api.LearningPath.PathEndpoints.Map(app);
 app.MapProgressEndpoints();
 app.MapAvatarEndpoints();
 app.MapReports();

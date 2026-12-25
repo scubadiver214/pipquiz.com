@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import {PilotContext} from "./PilotContext";
+import { useContext, useState } from "react";
 import Link from "next/link";
 import styles from "../auth/account.module.css";
 import Icon from "@/components/Icon";
@@ -30,6 +31,7 @@ export default function ChildCard({
   focus?: FocusSummary;
   onChange: () => Promise<void> | void;
 }) {
+  const pilot = useContext(PilotContext);
   const [mode, setMode] = useState<"view" | "edit" | "confirmDelete">("view");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -87,6 +89,7 @@ export default function ChildCard({
           {focus && <Typography variant="body2">{focus.description}</Typography>}
         </Box>
 
+        {pilot && <Link href={"/account/learning-path?child="+child.id}>Learning Path</Link>}
         {showProgress && mode === "view" && (
           <div className={styles.preferences}>
             <span>Calm mode {child.calmMode ? "on" : "off"}</span>

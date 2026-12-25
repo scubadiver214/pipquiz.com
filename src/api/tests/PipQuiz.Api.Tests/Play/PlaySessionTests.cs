@@ -26,14 +26,33 @@ public sealed class PlaySessionTests : IDisposable
 
     public void Dispose() => factory.Dispose();
 
-    private async Task<(HttpClient Client, Guid Child)> Player(string ip)
+    private async Task<(HttpClient Client, Guid Child)> Player(string ip, string band = "sprout")
     {
         var client = factory.CreateClientWithIp(ip);
         await AuthTestHelpers.RegisterVerified(factory, db.ConnectionString, client, ip, "play");
-        var added = await ChildTestHelpers.AddChild(client, "Alex", "sprout");
+        var added = await ChildTestHelpers.AddChild(client, "Alex", band);
         var child = (await added.Content.ReadFromJsonAsync<ChildDto>())!;
         (await ChildTestHelpers.SelectChild(client, child.Id)).EnsureSuccessStatusCode();
         return (client, child.Id);
+    }
+
+    [Theory]
+    [InlineData("sprout", 1, "10.25.5.1")]
+    [InlineData("scout", 2, "10.25.5.2")]
+    public async Task Age_band_sets_first_challenge_without_awarding_stars(string band, int expected, string ip)
+    {
+        var (client, _) = await Player(ip, band);
+        var activity = await Json(await client.GetAsync("/api/play/activities/math"));
+        Assert.Equal(expected, activity.GetProperty("startingLevel").GetInt32());
+        foreach (var entry in activity.GetProperty("levels").EnumerateArray())
+        {
+            Assert.Equal(entry.GetProperty("level").GetInt32() <= expected, entry.GetProperty("unlocked").GetBoolean());
+            Assert.Equal(0, entry.GetProperty("bestStars").GetInt32());
+        }
+        var start = await Json(await client.PostAsJsonAsync(Sessions, new { activityId = "math", level = expected }));
+        Assert.StartsWith($"math-{band}-{expected}-", start.GetProperty("item").GetProperty("id").GetString());
+        var locked = await client.PostAsJsonAsync(Sessions, new { activityId = "math", level = expected + 1 });
+        Assert.Equal(HttpStatusCode.Forbidden, locked.StatusCode);
     }
 
     private static async Task<JsonElement> Json(HttpResponseMessage response)

@@ -1,0 +1,30 @@
+.card {max-width:48rem;margin:clamp(1rem,4vw,3rem) auto;padding:clamp(1rem,4vw,2.5rem);background:var(--pq-paper,#fff);color:#292345;border:1px solid #dcd7ed;border-radius:1.5rem;overflow-wrap:anywhere}
+.card button,.card a {min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.5rem .85rem;margin:.2rem;max-width:100%;font:inherit}
+.card button {border-radius:.8rem;border:1px solid #79698e;background:#f1ecfa;color:#33254c;cursor:pointer}
+.card button:disabled {opacity:.65}
+.map {display:flex;list-style:none;margin:1.4rem 0;padding:0;gap:.2rem}
+.map li {flex:1;min-width:0;text-align:center;font-size:.83rem}
+.map b {display:grid;place-items:center;margin:0 auto .3rem;width:2rem;height:2rem;border-radius:50%;background:#dcefe6}
+.map [aria-current] b {background:#543991;color:white}
+.rule {text-align:center;background:#f5f2fa;border-radius:1rem;padding:.6rem}
+.rule strong {font-size:4rem;display:block}
+.choices {display:flex;justify-content:center;flex-wrap:wrap}
+.choices button {flex-direction:column;min-width:4rem}
+.choices b {font-size:2.5rem}
+
+.chapterControls, .familyLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.chapterControls button {
+  margin: 0;
+  min-width: 5rem;
+}
+.chapterControls button:last-child {
+  color: white;
+  background: #543991;
+}
+.familyLinks { margin-top: .75rem; }
+.familyLinks a { margin: 0; }

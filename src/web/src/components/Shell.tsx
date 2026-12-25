@@ -1,3 +1,4 @@
+import { pathEnabled } from "@/features/learning-path/server";
 import PreviewShell from "./nori/PreviewShell";
 import type { ReactNode } from "react";
 import FooterLinks from "@/components/FooterLinks";
@@ -48,6 +49,7 @@ export default async function Shell({
       role={session?.childMode ? "child" : session ? "parent" : "guest"}
       cta={cta}
       audience={audience}
+      showPath={!!session?.emailVerified && pathEnabled(session.id)}
       showFocus={focusEnabled && Boolean(session?.emailVerified) && !session?.childMode}
       play={hideTour}
       player={headerSlot}

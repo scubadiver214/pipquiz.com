@@ -6,6 +6,9 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { AuthApiError } from "../auth/api";
+import {useContext} from "react";
+import {PilotContext} from "./PilotContext";
+import PencilKid, {starter} from "../avatar/PencilKid";
 import FormAlert from "../auth/FormAlert";
 import { addChild, type Child } from "./api";
 import AgeBandPicker from "./AgeBandPicker";
@@ -18,6 +21,9 @@ import { type AgeBand, describeChildNameError, normalizeChildName } from "./vali
  * parent changes those with Edit.
  */
 export default function AddChildForm({ onAdded }: { onAdded: (child: Child) => Promise<void> | void }) {
+  const pilot = useContext(PilotContext);
+  const [soundOn,setSound] = useState(true);
+  const [color,setColor] = useState(starter.color);
   const [displayName, setDisplayName] = useState("");
   const [ageBand, setAgeBand] = useState<AgeBand | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +48,7 @@ export default function AddChildForm({ onAdded }: { onAdded: (child: Child) => P
     try {
       const saved = await addChild({
         displayName: normalizeChildName(displayName),
-        ageBand,
+        ageBand, ...(pilot ? {soundOn,avatarColor:color} : {}),
       });
       setDisplayName("");
       setAgeBand(null);
@@ -93,9 +99,11 @@ export default function AddChildForm({ onAdded }: { onAdded: (child: Child) => P
         legend="Age band"
       />
 
-      <Typography sx={{ color: "text.secondary", fontSize: "0.875rem", mt: 2 }}>
+      {pilot && <div><PencilKid look={{...starter,color}} size={64}/><label>Avatar color <select value={color} onChange={e=>setColor(e.target.value)}><option value="#FFD23F">Sunflower</option><option value="#3DB7FF">Sky</option><option value="#6754E9">Violet</option></select></label>
+        <label><input type="checkbox" checked={soundOn} onChange={e=>setSound(e.target.checked)}/> Sound on</label></div>}
+      {!pilot && <Typography sx={{ color: "text.secondary", fontSize: "0.875rem", mt: 2 }}>
         Sound starts on and calm mode starts off. Change them with Edit.
-      </Typography>
+      </Typography>}
 
       <FormAlert message={error} />
 

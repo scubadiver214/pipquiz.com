@@ -35,11 +35,12 @@ internal sealed class PlayCatalog
         }
     }
 
-    public PlayLevel? Find(string activity, string band, int level) => levels.GetValueOrDefault((activity, band, level));
+    private static string ContentBand(string band) => band == "seedling" ? "sprout" : band;
+    public PlayLevel? Find(string activity, string band, int level) => levels.GetValueOrDefault((activity, ContentBand(band), level));
     public IEnumerable<PlayLevel> Levels(string activity, string band) =>
-        levels.Values.Where(l => l.ActivityId == activity && l.AgeBand == band).OrderBy(l => l.Level);
+        levels.Values.Where(l => l.ActivityId == activity && l.AgeBand == ContentBand(band)).OrderBy(l => l.Level);
     public IReadOnlyDictionary<string, string> ActivityTitles(string band) =>
-        levels.Values.Where(l => l.AgeBand == band && !unlisted.Contains(l.ActivityId)).OrderBy(l => l.Level)
+        levels.Values.Where(l => l.AgeBand == ContentBand(band) && !unlisted.Contains(l.ActivityId)).OrderBy(l => l.Level)
             .DistinctBy(l => l.ActivityId).ToDictionary(l => l.ActivityId, l => l.Title);
 
     public JsonElement Answer(string itemId) => answers[itemId];

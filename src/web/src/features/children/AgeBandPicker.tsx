@@ -1,5 +1,7 @@
 "use client";
 
+import {useContext} from "react";
+import {PilotContext} from "./PilotContext";
 import Box from "@mui/material/Box";
 import FormHelperText from "@mui/material/FormHelperText";
 import FormLabel from "@mui/material/FormLabel";
@@ -24,6 +26,8 @@ export default function AgeBandPicker({
   legend: string;
   name?: string;
 }) {
+  const pilot = useContext(PilotContext);
+  const bands: readonly AgeBand[] = pilot || value==="seedling" ? ["seedling", ...AGE_BANDS] : AGE_BANDS;
   return (
     <Box component="fieldset" sx={{ border: 0, minWidth: 0, p: 0, m: 0, mt: 2 }}>
       <FormLabel component="legend" sx={{ mb: 1, fontWeight: 700, color: "text.primary" }}>
@@ -38,7 +42,7 @@ export default function AgeBandPicker({
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))",
         }}
       >
-        {AGE_BANDS.map((band) => {
+        {bands.map((band) => {
           const selected = value === band;
           return (
             <Box
@@ -86,7 +90,7 @@ export default function AgeBandPicker({
         })}
       </Box>
       <FormHelperText sx={{ mt: 1 }}>
-        Pick the band that fits right now. You can change it later.
+        This sets the starting challenge for games. You can change it later.
       </FormHelperText>
     </Box>
   );

@@ -6,7 +6,7 @@ using PipQuiz.Api.Email;
 
 namespace PipQuiz.Api.Reports;
 
-internal sealed class WeeklyMail(ReportReader reader, TimeProvider clock, IEmailSender sender, IOptions<EmailOptions> options)
+internal sealed class WeeklyMail(ReportReader reader, TimeProvider clock, IEmailSender sender, IOptions<EmailOptions> options, IConfiguration? configuration = null)
 {
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
@@ -105,8 +105,23 @@ internal sealed class WeeklyMail(ReportReader reader, TimeProvider clock, IEmail
             "", "This week at a glance"
         };
         if (report.Partial) lines.Add("This report covers a partial week.");
-        if (m.Days == 0) lines.Add("A quiet week. Whenever you’re ready, a short game is a lovely way to begin again.");
-        else
+        var pathTurns = 0;
+        if (LearningPath.PathEndpoints.Enabled(configuration, household))
+        {
+            pathTurns = await db.ExecuteScalarAsync<int>("""
+                SELECT count(*) FROM path_actions a JOIN path_enrollments e ON e.id=a.run
+                JOIN children c ON c.id=e.child_id WHERE c.household_id=@household AND c.id=ANY(@children)
+                AND a.resolved AND a.at>=@start AND a.at<@until
+                """, new { household, children=selected.Select(c=>c.Id).ToArray(),
+                    start=ReportReader.Utc(end.AddDays(-6),zone), until=ReportReader.Utc(end.AddDays(1),zone) });
+            if (pathTurns > 0)
+            {
+                lines.Add($"{Count(pathTurns, "learning path turn")} completed this week.");
+                links = [..links, ("Review learning path", root+"/account/learning-path"+(child.HasValue ? "?child="+child : ""))];
+            }
+        }
+        if (m.Days == 0 && pathTurns == 0) lines.Add("A quiet week. Whenever you’re ready, a short game is a lovely way to begin again.");
+        else if (m.Days > 0)
         {
             lines.Add($"{Count(m.Days, "learning day")} · {Count(m.Games, "game session")} · {Count(m.Solved, "puzzle")} solved · {Count(m.Levels, "level")} completed");
             if (m.Accuracy.HasValue) lines.Add($"{m.Accuracy}% accuracy across {Count(m.Answers, "answer")}.");

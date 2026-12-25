@@ -40,7 +40,7 @@ public sealed record ChildDto(
 public sealed record ChildrenListResponse(IReadOnlyList<ChildDto> Children);
 
 /// <summary>The body of <c>POST /api/children</c>. Fields nullable so a missing key is a 400, not a 415.</summary>
-internal sealed record CreateChildRequest(string? DisplayName, string? AgeBand);
+internal sealed record CreateChildRequest(string? DisplayName, string? AgeBand, bool? SoundOn = null, string? AvatarColor = null);
 
 /// <summary>
 /// The body of <c>PATCH /api/children/{id}</c>. Any subset of these four fields is a

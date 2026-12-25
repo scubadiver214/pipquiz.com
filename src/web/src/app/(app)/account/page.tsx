@@ -1,3 +1,4 @@
+import { getPath, pathEnabled } from "@/features/learning-path/server";
 import { focusEnabled, collecting, focusSummary } from "@/features/star-watch/server";
 import Link from "next/link";
 import styles from "@/features/reports/reports.module.css";
@@ -31,6 +32,8 @@ export default async function AccountPage() {
   const children = await getChildren();
   const initialChildren = children ?? { children: [] };
 
+  const pilot = parent.emailVerified && pathEnabled(parent.id);
+  const paths = pilot ? await Promise.all(initialChildren.children.map(c=>getPath(c.id))) : [];
   const focus = focusEnabled && parent.emailVerified
     ? Object.fromEntries(await Promise.all(initialChildren.children.map(async child =>
         [child.id, await focusSummary(child.id)] as const)))
@@ -42,6 +45,7 @@ export default async function AccountPage() {
         {parent.emailVerified && (
           <section className={styles.entry}>
             <h2>Parent Dashboard</h2>
+            {pathEnabled(parent.id) && <Link href="/account/learning-path">Learning Path →</Link>}
             <p>Explore progress by game, see how Pip helped and plan what to practice next.</p>
             <Link href="/account/reports">View progress →</Link>
             <Link href="/account/reports/export">Charts and download →</Link>
@@ -57,7 +61,12 @@ export default async function AccountPage() {
         <div id="pip-history"><PipHistoryCard /></div>
       </AccountRow>
     }>
-      <ChildrenSection
+      <Link href="/how-it-works">How it works</Link>
+      {pilot && !paths.some(p=>p?.actions.length) && <section><h2>Set up your first learning path</h2><ol>
+        <li><Link href="#children">Add a profile</Link>{initialChildren.children.length > 0 && " ✓"}</li>
+        <li><Link href="/account/learning-path">Choose a path</Link>{paths.some(Boolean) && " ✓"}</li>
+        <li><Link href="/account/learning-path">Start a lesson</Link></li></ol></section>}
+      <ChildrenSection pilot={pilot}
         initialChildren={initialChildren}
         focus={focus}
         invite={collecting}

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { chapters, duration, version } from "./chapters.json";
+import tour from "./chapters.json";
 import { useCaptions } from "./useCaptions";
 import styles from "./tour.module.css";
 
+const { chapters, duration, version } = tour;
 export type Audience = "guest" | "parent" | "setup" | "verified";
 const media = `/tour/${version}`;
 const key = `pipquiz:tour:${version}`;
@@ -252,6 +253,7 @@ export default function Tour({ audience, onClose }: { audience: Audience; onClos
               </section>
             ))}
           </details>
+          <nav aria-label="Family walkthrough">{["Choose a goal","Pass the device","Come back","See progress"].map((title,i) => <a key={title} href={"/how-it-works?chapter="+(i+1)}>{title} </a>)}</nav>
           <NextSteps audience={audience} close={close} />
         </div>
         {!failed && (

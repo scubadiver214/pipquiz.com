@@ -37,6 +37,8 @@ internal sealed class PlaySessions(
     private static IResult SelectChild() => Problem(409, "Pick who is playing on the account page.");
     private static IResult MissingLevel() => Problem(404, "This level is unavailable for this age band.");
 
+    private static int StartingLevel(string band) => band == "scout" ? 2 : 1;
+
     public async Task<IResult> Activity(HttpContext http, string id)
     {
         var child = await http.ActiveChildAsync(source, http.RequestAborted);
@@ -47,9 +49,10 @@ internal sealed class PlaySessions(
         var progress = (await conn.QueryAsync<(int Level, int Stars)>(
             "SELECT level, best_stars FROM progress WHERE child_id = @child AND activity_id = @id",
             new { child = child.Id, id })).ToDictionary(row => row.Level, row => row.Stars);
-        return Results.Ok(new { activityId = id, levels[0].Title, levels = levels.Select(l => new
+        var startingLevel = Math.Min(StartingLevel(child.AgeBand), levels[^1].Level);
+        return Results.Ok(new { activityId = id, levels[0].Title, startingLevel, levels = levels.Select(l => new
         {
-            l.Level, unlocked = l.Level == 1 || progress.GetValueOrDefault(l.Level - 1) > 0,
+            l.Level, unlocked = l.Level <= startingLevel || progress.GetValueOrDefault(l.Level) > 0 || progress.GetValueOrDefault(l.Level - 1) > 0,
             bestStars = progress.GetValueOrDefault(l.Level)
         }) });
     }
@@ -79,9 +82,9 @@ internal sealed class PlaySessions(
         var resumed = session is not null;
         if (session is null)
         {
-            if (request.Level > 1 && !await conn.ExecuteScalarAsync<bool>("""
+            if (request.Level > StartingLevel(band) && !await conn.ExecuteScalarAsync<bool>("""
                 SELECT EXISTS(SELECT 1 FROM progress WHERE child_id = @childId AND activity_id = @activityId
-                    AND level = @level - 1 AND best_stars >= 1)
+                    AND level IN (@level - 1, @level) AND best_stars >= 1)
                 """, key, tx))
                 return Problem(403, "Finish the previous level to open this one.");
             var unfinished = await conn.ExecuteScalarAsync<bool>(

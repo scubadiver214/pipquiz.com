@@ -8,7 +8,7 @@ import { readProblemMessage } from "../auth/problemDetails";
 export type Child = {
   id: string;
   displayName: string;
-  ageBand: "sprout" | "scout";
+  ageBand: import("./validation").AgeBand;
   calmMode: boolean;
   soundOn: boolean;
   active: boolean;
@@ -16,10 +16,10 @@ export type Child = {
 
 export type ChildrenList = { children: Child[] };
 
-type NewChildInput = { displayName: string; ageBand: "sprout" | "scout" };
+type NewChildInput = { soundOn?:boolean; avatarColor?:string; displayName: string; ageBand: import("./validation").AgeBand };
 export type PatchChildInput = {
   displayName?: string;
-  ageBand?: "sprout" | "scout";
+  ageBand?: import("./validation").AgeBand;
   calmMode?: boolean;
   soundOn?: boolean;
 };

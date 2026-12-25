@@ -5,7 +5,7 @@ import { blank, readBook, type Book, type Preferences, type Save } from "./book"
 import Lab from "./Lab";
 import styles from "./lab.module.css";
 
-type Player = Preferences & { id: string; ageBand: "sprout" | "scout" };
+type Player = Preferences & { id: string; ageBand: import("../children/validation").AgeBand };
 type Storage = {
   initial: Book;
   persist: (book: Book) => void;
