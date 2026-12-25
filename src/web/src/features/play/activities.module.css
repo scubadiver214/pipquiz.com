@@ -146,6 +146,13 @@
   border-radius: 1rem;
   cursor: crosshair;
 }
+.traceFeedback {
+  color: #713604;
+  background: #fff3da;
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  font-weight: 600;
+}
 @media (max-width: 400px) {
   .board .actions button {
     padding: 0.5rem;

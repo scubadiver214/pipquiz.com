@@ -23,6 +23,17 @@ internal sealed class PathTraceScorer : IItemScorer
         var target = answer.GetProperty("points").EnumerateArray()
             .Select(p => new Vector2(p[0].GetSingle(), p[1].GetSingle())).ToList();
         if (answer.TryGetProperty("closed", out var closed) && closed.GetBoolean()) target.Add(target[0]);
+        // The purple guide has radius 6 and the drawn line has radius 2.
+        for (var i = 1; i < stroke.Count; i++)
+        {
+            var steps = Math.Max(1, (int)Math.Ceiling(Vector2.Distance(stroke[i - 1], stroke[i]) * 2));
+            for (var step = 0; step <= steps; step++)
+            {
+                var point = Vector2.Lerp(stroke[i - 1], stroke[i], (float)step / steps);
+                if (!Enumerable.Range(1, target.Count - 1).Any(j => DistanceToSegment(point, target[j - 1], target[j]) <= 4))
+                    return new(false);
+            }
+        }
         var tolerance = answer.GetProperty("tolerance").GetSingle();
         var covered = 0;
         var samples = 0;
@@ -47,5 +58,12 @@ internal sealed class PathTraceScorer : IItemScorer
             }
         }
         return new(samples > 0 && covered >= samples * answer.GetProperty("coverage").GetDouble());
+    }
+
+    private static float DistanceToSegment(Vector2 point, Vector2 start, Vector2 end)
+    {
+        var segment = end - start;
+        var t = segment == Vector2.Zero ? 0 : Math.Clamp(Vector2.Dot(point - start, segment) / segment.LengthSquared(), 0, 1);
+        return Vector2.Distance(point, start + segment * t);
     }
 }

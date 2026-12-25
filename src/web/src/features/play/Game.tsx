@@ -16,6 +16,7 @@ export type BoardProps<T> = {
   hint: boolean;
   turn: number;
   retryId?: string;
+  retryMessage?: string;
 };
 export function Game<T>({
   child,
@@ -26,15 +27,18 @@ export function Game<T>({
   activity,
   spokenChoices,
   motionPilot,
+  incorrectMessage,
   children,
 }: GameProps & {
   spokenChoices?: (config: T) => string;
+  incorrectMessage?: (value: object) => string;
   children: (board: BoardProps<T>) => ReactNode;
 }) {
   const play = usePlaySession<T>(activity, level, bestStars);
   const { item, turn, feedback, busy } = play;
   const pilot = motionPilot !== false && !child.calmMode && item?.renderer === "choose-one";
   const [choice, setChoice] = useState<string>();
+  const [retryMessage, setRetryMessage] = useState("");
   const area = useRef<HTMLDivElement>(null);
   const keyboard = useRef(false);
 
@@ -77,8 +81,10 @@ export function Game<T>({
               busy,
               turn,
               retryId: pilot && feedback === "oops" ? choice : undefined,
+              retryMessage: feedback === "oops" ? retryMessage : undefined,
               hint: feedback === "think",
               send: (value) => {
+                if (incorrectMessage) setRetryMessage(incorrectMessage(value));
                 if (pilot && "choiceId" in value && typeof value.choiceId === "string")
                   setChoice(value.choiceId);
                 void play.attempt(value);
