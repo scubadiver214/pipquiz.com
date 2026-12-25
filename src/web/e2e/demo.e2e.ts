@@ -1319,7 +1319,18 @@ test("avatar and game feedback works on phones, tablets and desktops", async ({ 
   const smile = await preview.innerHTML();
   await wink.click();
   await expect.poll(() => preview.innerHTML()).not.toBe(smile);
-  await page.getByRole("button", { name: "Tiger stripes" }).click();
+  const paint = page.getByRole("group", { name: "Face paint", exact: true });
+  const unpaintedDrawing = await preview.innerHTML();
+  const plain = await preview.screenshot();
+  await paint.getByRole("button", { name: "Tiger stripes" }).click();
+  const stripes = await preview.screenshot();
+  expect(stripes.equals(plain)).toBe(false);
+  await paint.getByRole("button", { name: "Rosy cheeks" }).click();
+  const cheeks = await preview.screenshot();
+  expect(cheeks.equals(plain) || cheeks.equals(stripes)).toBe(false);
+  await paint.getByRole("button", { name: "none", exact: true }).click();
+  await expect.poll(() => preview.innerHTML()).toBe(unpaintedDrawing);
+  await paint.getByRole("button", { name: "Tiger stripes" }).click();
   const glasses = page.getByRole("button", { name: "round glasses" });
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 740 });
@@ -1330,8 +1341,10 @@ test("avatar and game feedback works on phones, tablets and desktops", async ({ 
   }
   await page.getByRole("button", { name: "Save avatar" }).click();
   await expect(page.getByText("Your avatar is saved.")).toBeVisible();
+  const savedDrawing = await preview.innerHTML();
   await page.reload();
   await expect(wink).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => preview.innerHTML()).toBe(savedDrawing);
   await expect(page.getByRole("button", { name: "Tiger stripes" })).toHaveAttribute("aria-pressed", "true");
   await expect(glasses).toHaveAttribute("aria-pressed", "true");
 
@@ -1347,9 +1360,13 @@ test("avatar and game feedback works on phones, tablets and desktops", async ({ 
     await expect(page.getByText(/Couldn’t play the voice/)).toHaveCount(0);
   }
   await page.getByRole("link", { name: /Odd one out/ }).click();
-  for (const target of ["fish", "leaf", "sun"]) {
+  for (const [width, target] of [[320, "fish"], [768, "leaf"], [1280, "sun"]] as const) {
+    await page.setViewportSize({ width, height: 740 });
     await page.getByRole("button", { name: "Change pictures" }).click();
     await expect(page.getByRole("heading", { name: "Find the " + target + "." })).toBeVisible();
+    const title = await page.getByRole("heading", { name: "Find the " + target + "." }).boundingBox();
+    const change = await page.getByRole("button", { name: "Change pictures" }).boundingBox();
+    expect(change!.y - (title!.y + title!.height)).toBeGreaterThanOrEqual(15);
     await expect(page.getByRole("button", { name: new RegExp("^" + target + ",", "i") })).toBeVisible();
   }
   const attempt = page.waitForResponse(r => r.url().endsWith("/attempts"));

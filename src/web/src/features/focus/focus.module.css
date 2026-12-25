@@ -111,3 +111,7 @@
   background: var(--n-strong);
   color: white;
 }
+.changePictures {
+  display: block;
+  margin: 1rem auto 0;
+}

@@ -32,15 +32,35 @@ export default function PencilKid({ look, size = 132 }: { look: Appearance; size
       <rect x="44" y="41" width="72" height="12" rx="5" fill="#afe6ef" />
       {template !== "none" && <path d="M58 94V114M102 94V114" stroke="white" />}
       <ellipse cx="80" cy="80" rx="36" ry="29" fill="#fff3d6" />
+      {paint === "tiger" && (
+        <g stroke="none">
+          <ellipse cx="80" cy="80" rx="33" ry="26" fill="#ffb456" />
+          <path d="M67 57l7 12 1-14Zm13-3 3 13 5-12ZM48 74l16 8-16-2Zm2 12 16 2-12 5Zm62-12-16 8 16-2Zm-2 12-16 2 12 5Z" fill="#71331e" />
+        </g>
+      )}
+      {paint === "blush" && (
+        <g fill="#ef7990" stroke="#c05270" strokeWidth="1.5">
+          <ellipse cx="58" cy="89" rx="9" ry="6" />
+          <ellipse cx="102" cy="89" rx="9" ry="6" />
+        </g>
+      )}
       <path d="M66 72v5" strokeWidth="7" />
       <path d={face === "wink" ? "M88 76l9-3" : "M94 72v5"} strokeWidth={face === "wink" ? 4 : 7} />
-      {face === "surprised" ? <ellipse cx="80" cy="90" rx="5" ry="7" fill="#66394a" /> : <path d="M72 88Q80 98 88 88" fill="none" />}
-      {paint === "blush" && <g fill="#eb8892" stroke="none"><ellipse cx="58" cy="85" rx="7" ry="4" /><ellipse cx="102" cy="85" rx="7" ry="4" /></g>}
-      {paint === "tiger" && <path d="m48 76 12 5-12 2m64-7-12 5 12 2M70 55l5 10 2-10m7 0 2 10 5-10" fill="#be6526" stroke="none" />}
+      {face === "surprised" ? (
+        <circle cx="80" cy="93" r="8" fill="#66394a" />
+      ) : (
+        <path d="M72 88Q80 98 88 88" fill="none" />
+      )}
       {face === "freckles" && (
         <path d="M55 83h1m5 4h1m1-5h1M96 83h1m5 4h1m1-5h1" stroke="#ae5224" strokeWidth="3" />
       )}
-      {glasses === "glasses-round" && <g fill="none"><circle cx="65" cy="75" r="10" /><circle cx="95" cy="75" r="10" /><path d="M75 75q5-5 10 0" /></g>}
+      {glasses === "glasses-round" && (
+        <g fill="none" stroke="#245977" strokeWidth="3">
+          <path d="M46 71l7 3m24 0q3-3 6 0m24 0 7-3" />
+          <circle cx="65" cy="74" r="12" />
+          <circle cx="95" cy="74" r="12" />
+        </g>
+      )}
       {glasses === "glasses-star" && (
         <g fill="none">
           <path d="M66 59L71 69L82 70L74 78L76 89L66 84L56 89L58 78L50 70L61 69Z M94 59L99 69L110 70L102 78L104 89L94 84L84 89L86 78L78 70L89 69Z" />

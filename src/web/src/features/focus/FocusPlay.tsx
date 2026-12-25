@@ -36,7 +36,7 @@ export default function FocusPlay({ level, hasNextLevel, child, bestStars, motio
       </nav>
       <PlayCard motionEnabled={motionPilot} child={child} title="Focus Find" play={play}>
         {item && <>
-          <button disabled={play.busy} onClick={() => {
+          <button className={styles.changePictures} disabled={play.busy} onClick={() => {
             setRevealedItem(null);
             void play.changePictures();
           }}>Change pictures</button>
