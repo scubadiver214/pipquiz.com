@@ -22,6 +22,8 @@ public sealed class LearningPathTests(PipQuizDbFixture db)
         var added = await ChildTestHelpers.AddChild(parent,"Alex","sprout");
         var child = (await added.Content.ReadFromJsonAsync<ChildDto>())!.Id;
         var path = "/api/learning-path/"+child;
+        Assert.Equal(HttpStatusCode.NoContent,(await parent.GetAsync(path)).StatusCode);
+        factory.Services.GetRequiredService<IConfiguration>()["PIPQUIZ_PATH_FAMILIES"] = Guid.NewGuid().ToString();
         Assert.Equal(HttpStatusCode.NotFound,(await parent.GetAsync(path)).StatusCode);
         factory.Services.GetRequiredService<IConfiguration>()["PIPQUIZ_PATH_FAMILIES"] = household.ToString();
         var siblingResponse = await ChildTestHelpers.AddChild(parent,"Sam","seedling");

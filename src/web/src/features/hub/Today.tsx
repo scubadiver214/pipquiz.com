@@ -9,9 +9,10 @@ import styles from "./today.module.css";
 
 type Hub = NonNullable<Awaited<ReturnType<typeof getHub>>>;
 
-export default function Today({ hub, offer, children }: {
+export default function Today({ hub, offer, pathSetup, children }: {
   hub: Hub;
   offer?: ReactNode;
+  pathSetup?: ReactNode;
   children: ReactNode;
 }) {
   const next = hub.plan.find((activity) => !activity.done);
@@ -24,6 +25,7 @@ export default function Today({ hub, offer, children }: {
           <Icon name="doubleUser" /> Switch player
         </Link>
       </div>
+      {pathSetup}
       {offer}
       <div className={styles.panels}>
         <section className={styles.games} aria-label="Today’s activities">

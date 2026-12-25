@@ -16,7 +16,7 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
   const [state, setState] = useState(initial);
   const [confirmed, setConfirmed] = useState(returning);
   const prefs = useQuery(preferences(id)).data;
-  const [model, setModel] = useState(returning && initial.turn%5===0 && !initial.actions.some(a=>a.turn===initial.turn && (a.kind==="hint" || a.kind==="choose")));
+  const [model, setModel] = useState(returning && initial.turn%5===0 && !initial.actions.some(a=>a.turn===initial.turn && (a.kind==="hint" || a.kind==="choose" || a.kind==="start")));
   const [demoMessage, setDemoMessage] = useState("");
   const [highlight,setHighlight] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
@@ -43,6 +43,7 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
       const next: PathState = await response.json();
       localStorage.removeItem(key);
       setState(next);
+      if (action.kind === "start") setModel(false);
       if (next.actions.at(-1)?.resolved && next.turn % 5 === 0) setCelebrate(true);
       setMessage("Saved");
       setBlocked(false);
@@ -86,7 +87,7 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
   const practiceTarget = warmup ? 0 : 1;
   const intro = () => {
     setConfirmed(true);
-    setModel(!finished && !state.paused && state.turn%5===0 && !turnActions.some(a=>a.kind==="choose" || a.kind==="hint"));
+    setModel(!finished && !state.paused && state.turn%5===0 && !turnActions.some(a=>a.kind==="choose" || a.kind==="hint" || a.kind==="start"));
   };
   return <section className={styles.card}><p>Look twice with Pip</p>
     <Visit child={id} run={state.run}/>
@@ -116,7 +117,7 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
       {!warmup && previousEvidence.supported>=3 && <button disabled={blocked} onClick={()=>act("warmup")}>Try an easier warm-up</button>}
       <button disabled={blocked} onClick={()=>act("easier")}>Use two choices</button>
       <button disabled={blocked} onClick={()=>act("harder")}>{previousEvidence.independent===5 ? "Try a harder round" : "Use three choices"}</button>
-      <button disabled={blocked} onClick={()=>setModel(false)}>Start {stops[state.lessons[lesson]]}</button></>
+      <button disabled={blocked} onClick={()=>act("start")}>Start {stops[state.lessons[lesson]]}</button></>
     : <><h1>{board.instruction}</h1><p>Turn {state.turn%5+1} of 5 · Pause. Look at the rule. Choose.</p>
       {spoken && <ReadAloud text={board.instruction+" Pause. Look at the rule. Choose."}/>}
       <div className={styles.rule}>Rule card<strong aria-label={board.labels[state.target]}>{board.icons[state.target]}</strong></div>
@@ -128,6 +129,6 @@ export default function Lesson({id, name, initial, soundOn, avatar, returning}: 
       <button disabled={blocked} onClick={() => act("pause")}>Pause</button></>}
     <p role="status">{message}</p>
     {blocked && message && <button onClick={() => window.location.reload()}>Reload and retry</button>}
-    <p><Link href="/hub">Done for now</Link> · <Link href={"/account/learning-path?child="+id}>Show my grown-up</Link></p>
+    <p><a href="/hub">Done for now</a> · <Link href={"/account/learning-path?child="+id}>Show my grown-up</Link></p>
   </section>;
 }

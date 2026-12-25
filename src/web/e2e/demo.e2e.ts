@@ -1415,3 +1415,42 @@ test("avatar and game feedback works on phones, tablets and desktops", async ({ 
   await page.goto("/play/kindness?level=1");
   await expect(page.getByRole("heading", { name: /sandwich.*What would you do/ })).toBeVisible();
 });
+
+test("a family can start from the hub and continue the saved turn on another visit", async ({page, family, browser, baseURL}) => {
+  await page.goto("/hub");
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    await expect(page.getByRole("link", {name: "Set up with a grown-up"})).toBeVisible();
+    expect(await page.locator("html, main, main section").evaluateAll(nodes =>
+      nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
+  }
+  await page.getByRole("link", {name: "Set up with a grown-up"}).click();
+  await unlock(page, family.password);
+  await page.getByRole("button", {name: "Start this path"}).click();
+  await page.getByRole("button", {name: "That’s me"}).click();
+  await page.getByRole("button", {name: "Start Find it"}).click();
+  await expect(page.getByText(/^Turn 1 of 5/)).toBeVisible();
+  await page.getByRole("link", {name: "Done for now"}).click();
+  await page.getByRole("link", {name: "Continue where you left off"}).click();
+  await page.getByRole("button", {name: "Ask Pip"}).click();
+  const hint = page.getByText(/^Pip says: look for/);
+  await expect(hint).toBeVisible();
+  const savedHint = await hint.innerText();
+  await page.close();
+
+  const second = await browser.newContext({baseURL});
+  try {
+    const response = await second.request.post("/api/auth/login", {
+      data: {email: family.email, password: family.password},
+    });
+    expect(response.ok()).toBe(true);
+    const home = await second.newPage();
+    await home.goto("/hub?choose=1");
+    await home.getByRole("button", {name: "Play as Alex"}).click();
+    await home.getByRole("link", {name: "Continue where you left off"}).click();
+    await expect(home.getByText(savedHint, {exact:true})).toBeVisible();
+    await expect(home.getByText(/^Turn 1 of 5/)).toBeVisible();
+  } finally {
+    await second.close();
+  }
+});

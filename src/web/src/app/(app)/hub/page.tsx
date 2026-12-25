@@ -62,18 +62,24 @@ async function Hub({ searchParams }: Props) {
     );
   }
 
-  const session = process.env.PIPQUIZ_PATH_FAMILIES ? await getSession() : null;
-  const path = session?.childMode && pathEnabled(session.id) ? await getPath(hub.child.id) : null;
+  const session = await getSession();
+  const eligible = session?.emailVerified && pathEnabled(session.id);
+  const reviewUrl = "/account/learning-path?child=" + hub.child.id;
+  const path = eligible ? await getPath(hub.child.id) : null;
   const offer = (await searchParams).skipWatch ? null : await getPlayer(hub.child.id);
   if (path) return <div className={styles.hub}><h1>{hub.child.displayName}’s path</h1>
     <PencilKid look={hub.avatar ?? starter} size={72}/><section className="n-card"><h2>Look twice with Pip</h2><p>{stops[path.lessons[Math.min(path.lessons.length-1,Math.floor(path.turn/5))]]} · {path.turn === path.lessons.length*5 ? 5 : path.turn%5} of 5 turns done</p>
-        <PathMap lessons={path.lessons} turn={path.turn}/><Bookmark child={hub.child.id} path={path}/></section>
+        <PathMap lessons={path.lessons} turn={path.turn}/>{session?.childMode ? <Bookmark child={hub.child.id} path={path}/> : <Link className="n-action" href={reviewUrl}>Open {hub.child.displayName}’s saved path</Link>}</section>
 
     <Link href="/hub?choose=1">Switch player</Link>
     {offer?.available && <VisitOffer id={offer.id} first={offer.first}/>}
     <details><summary>All Games</summary><Catalog start="/hub" activities={hub.activities}/><BonusSection/></details></div>;
   return (
-    <Today hub={hub} offer={offer?.available && <VisitOffer id={offer.id} first={offer.first} />}>
+    <Today hub={hub} pathSetup={eligible && <section className="n-card">
+      <h2>Start a learning path</h2>
+      <p>Play five short lessons with Pip. Your place is saved after each turn, even if you come back another day.</p>
+      <Link className="n-action" href={reviewUrl}>Set up with a grown-up</Link>
+    </section>} offer={offer?.available && <VisitOffer id={offer.id} first={offer.first} />}>
       <Catalog start="/hub" activities={hub.activities} />
       <BonusSection />
     </Today>

@@ -34,7 +34,7 @@ test("an acknowledged first attempt and hint survive closing the browser, and al
       expect((await second.request.post("/api/children/"+id+"/select")).ok()).toBeTruthy();
       const page = await second.newPage();
       await page.goto("/hub");
-      await page.getByRole("link",{name:"Continue lesson 1"}).click();
+      await page.getByRole("link",{name:"Continue where you left off"}).click();
       await expect(page.getByText("Pip says: look for "+rule+".")).toBeVisible();
       await second.setOffline(true);
       await page.getByRole("button",{name:"Ask Pip"}).click();
@@ -60,7 +60,7 @@ test("an acknowledged first attempt and hint survive closing the browser, and al
           await page.goto("/play/shapes");
           await page.goto("/hub");
           expect((await (await second.request.get(route)).json()).revision).toBe(before.revision);
-          await page.getByRole("button",{name:"Continue lesson 3"}).click();
+          await page.getByRole("button",{name:"Continue where you left off"}).click();
           await expect(page.getByRole("heading",{name:"Tap the matching basket."})).toBeVisible();
         }
         if (i>0 && i%5===0) {
@@ -76,7 +76,7 @@ test("an acknowledged first attempt and hint survive closing the browser, and al
       await expect(page.getByRole("heading",{name:"You finished your journey!"})).toBeVisible();
       const path = await (await second.request.get(route)).json();
       expect(path.turn).toBe(25);
-      expect(path.actions).toHaveLength(30);
+      expect(path.actions).toHaveLength(35);
       await page.getByRole("link",{name:"Show my grown-up"}).click();
       await expect(page.getByRole("heading",{name:"Switch to parent"})).toBeVisible();
       await page.getByLabel(/^Parent password/).fill(password!);

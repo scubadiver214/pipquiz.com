@@ -76,7 +76,7 @@ public static class ChildrenEndpoints
         }
 
         if (!ChildValidation.TryNormalizeAgeBand(body.AgeBand, out var ageBand, out var bandError,
-            LearningPath.PathEndpoints.Enabled(http.RequestServices.GetRequiredService<IConfiguration>(),http.HouseholdId())))
+            LearningPath.PathEndpoints.PilotFamily(http.RequestServices.GetRequiredService<IConfiguration>(),http.HouseholdId())))
         {
             return Problem(StatusCodes.Status400BadRequest, "Invalid age band", bandError);
         }
@@ -147,7 +147,7 @@ public static class ChildrenEndpoints
         if (body.AgeBand is not null)
         {
             if (!ChildValidation.TryNormalizeAgeBand(body.AgeBand, out var ageBand, out var bandError,
-            LearningPath.PathEndpoints.Enabled(http.RequestServices.GetRequiredService<IConfiguration>(),http.HouseholdId())))
+            LearningPath.PathEndpoints.PilotFamily(http.RequestServices.GetRequiredService<IConfiguration>(),http.HouseholdId())))
             {
                 return Problem(StatusCodes.Status400BadRequest, "Invalid age band", bandError);
             }

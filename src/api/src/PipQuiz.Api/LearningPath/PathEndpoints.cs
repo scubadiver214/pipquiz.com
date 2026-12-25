@@ -21,6 +21,9 @@ internal static class PathEndpoints
     }
 
     internal static bool Enabled(IConfiguration? configuration, Guid household) =>
+        configuration?["PIPQUIZ_PATH_FAMILIES"] is null || PilotFamily(configuration, household);
+
+    internal static bool PilotFamily(IConfiguration? configuration, Guid household) =>
         configuration?["PIPQUIZ_PATH_FAMILIES"]?.Split(',', StringSplitOptions.TrimEntries)
             .Any(id => Guid.TryParse(id, out var g) && g == household) == true;
 
@@ -120,6 +123,7 @@ internal static class PathEndpoints
                 if (input.Revision != actions.Count || turn >= current.Lessons.Length * 5) return Results.Conflict();
                 var valid = input.Kind switch
                 {
+                    "start" => !paused && turn % 5 == 0 && !actions.Any(a => a.Turn == turn && a.Kind is "start" or "choose" or "hint"),
                     "choose" => !paused && input.Choice is int choice && Board().Contains(choice),
                     "guide" => !paused && actions.Count(a => a.Turn == turn && a.Kind == "choose") >= 2,
                     "harder" or "easier" => !paused && turn % 5 == 0 && !actions.Any(a => a.Turn == turn && a.Kind is "choose" or "hint"),
