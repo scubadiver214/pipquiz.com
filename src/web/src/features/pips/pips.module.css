@@ -433,6 +433,11 @@
   .collection li { width: 40px; height: 38px; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .game[data-calm="false"] .board { view-transition-name: pips-board; }
+  .game[data-calm="false"] [data-pip-coach] { view-transition-name: pips-coach; }
+}
+
 @media (min-width: 900px) {
   .main:has(> [data-pip-coach]) {
     display: grid;

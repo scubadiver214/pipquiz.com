@@ -2,6 +2,7 @@
 
 import { recordSample } from "../reports/activity";
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Child } from "../children/api";
@@ -170,6 +171,17 @@ function CoachPanel({
     }).catch(() => undefined);
   }
 
+  function changeOffer(next: typeof offer, update?: () => void) {
+    const commit = () => {
+      setOffer(next);
+      update?.();
+    };
+    if (next !== offer && game.activity === "pips" && !still && document.startViewTransition) {
+      document.startViewTransition(() => flushSync(commit));
+    } else {
+      commit();
+    }
+  }
   const check = useEffectEvent(() => {
     if (busyPage() || busy || quiet || offer) return;
     const schedule = sessions(child.id);
@@ -185,7 +197,7 @@ function CoachPanel({
     setLine(schedule.lastLine);
     if (prefs.persistHistory && game.sessionId && (decision === "break" || decision === "encourage"))
       recordSample(game.sessionId, decision === "break" ? "suggest" : "encourage");
-    setOffer(decision);
+    changeOffer(decision);
   });
   // The same bubble can change from a clue offer to a demonstration after
   // another miss. Record what was actually offered without spending a hint.
@@ -253,7 +265,7 @@ function CoachPanel({
   ]);
 
   const ignore = useEffectEvent(() => {
-    setOffer(null);
+    changeOffer(null);
     setQuiet(true);
   });
   useEffect(() => {
@@ -266,13 +278,14 @@ function CoachPanel({
     boardMotion.current = false;
     if (canHelp && step < 0 && offer !== "break" && offer !== "manual")
       remember({ kind: suggested, stage: "declined" });
-    setOffer(null);
-    setMotionRun(null);
-    setSpoken("");
-    setQuiet(true);
-    setStep(-1);
-    setLesson(null);
-    setAnswer(false);
+    changeOffer(null, () => {
+      setMotionRun(null);
+      setSpoken("");
+      setQuiet(true);
+      setStep(-1);
+      setLesson(null);
+      setAnswer(false);
+    });
     record(
       sessions(child.id),
       Date.now(),
@@ -293,9 +306,10 @@ function CoachPanel({
     if (event.event !== "HINT_REQUESTED" && event.event !== "HINT_REPLAYED") return;
     if (event.question?.id !== game.question?.id) return;
     boardMotion.current = true;
-    setOffer("manual");
-    setStep(0);
-    animateHint(event.hintText ?? event.question?.hint ?? motionHint);
+    changeOffer("manual", () => {
+      setStep(0);
+      animateHint(event.hintText ?? event.question?.hint ?? motionHint);
+    });
   });
   useEffect(() => channel.subscribe((event) => bonusHint(event)), [channel]);
 
