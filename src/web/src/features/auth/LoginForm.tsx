@@ -27,7 +27,8 @@ export default function LoginForm() {
       await loginParent({ email: email.trim(), password });
       // A full page navigation is intentional: the (auth) layout cached the signed-out
       // Shell, and a client-side router.push() would reuse it after login.
-      leaveTo("/account");
+      const thread=new URLSearchParams(window.location.search).get("support");
+      leaveTo(thread && /^[a-f0-9-]{36}$/i.test(thread) ? `/account/support/${thread}` : "/account");
     } catch (caught) {
       setError(caught instanceof AuthApiError ? caught.message : "Could not log in. Try again.");
       setPending(false);

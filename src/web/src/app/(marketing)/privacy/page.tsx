@@ -77,7 +77,7 @@ export default async function PrivacyPage() {
       <p>
         Our email provider delivers account messages and, if you opt in, weekly reports
         with your selected children’s display names and progress. The contact form sends
-        your email address, message and any name you provide to our support inbox.
+        your email address, message and any name you provide to our support inbox. When you use the signed-in support inbox, PipQuiz stores your conversation and its history with your parent account. Only you and authorized support staff can view your replies. Email notifications link back to PipQuiz rather than including your message.
       </p>
 
       <h2>How to review or delete information</h2>

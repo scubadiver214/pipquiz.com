@@ -1,0 +1,17 @@
+# Running threaded support
+
+The feature is off by default. Apply the additive FluentMigrator migration before enabling it. Set the following on the **API**, not in browser-visible configuration:
+
+- `Support__Enabled=true`: verified parents see the inbox at /contact. Parent mode is required. The public form, recovery and design-feedback routes remain separate.
+- `Support__StaffEmails`: comma-separated verified operator accounts. Staff queue: /admin/support, also linked from Account. Restrict this list separately from hint-feedback reviewers.
+- `Support__WorkerEnabled=true`: consume queued notifications via the existing Email settings. Use Mailpit for local delivery. The log-only sender is intentionally not used for support notifications.
+- `Email__PublicBaseUrl`: canonical web origin. Existing SMTP or Mailgun outbound configuration applies. Notifications contain a link, not the subject or message.
+- `Support__InboundDomain`: dedicated inbound domain with provider MX records. Keep the existing support address and forwarding route unchanged. Forward only recipients on this domain to the public HTTPS /api/support/inbound endpoint. `Support__WebhookSigningKey` is the Mailgun webhook signing secret, **not** the outbound API key. Store it only on the API. Configure the route with parsed form delivery (not raw MIME).
+
+**Mailbox workflow:** staff opens a generic notification, reads the conversation in PipQuiz, and may reply to the notification from their allowlisted mailbox. A signed delivery matching its opaque Reply-To address creates a private review candidate. A verified staff member checks sender and text in the thread before publishing or dismissing it. Publishing is a normal public reply, not a resolution. No parent email ingestion or automatic publication. To resolve while answering, use **Send and resolve** in the staff UI.
+
+**Delivery operations:** pending rows survive restarts. Definite failures retry with backoff; ambiguous outcomes and stale in-flight deliveries become unknown. Investigate failed/unknown deliveries in staff detail; confirm delivery with the provider before retrying an unknown outcome. A failed notification never rolls back the saved message. Monitor queue age, counts by state and unreviewed candidates without exporting message bodies. Use API and hosting access logs without query strings, inbound forms or email payloads.
+
+**Rollout:** validate routing, region, plan costs, staff aliases and webhook replay with synthetic data in staging before enabling the provider route. Check a real mailbox reply, staff review, archive reopening and final-answer unread count. To roll back, disable the worker and feature, and turn off the dedicated route. Do not drop the tables: queued jobs and history remain for recovery. Account deletion cascades to support records. No historical mailbox import or attachments. Decide time-based retention and external mailbox/backup retention before going live.
+
+**Local checks:** run `dotnet test src/api/tests/PipQuiz.Api.Tests --filter FullyQualifiedName~SupportTests` (disposable PostgreSQL via Testcontainers). For the real browser test, use a loopback web URL with support enabled and set `PIPQUIZ_SUPPORT_TEST_PARENT`, `PIPQUIZ_SUPPORT_TEST_STAFF`, and `PIPQUIZ_SUPPORT_TEST_PASSWORD` to two dedicated verified local accounts; configure the staff allowlist. From src/web run `pnpm test:e2e support.e2e.ts`. The test creates a conversation, so use a disposable database.

@@ -447,7 +447,9 @@ public static class AuthEndpoints
             household.DisplayName,
             household.Plan,
             household.EmailVerifiedAt is not null,
-            PipQuiz.Api.HintFeedback.FeedbackEndpoints.CanReview(http, config)));
+            PipQuiz.Api.HintFeedback.FeedbackEndpoints.CanReview(http, config),
+            household.EmailVerifiedAt is not null && config.GetValue<bool>("Support:Enabled"),
+            household.EmailVerifiedAt is not null && config.GetValue<bool>("Support:Enabled") && PipQuiz.Api.Support.SupportEndpoints.Allowed(config,household.Email)));
     }
 
     private static async Task<IResult> DeleteAccount(

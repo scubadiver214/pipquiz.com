@@ -34,4 +34,6 @@ internal sealed record ResetPasswordRequest(string? Token, string? NewPassword);
 /// through the emailed link; later slices refuse to add a child until it is true.
 /// </summary>
 public sealed record MeResponse(Guid Id, string Email, string DisplayName, string Plan, bool EmailVerified,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanReviewHints = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanReviewHints = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool SupportEnabled = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanReviewSupport = false);

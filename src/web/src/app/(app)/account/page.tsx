@@ -53,6 +53,7 @@ export default async function AccountPage() {
             <Link href="/account/reports#preferences">Notifications &amp; Progress Reports</Link>
           </section>
         )}
+        {parent.canReviewSupport && <section className={styles.entry}><h2>Parent support</h2><Link href="/admin/support">Open staff support queue →</Link></section>}
         {parent.canReviewHints && <section className={styles.entry}>
           <h2>Administration</h2>
           <Link href="/admin/hint-feedback">Review hint feedback →</Link>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SupportLink from "@/features/support/SupportLink";
 import Logo from "../Logo";
 import Icon from "../Icon";
 import TourButton from "@/features/tour/TourButton";
@@ -12,6 +13,7 @@ import styles from "./shell.module.css";
 type Props = {
   role: "guest" | "parent" | "child";
   audience: Audience;
+  showSupport?: boolean;
   showFocus: boolean; showPath?: boolean;
   play: boolean;
   cta: { href: string; label: string };
@@ -22,7 +24,7 @@ type Props = {
 };
 
 export default function PreviewShell({
-  role, audience, showFocus, showPath, play, cta, player, services, footerLinks, children,
+  role, audience, showSupport, showFocus, showPath, play, cta, player, services, footerLinks, children,
 }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -85,6 +87,7 @@ export default function PreviewShell({
                     {label}
                   </Link>
                 ))}
+                {showSupport && <SupportLink />}
                 <TourButton audience={audience} menu={{ close, buttonRef }} />
                 <Link className={`n-action ${styles.action}`} href={cta.href} onClick={close}>
                   {cta.label} <Icon name="arrowRight" size={14} />

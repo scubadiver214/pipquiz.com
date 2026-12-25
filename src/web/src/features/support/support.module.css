@@ -1,0 +1,11 @@
+.support { max-width: 72rem; margin: 2rem auto; overflow-wrap: anywhere; }
+.grid { display:grid; grid-template-columns:minmax(12rem,1fr) minmax(0,2fr); gap:clamp(1rem,4vw,3rem); }
+.grid>* { min-width:0; }
+.support :is(label,.row) { display:block; margin:.65rem 0; }
+.support :is(input:not([type=checkbox]),select,textarea) { display:block; width:100%; max-width:100%; box-sizing:border-box; font:inherit; padding:.5rem; }
+.support textarea { min-height:6rem; resize:vertical; }
+.support button { font:inherit; padding:.45rem .7rem; margin:.2rem; cursor:pointer; }
+.support fieldset { min-width:0; margin-top:1rem; }
+.message,.row { padding:.8rem; border-bottom:1px solid currentColor; }
+.message p { white-space:pre-wrap; }
+@media(max-width:42rem){.grid{grid-template-columns:minmax(0,1fr)}.desktop{display:none}}

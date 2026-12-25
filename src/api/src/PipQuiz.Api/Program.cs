@@ -28,6 +28,8 @@ builder.AddPipQuizAuth();
 builder.AddPip();
 builder.AddPlay();
 builder.AddReports();
+if (builder.Configuration.GetValue<bool>("Support:Enabled") && builder.Configuration.GetValue<bool>("Support:WorkerEnabled"))
+    builder.Services.AddHostedService<PipQuiz.Api.Support.SupportWorker>();
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
@@ -49,6 +51,7 @@ if (app.Environment.IsDevelopment())
 app.MapDefaultEndpoints();
 app.MapAuthEndpoints();
 app.MapContactEndpoints();
+PipQuiz.Api.Support.SupportEndpoints.Map(app);
 app.MapChildrenEndpoints();
 app.MapPipEndpoints();
 app.MapPlayEndpoints();

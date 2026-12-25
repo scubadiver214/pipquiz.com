@@ -1,6 +1,18 @@
 // Dates mark when each change was made. Keep the newest updates first.
 export const posts = [
   {
+    slug: "support-conversations",
+    date: "2026-12-25",
+    title: "A place for ongoing support conversations",
+    summary: "We’re preparing a way for parents to follow a support question from the first message through its answer.",
+    paragraphs: [
+      "We’re working on a support inbox that will keep a parent’s questions and replies together. Once it is available, a signed-in parent with a confirmed email address will be able to start a conversation from Contact Support and return to it later.",
+      "An answer will stay with the original question, and resolved conversations will move to Archive. If the same issue comes back, a parent can reply to reopen it. This experience is still being prepared and is not available yet. In the meantime, use the Contact page to send us a message and we’ll reply by email.",
+    ],
+    href: "/contact",
+    linkLabel: "Contact PipQuiz",
+  },
+  {
     slug: "pip-reads-hints-aloud",
     date: "2026-12-16",
     title: "Pip reads hints aloud",

@@ -15,6 +15,8 @@ export class AuthApiError extends Error {
 export type Parent = {
   childMode?: false;
   canReviewHints?: boolean;
+  supportEnabled?: boolean;
+  canReviewSupport?: boolean;
   id: string;
   email: string;
   displayName: string;

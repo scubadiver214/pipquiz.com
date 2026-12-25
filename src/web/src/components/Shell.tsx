@@ -49,6 +49,7 @@ export default async function Shell({
       role={session?.childMode ? "child" : session ? "parent" : "guest"}
       cta={cta}
       audience={audience}
+      showSupport={!!session && !session.childMode && session.supportEnabled}
       showPath={!!session?.emailVerified && pathEnabled(session.id)}
       showFocus={focusEnabled && Boolean(session?.emailVerified) && !session?.childMode}
       play={hideTour}
