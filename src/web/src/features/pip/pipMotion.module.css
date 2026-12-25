@@ -28,6 +28,9 @@
 }
 .stage[data-placement="floating"] {
   position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 48px + .5rem);
+  padding: 0;
   z-index: 4;
   margin: 0;
 }
@@ -35,6 +38,19 @@
   width: min(calc(var(--bubble) + 24px), 100%);
   gap: 0.65rem;
 }
+.stage[data-placement="corner"] {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 12;
+  width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+.stage[data-placement="corner"] .cluster { display: none; }
 .stage[data-placement="inline"][data-expanded="true"] {
   margin-inline: auto;
 }
@@ -187,9 +203,31 @@
 .stage[data-state="repositioning"] .actor {
   animation: hops var(--duration) ease-in-out;
 }
-.stage[data-state="sleeping"] .actor {
-  transform: translateY(4%) rotate(11deg);
-  transition: transform 0.75s ease-in-out;
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-placement="floating"][data-still="false"][data-state="idle"] .actor {
+    animation: friendlySway 3.6s ease-in-out infinite;
+  }
+  .stage[data-placement="floating"][data-still="false"][data-state="idle"] [data-part="eye-right"] {
+    animation: friendlyWink 6s ease-in-out infinite;
+  }
+  .stage[data-placement="floating"][data-still="false"][data-state="idle"] [data-part="right-arm"] {
+    transform-box: fill-box;
+    transform-origin: 12% 12%;
+    animation: friendlyWave 8s ease-in-out infinite;
+  }
+}
+@keyframes friendlySway {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: translateY(-2%) rotate(1deg); }
+}
+@keyframes friendlyWink {
+  0%, 40%, 44%, 100% { transform: scaleY(1); }
+  42% { transform: scaleY(.12); }
+}
+@keyframes friendlyWave {
+  0%, 62%, 87%, 100% { transform: rotate(0); }
+  68%, 78% { transform: rotate(-72deg); }
+  73%, 83% { transform: rotate(-48deg); }
 }
 .stage[data-state="blink"] .actor [data-part^="eye-"],
 .stage[data-state="speaking"] .actor [data-part^="eye-"] {

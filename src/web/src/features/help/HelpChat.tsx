@@ -49,6 +49,11 @@ export default function HelpChat({ audience, scope }: { audience: Audience; scop
   );
   const open = hydrated && thread.open;
   const last = thread.topics.at(-1);
+  useEffect(() => {
+    const switchToPip = () => setThread(prev => prev.open ? { ...prev, open: false } : prev);
+    document.addEventListener("pipquiz:open-pip", switchToPip);
+    return () => document.removeEventListener("pipquiz:open-pip", switchToPip);
+  }, []);
 
   useEffect(() => remember(scope, thread), [scope, thread]);
   useLayoutEffect(() => {
@@ -108,7 +113,10 @@ export default function HelpChat({ audience, scope }: { audience: Audience; scop
         aria-controls={open ? "site-help" : undefined}
         onClick={() => {
           if (open) minimize();
-          else setThread((prev) => ({ ...prev, open: true }));
+          else {
+            document.dispatchEvent(new Event("pipquiz:open-help"));
+            setThread((prev) => ({ ...prev, open: true }));
+          }
         }}
       >
         <ChatIcon /> <span>Help</span>

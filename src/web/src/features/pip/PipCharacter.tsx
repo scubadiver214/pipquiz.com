@@ -16,9 +16,9 @@ type Props = {
   guide?: Guide;
   open: boolean;
   reduced: boolean;
+  onWake: () => void;
   onTalk: () => void;
   onDismissed: () => void;
-  moved: () => void;
 };
 const { placement, motion: timing } = pipConfig;
 
@@ -30,12 +30,12 @@ export default function PipCharacter({
   guide,
   open,
   reduced,
+  onWake,
   onTalk,
   onDismissed,
-  moved,
 }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  usePipPosition(root, path, open, reduced, moved);
+  usePipPosition(root, path);
   const action = expression(motion, pose);
   const hidden = motion.phase === "hidden" || (reduced && motion.exit);
   const face: PipState = reduced
@@ -44,14 +44,14 @@ export default function PipCharacter({
       ? pose
       : motion.phase === "curious"
         ? "curious"
-        : motion.phase === "sleeping"
-          ? "resting"
-          : "idle";
+        : motion.phase === "sleeping" ? "resting" : "idle";
   return (
     <div
       ref={root}
       className={styles.stage}
       data-pip-stage=""
+      data-placement={open || !!children ? "corner" : "floating"}
+      data-side="right"
       data-hub={path === "/hub"}
       data-still={reduced}
       data-state={action}
@@ -79,6 +79,8 @@ export default function PipCharacter({
           aria-label="Talk to Pip"
           aria-expanded={open}
           className={hidden ? styles.launcher : styles.talk}
+          onPointerEnter={onWake}
+          onFocus={onWake}
           onClick={onTalk}
         >
           {hidden ? (

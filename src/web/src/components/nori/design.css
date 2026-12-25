@@ -26,9 +26,22 @@ html:root {
 }
 html:root body { background: var(--n-bg); color: var(--n-ink); }
 html:root :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 3px solid var(--n-strong);
+  outline: var(--control-focus-outline, 3px solid var(--n-strong));
   outline-offset: 3px;
-  box-shadow: 0 0 0 7px white;
+  box-shadow: var(--control-focus-shadow, 0 0 0 7px white);
+}
+:is(textarea, input:not([type]), input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="url"], [type="tel"], [type="number"])) {
+  --control-focus-outline: none;
+  --control-focus-shadow: inset 0 -2px var(--n-muted);
+}
+.MuiOutlinedInput-root :is(input, textarea) {
+  --control-focus-shadow: none;
+}
+html:root .MuiOutlinedInput-root.Mui-focused:not(.Mui-error):has(:is(input, textarea):focus) .MuiOutlinedInput-notchedOutline {
+  border-color: var(--n-muted);
+}
+@media (forced-colors: active) {
+  html:root :is(input, textarea):focus-visible { --control-focus-outline: 2px solid Highlight; }
 }
 .n-wrap {
   width: 100%;

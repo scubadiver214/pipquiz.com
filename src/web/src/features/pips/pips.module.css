@@ -438,27 +438,25 @@
   .game[data-calm="false"] [data-pip-coach] { view-transition-name: pips-coach; }
 }
 
-@media (min-width: 900px) {
-  .main:has(> [data-pip-coach]) {
-    display: grid;
-    width: min(calc(100% - 2rem), 84rem);
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: .75rem;
-    align-content: start;
-    align-items: start;
-    padding-block: 1.25rem;
-  }
-  .main:has(> [data-pip-coach]) .notice { grid-column: 1 / -1; }
-  .main:has(> [data-pip-coach]) .board { padding: 1rem; }
-  .main:has(> [data-pip-coach]) .playArea {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-  .main:has(> [data-pip-coach]) .guide { padding: .75rem; }
-  .main:has(> [data-pip-coach]) .guide img { display: none; }
-  .main:has(> [data-pip-coach]) .collection ol { max-width: none; }
-  .main:has(> [data-pip-coach]) .tiles { gap: .5rem; }
+.main[data-pip-play] > [data-pip-coach][data-expanded="true"] {
+  position: fixed;
+  z-index: 12;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: white;
+  box-shadow: var(--n-shadow);
+}
+.main[data-pip-play] > [data-pip-coach] [data-coach-character] {
+  position: static;
+  width: 3rem;
+  height: 3rem;
 }
 
 :global(html:root) .game { background: var(--n-bg); }

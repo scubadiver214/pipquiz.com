@@ -52,7 +52,6 @@
 :global(html:root) .card a { color: var(--n-strong); font-weight: 700; text-underline-offset: 3px; }
 :global(html:root) .card :global(.MuiOutlinedInput-root) { border-radius: 12px; }
 :global(html:root) .card fieldset { border-color: #817b91; }
-:global(html:root) .card :global(.Mui-focused) fieldset { border-color: var(--n-brand); }
 :global(html:root) .card :global(.MuiButton-containedPrimary):enabled { background: var(--n-brand); font-size: 1.0625rem; }
 :global(html:root) .card :global(.MuiButton-containedPrimary):enabled:hover { background: var(--n-strong); }
 @media (max-width: 850px) {

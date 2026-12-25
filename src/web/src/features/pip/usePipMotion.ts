@@ -77,5 +77,9 @@ export function usePipMotion(active: boolean, still: boolean, ambient: boolean, 
     timer = setTimeout(idle, idleGap(frequency));
     return () => clearTimeout(timer);
   }, [active, ambient, still, motion.phase, frequency]);
-  return { motion, open: () => enter(true), close, move: () => dispatch({ type: "move" }) };
+  function wake() {
+    idleSince.current = Date.now();
+    if (sleeping) dispatch({ type: "gesture", variation: "wave" });
+  }
+  return { motion, wake, open: () => enter(true), close, move: () => dispatch({ type: "move" }) };
 }

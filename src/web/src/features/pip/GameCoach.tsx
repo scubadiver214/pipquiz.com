@@ -371,6 +371,17 @@ function CoachPanel({
     return game.objective + ". Want to try it together?";
   }
   const text = message();
+  const switchToHelp = useEffectEvent(() => {
+    if (game.activity === "pips" && offer) close();
+  });
+  useEffect(() => {
+    const switchPanel = () => switchToHelp();
+    document.addEventListener("pipquiz:open-help", switchPanel);
+    return () => document.removeEventListener("pipquiz:open-help", switchPanel);
+  }, []);
+  useEffect(() => {
+    if (game.activity === "pips" && offer) document.dispatchEvent(new Event("pipquiz:open-pip"));
+  }, [game.activity, offer]);
   const showLesson = diagram && (!lesson || lesson === "example") && (
     <button
       data-pip-point={visualFirst ? "clue" : undefined}
@@ -397,6 +408,7 @@ function CoachPanel({
       data-expanded={!!offer}
       data-mood={mood}
       aria-label="Pip’s help"
+      role={game.activity === "pips" ? "dialog" : undefined}
       onKeyDown={(e) => {
         if (offer && e.key === "Escape") close();
       }}
@@ -410,7 +422,7 @@ function CoachPanel({
         onClick={() => close()}
       >
         {!motionRun && (
-          <span className={styles.character}>
+          <span className={styles.character} data-coach-character="">
             <PipAvatar
               state={pose()}
               size={68}
@@ -451,6 +463,11 @@ function CoachPanel({
             text={motionHint}
           />
         </LessonBoundary>
+      )}
+      {game.activity === "pips" && (
+        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>("[data-site-help]")?.click()}>
+          Site help
+        </button>
       )}
       {offer && !motionRun && (
         <div

@@ -137,6 +137,7 @@ function Companion({ child, prefs, path, active, still }: Props) {
   function show(trigger: Trigger) {
     if (shown.current || pending.current) return;
     shown.current = true;
+    document.dispatchEvent(new Event("pipquiz:open-pip"));
     setOpen(true);
     setListening(false);
     setAutomatic(trigger !== "manual");
@@ -166,6 +167,14 @@ function Companion({ child, prefs, path, active, still }: Props) {
     timing.current.input = Date.now();
     if (path === "/account") void client.invalidateQueries({ queryKey: ["pip", "history", id] });
   }
+  const yieldToHelp = useEffectEvent(() => {
+    if (shown.current) close();
+  });
+  useEffect(() => {
+    const switchPanel = () => yieldToHelp();
+    document.addEventListener("pipquiz:open-help", switchPanel);
+    return () => document.removeEventListener("pipquiz:open-help", switchPanel);
+  }, []);
   async function dismiss(alreadySaved = false) {
     record(sessions(id), Date.now(), randomGap(prefs.frequency), "declined");
     close(true);
@@ -335,7 +344,7 @@ function Companion({ child, prefs, path, active, still }: Props) {
         guide={guide()}
         pose={pose}
         reduced={still}
-        moved={actor.move}
+        onWake={actor.wake}
         onTalk={() => (open ? close() : show("manual"))}
         onDismissed={() => void dismiss()}
       >
