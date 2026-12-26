@@ -7,6 +7,10 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using PipQuiz.Api.Email;
+using PipQuiz.Api.Support;
 using PipQuiz.Api.Tests.Auth;
 using PipQuiz.Api.Tests.Fixtures;
 
@@ -15,6 +19,61 @@ namespace PipQuiz.Api.Tests.Support;
 [Collection(PipQuizDbCollection.Name)]
 public sealed class SupportTests(PipQuizDbFixture db)
 {
+    [Fact]
+    public async Task Public_contact_creates_one_thread_and_does_not_grant_access_by_typed_email()
+    {
+        using var factory=new PipQuizApiFactory(db.ConnectionString,emailSettings:new Dictionary<string,string?>{["Support:Enabled"]="true"});
+        using var parent=factory.CreateClientWithIp("10.85.0.1");
+        using var visitor=factory.CreateBareClientWithIp("10.85.0.2");
+        using var staff=factory.CreateClientWithIp("10.85.0.3");
+        var (parentEmail,_)=await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,parent,"10.85.0.4");
+        var (staffEmail,_)=await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,staff,"10.85.0.5");
+        factory.Services.GetRequiredService<IConfiguration>()["Support:StaffEmails"]=staffEmail;
+        var input=new {requestId=Guid.NewGuid(),name="Visitor",email=parentEmail,message="Contact form question",copyToSelf=true};
+        Assert.Equal(HttpStatusCode.NoContent,(await visitor.PostAsJsonAsync("/api/contact",input)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,(await visitor.PostAsJsonAsync("/api/contact",input)).StatusCode);
+        var staffRows=await staff.GetFromJsonAsync<JsonElement[]>("/api/admin/support/conversations?tab=active");
+        var row=Assert.Single(staffRows!,x=>x.GetProperty("preview").GetString()=="Contact form question");
+        var id=row.GetProperty("id").GetGuid();
+        var reference=row.GetProperty("reference").GetInt64();
+        Assert.Equal(HttpStatusCode.NotFound,(await parent.GetAsync("/api/support/conversations/"+id)).StatusCode);
+        await using var connection=new NpgsqlConnection(db.ConnectionString);
+        Assert.Equal(2,await connection.ExecuteScalarAsync<int>("SELECT count(*) FROM support_mail WHERE thread=@id",new {id}));
+        var sender=new RecordingEmailSender();
+        var source=NpgsqlDataSource.Create(db.ConnectionString);
+        await using var disposableSource=source;
+        var options=Options.Create(new EmailOptions { PublicBaseUrl="https://example.test" });
+        factory.Services.GetRequiredService<IConfiguration>()["Support:InboundDomain"]="inbound.test";
+        var worker=new SupportWorker(source,sender,options,factory.Services.GetRequiredService<IConfiguration>(),NullLogger<SupportWorker>.Instance);
+        for (var i=0;i<100 && !sender.Messages.Any(m=>m.To==parentEmail);i++)
+            Assert.True(await worker.Deliver(connection,CancellationToken.None));
+        var copy=Assert.Single(sender.Messages,m=>m.To==parentEmail);
+        Assert.Contains("Contact form question",copy.TextBody);
+        Assert.EndsWith("@inbound.test",copy.ReplyTo);
+        factory.Services.GetRequiredService<IConfiguration>()["Support:WebhookSigningKey"]="test-key";
+        var timestamp=DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var token=Guid.NewGuid().ToString();
+        var signature=Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes("test-key"),Encoding.UTF8.GetBytes(timestamp+token)));
+        async Task<HttpResponseMessage> Deliver() => await visitor.PostAsync("/api/support/inbound",new FormUrlEncodedContent(new Dictionary<string,string>
+        {
+            ["recipient"]="support@mg.pipquiz.com", ["sender"]=parentEmail, ["subject"]=$"Re: PipQuiz Support · PQ-{reference}",
+            ["stripped-text"]="A follow-up", ["message-headers"]="[[\"Message-Id\",\"<follow-up@example.com>\"]]",
+            ["timestamp"]=timestamp, ["token"]=token, ["signature"]=signature
+        }));
+        (await Deliver()).EnsureSuccessStatusCode();
+        (await Deliver()).EnsureSuccessStatusCode();
+        var detail=await staff.GetFromJsonAsync<JsonElement>("/api/admin/support/conversations/"+id);
+        var candidate=Assert.Single(detail.GetProperty("review").EnumerateArray());
+        Assert.False(candidate.GetProperty("staffSender").GetBoolean());
+        var approve=await staff.PostAsJsonAsync("/api/admin/support/conversations/"+id,new {key=Guid.NewGuid(),action="approve",version=1,review=candidate.GetProperty("id").GetGuid()});
+        approve.EnsureSuccessStatusCode();
+        Assert.Contains("A follow-up",await staff.GetStringAsync("/api/admin/support/conversations/"+id));
+        var signedIn=new {requestId=Guid.NewGuid(),name="Parent",email=parentEmail,message="My signed-in message"};
+        Assert.Equal(HttpStatusCode.NoContent,(await parent.PostAsJsonAsync("/api/contact",signedIn)).StatusCode);
+        var parentRows=await parent.GetFromJsonAsync<JsonElement[]>("/api/support/conversations?tab=active");
+        Assert.Single(parentRows!,x=>x.GetProperty("preview").GetString()=="My signed-in message");
+    }
+
     [Fact]
     public async Task Pirate_math_keeps_its_reference_history_and_unread_final_answer()
     {

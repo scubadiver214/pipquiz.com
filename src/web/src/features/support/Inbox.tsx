@@ -7,7 +7,7 @@ import styles from "./support.module.css";
 const types={question:"Ask a question",ticket:"Open a support ticket",bug:"Report a bug",feature:"Suggest a feature",other:"Other"};
 type Row={id:string;subject:string;reference:number;status:string;type:string;topic:string;preview:string;activity:string;resolved:string|null;cursor:string;unread:boolean};
 type Message={seq:number;staff:boolean;kind:string;body:string;at:string;name:string};
-type Detail={thread:Row & {version:number;seen:number;assignee:string|null};history:Message[];notes?:{body:string;at:string}[];mail?:{id:string;state:string;attempts:number}[];review?:{id:string;body:string;sender:string}[]};
+type Detail={thread:Row & {version:number;seen:number;assignee:string|null;contactEmail?:string|null};history:Message[];notes?:{body:string;at:string}[];mail?:{id:string;state:string;attempts:number}[];review?:{id:string;body:string;sender:string;staffSender:boolean}[]};
 const date=(s:string)=>new Date(s).toLocaleString();
 async function get<T>(url:string):Promise<T>{
   const r=await fetch(url,{cache:"no-store"});
@@ -153,7 +153,7 @@ export default function Inbox({account,email,selected,staff=false}:{account:stri
     <label>First message<textarea required maxLength={2000} value={body} onChange={e=>setBody(e.target.value)}/></label><button disabled={busy}>Start conversation</button></form>}
     {selected && <a href={base}>Back to conversations</a>}
     {selected && !detail && !error && <p role="status">Loading conversation…</p>}
-    {t && detail && <><h2>{t.subject}</h2><p>PQ-{t.reference} · {t.type} · {t.topic} · {t.status.replaceAll("_"," ")} {t.resolved && date(t.resolved)}</p>
+    {t && detail && <><h2>{t.subject}</h2><p>PQ-{t.reference} · {t.type} · {t.topic} · {t.status.replaceAll("_"," ")} {t.resolved && date(t.resolved)}</p>{staff && t.contactEmail && <p>Contact email: {t.contactEmail}</p>}
     {detail.history.map(m=><div key={m.seq} data-seq={m.seq} id={"msg-"+m.seq} className={styles.message}><strong>{m.staff?m.name:staff?m.name:"You"}</strong> · {date(m.at)}<p>{m.body}</p></div>)}
     {detail.history.length>0 && detail.history.at(-1)!.seq<t.version && <button onClick={()=>setHistoryPages(p=>p+1)}>Load more history</button>}
     <label>{t.resolved?"Reopen and reply":"Reply"}<textarea maxLength={2000} value={body} onChange={e=>setBody(e.target.value)}/></label>
@@ -165,7 +165,7 @@ export default function Inbox({account,email,selected,staff=false}:{account:stri
     <label>Reclassify<select value={t.type} onChange={e=>send("classify",{type:e.target.value})}>{options}</select></label>
     <h3>Internal notes</h3>{detail.notes?.map((n,i)=><p key={i}>{date(n.at)} · {n.body}</p>)}
     <label>Private note<textarea maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/></label><button disabled={!note.trim()} onClick={()=>send("note",{body:note})}>Save private note</button>
-    <h3>Mailbox replies awaiting review</h3>{detail.review?.map(r=><div key={r.id}><p>{r.sender}: {r.body}</p><button onClick={()=>send("approve",{review:r.id})}>Publish as support reply</button><button onClick={()=>send("dismiss",{review:r.id})}>Dismiss</button></div>)}
+    <h3>Mailbox replies awaiting review</h3>{detail.review?.map(r=><div key={r.id}><p>{r.sender}: {r.body}</p><button onClick={()=>send("approve",{review:r.id})}>Publish as {r.staffSender?"support":"parent"} reply</button><button onClick={()=>send("dismiss",{review:r.id})}>Dismiss</button></div>)}
     <h3>Email delivery</h3>{detail.mail?.map((m,i)=><p key={i}>{m.state} · {m.attempts} attempts {["failed","unknown"].includes(m.state) && <button onClick={()=>{if(m.state!=="unknown" || window.confirm("Delivery was uncertain. Have you confirmed that the original email was not delivered?"))send("retry",{delivery:m.id});}}>Retry notification</button>}</p>)}</fieldset>}</>}
     </article></div></section>;
 }

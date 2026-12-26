@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -25,6 +25,7 @@ export default function ContactForm({ feedback }: { feedback?: "Nori" }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
+  const request = useRef<{ payload: string; id: string } | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,6 +37,8 @@ export default function ContactForm({ feedback }: { feedback?: "Nori" }) {
     setError(null);
     setPending(true);
     try {
+      const payload = JSON.stringify({ name: name.trim(), email: email.trim(), message: prefix + message.trim(), copyToSelf });
+      if (!request.current || request.current.payload !== payload) request.current = { payload, id: crypto.randomUUID() };
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
@@ -44,6 +47,7 @@ export default function ContactForm({ feedback }: { feedback?: "Nori" }) {
           email: email.trim(),
           message: prefix + message.trim(),
           copyToSelf,
+          requestId: request.current.id,
         }),
       });
       if (!response.ok) {

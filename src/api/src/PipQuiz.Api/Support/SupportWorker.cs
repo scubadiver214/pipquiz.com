@@ -10,7 +10,8 @@ namespace PipQuiz.Api.Support;
 internal sealed class SupportWorker(NpgsqlDataSource db,IEmailSender sender,IOptions<EmailOptions> options,
     IConfiguration config,ILogger<SupportWorker> log) : BackgroundService
 {
-    private sealed record Job(Guid Id,Guid Thread,bool StaffRecipient,int Attempts);
+    private sealed record Job(Guid Id,Guid Thread,bool StaffRecipient,int Attempts,bool CopyOriginal,long? MessageSeq);
+    private sealed record Contact(string? Email, Guid? Owner, long Reference, string? Body);
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
         using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));
@@ -27,31 +28,37 @@ internal sealed class SupportWorker(NpgsqlDataSource db,IEmailSender sender,IOpt
         }
     }
 
-    private async Task<bool> Deliver(NpgsqlConnection c,CancellationToken stop)
+    internal async Task<bool> Deliver(NpgsqlConnection c,CancellationToken stop)
     {
         var token=Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
         var job=await c.QuerySingleOrDefaultAsync<Job>("""
             UPDATE support_mail SET state='sending',due=now(),attempts=attempts+1,route_hash=@hash
             WHERE id=(SELECT id FROM support_mail WHERE state='pending' AND due<=now() ORDER BY due LIMIT 1 FOR UPDATE SKIP LOCKED)
-            RETURNING id,thread,staff_recipient,attempts
+            RETURNING id,thread,staff_recipient,attempts,copy_original,message_seq
             """,new {hash=SupportInbound.Digest(token)});
         if(job==null) return false;
-        if (job.StaffRecipient)
-            await c.ExecuteAsync("INSERT INTO support_mail_routes(route_hash,thread) VALUES(@hash,@thread)",
-                new {hash=SupportInbound.Digest(token),thread=job.Thread});
+        await c.ExecuteAsync("INSERT INTO support_mail_routes(route_hash,thread,staff_sender) VALUES(@hash,@thread,@staff)",
+            new {hash=SupportInbound.Digest(token),thread=job.Thread,staff=job.StaffRecipient});
         var state="sent";
-        var email=await c.QuerySingleOrDefaultAsync<string>("SELECT email FROM households h JOIN support_threads t ON t.owner=h.id WHERE t.id=@thread AND email_verified_at IS NOT NULL",job);
-        if(email==null || sender is LogEmailSender) state="failed";
+        var contact=await c.QuerySingleOrDefaultAsync<Contact>("""
+            SELECT coalesce(t.contact_email, CASE WHEN h.email_verified_at IS NOT NULL THEN h.email END) AS email,
+                t.owner,t.reference,m.body FROM support_threads t LEFT JOIN households h ON h.id=t.owner
+                LEFT JOIN support_history m ON m.thread=t.id AND m.seq=@MessageSeq WHERE t.id=@Thread
+            """,job);
+        if(contact?.Email==null || sender is LogEmailSender) state="failed";
         else
         {
             var path=job.StaffRecipient?"/admin/support?thread=":"/account/support/";
             var url=options.Value.PublicBaseUrl.TrimEnd('/')+path+job.Thread;
             var domain=config["Support:InboundDomain"];
-            var reply=job.StaffRecipient && !string.IsNullOrWhiteSpace(domain)?token+"@"+domain:null;
+            var reply=!string.IsNullOrWhiteSpace(domain)?token+"@"+domain:null;
+            var text=job.CopyOriginal ? "Copy of your message:\n\n"+contact.Body :
+                !job.StaffRecipient && contact.Owner is null ? "PipQuiz Support replied:\n\n"+contact.Body :
+                "Open the conversation: "+url;
             try
             {
-                await sender.SendAsync(new EmailMessage(job.StaffRecipient?ContactEndpoints.Inbox:email,
-                    "PipQuiz Support update","Open the conversation: "+url,"<p>Open the conversation: "+System.Net.WebUtility.HtmlEncode(url)+"</p>",reply),stop);
+                await sender.SendAsync(new EmailMessage(job.StaffRecipient?ContactEndpoints.Inbox:contact.Email,
+                    $"PipQuiz Support · PQ-{contact.Reference}",text,"<p>"+System.Net.WebUtility.HtmlEncode(text).Replace("\n","<br>")+"</p>",reply),stop);
             }
             catch(HttpRequestException e) when(e.StatusCode!=null || e.HttpRequestError==HttpRequestError.NameResolutionError)
             {state=job.Attempts<4?"pending":"failed";}

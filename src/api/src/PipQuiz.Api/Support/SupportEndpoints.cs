@@ -16,7 +16,7 @@ internal static class SupportEndpoints
     internal sealed record Command(Guid Key, long Version, string Action, string? Body=null, string? Subject=null,
         string? Type=null, string? Topic=null, Guid? Assignee=null, Guid? Review=null, Guid? Delivery=null);
     private sealed record Receipt(Guid Thread, long Version, string Payload);
-    private sealed record State(Guid Owner, long Version, string Status);
+    private sealed record State(Guid? Owner, long Version, string Status);
     internal static readonly string[] Types = ["question","ticket","bug","feature","other"];
 
     internal static void Map(WebApplication app)
@@ -84,6 +84,7 @@ internal static class SupportEndpoints
         var args=new {id,actor=h.HouseholdId(),staff=Staff(h),after=after??0};
         var thread=await c.QuerySingleOrDefaultAsync($"""
             SELECT t.id,t.reference,t.subject,t.topic,t.type,t.status,t.version,t.resolved,t.assignee,
+                CASE WHEN @staff THEN t.contact_email END AS "contactEmail",
                 coalesce((SELECT seq FROM support_reads WHERE thread=t.id AND reader=@actor AND staff_view=@staff),0) AS seen
             FROM support_threads t WHERE t.id=@id AND {Access}
             """,args);
@@ -98,7 +99,7 @@ internal static class SupportEndpoints
         return Results.Ok(new {thread,history,
             notes=await c.QueryAsync("SELECT body,at,author FROM support_notes WHERE thread=@id ORDER BY id",args),
             mail=await c.QueryAsync("SELECT id,state,attempts,due FROM support_mail WHERE thread=@id ORDER BY due DESC LIMIT 50",args),
-            review=await c.QueryAsync("SELECT id,sender,body FROM support_review WHERE thread=@id AND NOT reviewed",args)});
+            review=await c.QueryAsync("SELECT id,sender,body,staff_sender AS \"staffSender\" FROM support_review WHERE thread=@id AND NOT reviewed",args)});
     }
     internal sealed record Position(long Seq);
     private static async Task<IResult> Read(Guid id,Position input,HttpContext h,NpgsqlDataSource db)
@@ -141,23 +142,24 @@ internal static class SupportEndpoints
         if(state.Version!=input.Version) return Results.Conflict(new {state.Version});
         long version=state.Version;
         var status=state.Status;
+        Guid? author=actor;
         async Task Append(string kind,string value)
         {
             version++;
-            await c.ExecuteAsync("INSERT INTO support_history(thread,seq,actor,staff,kind,body) VALUES(@id,@version,@actor,@staff,@kind,@value)",new {id,version,actor,staff,kind,value},tx);
+            await c.ExecuteAsync("INSERT INTO support_history(thread,seq,actor,staff,kind,body) VALUES(@id,@version,@author,@staff,@kind,@value)",new {id,version,author,staff,kind,value},tx);
         }
         if(action is "approve" or "dismiss")
         {
-            var candidate=await c.QuerySingleOrDefaultAsync<string>("UPDATE support_review SET reviewed=true WHERE id=@review AND thread=@id AND NOT reviewed RETURNING body",new {id,input.Review},tx);
+            var candidate=await c.QuerySingleOrDefaultAsync<InboundCandidate>("UPDATE support_review SET reviewed=true WHERE id=@review AND thread=@id AND NOT reviewed RETURNING body,staff_sender",new {id,input.Review},tx);
             if(candidate==null) return Results.Conflict();
-            if(action=="approve") body=candidate;
+            if(action=="approve") { body=candidate.Body; staff=candidate.StaffSender; if (!staff) author=null; }
         }
         if(action is "reply" or "finish" or "approve" or "create")
         {
             if(status=="resolved") await Append("event","Reopened");
             await Append("message",body);
             status=staff?"awaiting_parent":"awaiting_support";
-            await c.ExecuteAsync("INSERT INTO support_mail(id,thread,staff_recipient) VALUES(@job,@id,@recipient)",new {job=Guid.NewGuid(),id,recipient=!staff},tx);
+            await c.ExecuteAsync("INSERT INTO support_mail(id,thread,staff_recipient,message_seq) VALUES(@job,@id,@recipient,@version)",new {job=Guid.NewGuid(),id,recipient=!staff,version},tx);
         }
         if(action is "resolve" or "finish" && status!="resolved"){status="resolved";await Append("event","Resolved");}
         if(action=="reopen" && status=="resolved"){status="awaiting_support";await Append("event","Reopened");}
@@ -187,4 +189,5 @@ internal static class SupportEndpoints
         await tx.CommitAsync();
         return Results.Ok(new {id,version});
     }
+    private sealed record InboundCandidate(string Body, bool StaffSender);
 }

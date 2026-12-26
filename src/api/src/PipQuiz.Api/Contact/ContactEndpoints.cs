@@ -3,6 +3,11 @@ using Microsoft.AspNetCore.RateLimiting;
 using MimeKit;
 using PipQuiz.Api.Auth;
 using PipQuiz.Api.Email;
+using Dapper;
+using Npgsql;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 
 namespace PipQuiz.Api.Contact;
 
@@ -26,12 +31,47 @@ public static class ContactEndpoints
     private static async Task<IResult> Send(
         ContactRequest? body,
         IEmailSender emailSender,
+        HttpContext http,
+        IConfiguration configuration,
+        NpgsqlDataSource source,
         ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
         if (!TryRead(body, out var name, out var email, out var message, out var error))
         {
             return Bad(error);
+        }
+
+        if (configuration.GetValue<bool>("Support:Enabled"))
+        {
+            if (http.IsChild()) return Results.Forbid();
+            var parent = http.AuthenticatedHousehold();
+            // A typed address alone never grants access to a household's history.
+            var owner = parent?.EmailVerifiedAt is not null &&
+                string.Equals(parent.Email, email, StringComparison.OrdinalIgnoreCase) ? parent.Id : (Guid?)null;
+            var key = body?.RequestId is { } requestId && requestId != Guid.Empty ? requestId : Guid.NewGuid();
+            var payload = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+                JsonSerializer.Serialize(new { name, email, message, body?.CopyToSelf, owner }))));
+            await using var connection = await source.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            await connection.ExecuteAsync("SELECT pg_advisory_xact_lock(hashtextextended(@key,0))", new { key = key.ToString() }, transaction);
+            var previous = await connection.QuerySingleOrDefaultAsync<(string Payload, Guid Thread)>(
+                "SELECT payload,thread FROM support_contact_requests WHERE key=@key", new { key }, transaction);
+            if (previous != default)
+                return previous.Payload == payload ? Results.NoContent() : Results.Conflict();
+            var id = Guid.NewGuid();
+            await connection.ExecuteAsync("""
+                INSERT INTO support_threads(id,owner,contact_email,contact_name,subject,type,topic,status,version)
+                VALUES(@id,@owner,@email,@name,'Contact PipQuiz','other','Other','awaiting_support',1);
+                INSERT INTO support_history(thread,seq,actor,staff,kind,body) VALUES(@id,1,@owner,false,'message',@message);
+                INSERT INTO support_mail(id,thread,staff_recipient,message_seq) VALUES(@job,@id,true,1);
+                INSERT INTO support_contact_requests(key,payload,thread) VALUES(@key,@payload,@id);
+                """, new { id, owner, email, name, message, job = Guid.NewGuid(), key, payload }, transaction);
+            if (body?.CopyToSelf == true && !string.Equals(email, Inbox, StringComparison.OrdinalIgnoreCase))
+                await connection.ExecuteAsync("INSERT INTO support_mail(id,thread,staff_recipient,copy_original,message_seq) VALUES(@job,@id,false,true,1)",
+                    new { id, job = Guid.NewGuid() }, transaction);
+            await transaction.CommitAsync(cancellationToken);
+            return Results.NoContent();
         }
 
         var text = BuildText(name, email, message);
@@ -132,4 +172,4 @@ public static class ContactEndpoints
 }
 
 /// <summary>JSON body for <c>POST /api/contact</c>. Name may be omitted. <paramref name="CopyToSelf"/> asks for a blind copy to <paramref name="Email"/>.</summary>
-public sealed record ContactRequest(string? Email, string? Message, string? Name, bool? CopyToSelf = null);
+public sealed record ContactRequest(string? Email, string? Message, string? Name, bool? CopyToSelf = null, Guid? RequestId = null);
