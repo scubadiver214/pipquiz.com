@@ -54,6 +54,7 @@ internal sealed class SupportWorker(NpgsqlDataSource db,IEmailSender sender,IOpt
             var reply=!string.IsNullOrWhiteSpace(domain)?token+"@"+domain:null;
             var text=job.CopyOriginal ? "Copy of your message:\n\n"+contact.Body :
                 !job.StaffRecipient && contact.Owner is null ? "PipQuiz Support replied:\n\n"+contact.Body :
+                !job.StaffRecipient ? "PipQuiz Support has replied to your message. Click the link below to read the reply:\n\n"+url :
                 "Open the conversation: "+url;
             try
             {

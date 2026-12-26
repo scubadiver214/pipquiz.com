@@ -80,7 +80,7 @@ public sealed class SupportTests(PipQuizDbFixture db)
         using var factory=new PipQuizApiFactory(db.ConnectionString,emailSettings:new Dictionary<string,string?>{["Support:Enabled"]="true"});
         using var parent=factory.CreateClientWithIp("10.84.0.1");
         using var staff=factory.CreateClientWithIp("10.84.0.2");
-        await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,parent,"10.84.0.3");
+        var (parentEmail,_)=await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,parent,"10.84.0.3");
         var (address,_)=await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,staff,"10.84.0.4");
         factory.Services.GetRequiredService<IConfiguration>()["Support:StaffEmails"]=address;
         const string root="/api/support/conversations";
@@ -126,6 +126,15 @@ public sealed class SupportTests(PipQuizDbFixture db)
         var stale=await staff.PostAsJsonAsync(admin,new {key=Guid.NewGuid(),action="resolve",version=2});
         Assert.Equal(HttpStatusCode.Conflict,stale.StatusCode);
         await Send(staff,admin,"finish",3,"Fixed");
+        var sender=new RecordingEmailSender();
+        await using var source=NpgsqlDataSource.Create(db.ConnectionString);
+        var worker=new SupportWorker(source,sender,Options.Create(new EmailOptions { PublicBaseUrl="https://example.test" }),config,NullLogger<SupportWorker>.Instance);
+        for (var i=0;i<100 && !sender.Messages.Any(m=>m.To==parentEmail);i++)
+            Assert.True(await worker.Deliver(conn,CancellationToken.None));
+        var notification=Assert.Single(sender.Messages,m=>m.To==parentEmail);
+        Assert.Contains("PipQuiz Support has replied to your message",notification.TextBody);
+        Assert.Contains("https://example.test/account/support/"+id,notification.TextBody);
+        Assert.DoesNotContain("Fixed",notification.TextBody);
         var remaining=Assert.Single((await parent.GetFromJsonAsync<JsonElement[]>(root+"?tab=active"))!);
         Assert.Equal(otherId,remaining.GetProperty("id").GetGuid());
         var archived=Assert.Single((await parent.GetFromJsonAsync<JsonElement[]>(root+"?tab=archive"))!);
