@@ -68,6 +68,16 @@ public sealed class SupportTests(PipQuizDbFixture db)
         var approve=await staff.PostAsJsonAsync("/api/admin/support/conversations/"+id,new {key=Guid.NewGuid(),action="approve",version=1,review=candidate.GetProperty("id").GetGuid()});
         approve.EnsureSuccessStatusCode();
         Assert.Contains("A follow-up",await staff.GetStringAsync("/api/admin/support/conversations/"+id));
+        var reply=await staff.PostAsJsonAsync("/api/admin/support/conversations/"+id,new {key=Guid.NewGuid(),action="reply",version=2,body="Here is the answer"});
+        reply.EnsureSuccessStatusCode();
+        sender.Clear();
+        for (var i=0;i<100 && !sender.Messages.Any(m=>m.To==parentEmail);i++)
+            Assert.True(await worker.Deliver(connection,CancellationToken.None));
+        var guestReply=Assert.Single(sender.Messages,m=>m.To==parentEmail);
+        Assert.Contains("Contact form question",guestReply.TextBody);
+        Assert.Contains("A follow-up",guestReply.TextBody);
+        Assert.Contains("Here is the answer",guestReply.TextBody);
+        Assert.DoesNotContain("/account/support/",guestReply.TextBody);
         var signedIn=new {requestId=Guid.NewGuid(),name="Parent",email=parentEmail,message="My signed-in message"};
         Assert.Equal(HttpStatusCode.NoContent,(await parent.PostAsJsonAsync("/api/contact",signedIn)).StatusCode);
         var parentRows=await parent.GetFromJsonAsync<JsonElement[]>("/api/support/conversations?tab=active");
@@ -125,7 +135,7 @@ public sealed class SupportTests(PipQuizDbFixture db)
         await Send(parent,thread,"reply",2,"Tablet");
         var stale=await staff.PostAsJsonAsync(admin,new {key=Guid.NewGuid(),action="resolve",version=2});
         Assert.Equal(HttpStatusCode.Conflict,stale.StatusCode);
-        await Send(staff,admin,"finish",3,"Fixed");
+        await Send(staff,admin,"finish",3,"Fixed <script>alert('test')</script>");
         var sender=new RecordingEmailSender();
         await using var source=NpgsqlDataSource.Create(db.ConnectionString);
         var worker=new SupportWorker(source,sender,Options.Create(new EmailOptions { PublicBaseUrl="https://example.test" }),config,NullLogger<SupportWorker>.Instance);
@@ -134,7 +144,32 @@ public sealed class SupportTests(PipQuizDbFixture db)
         var notification=Assert.Single(sender.Messages,m=>m.To==parentEmail);
         Assert.Contains("PipQuiz Support has replied to your message",notification.TextBody);
         Assert.Contains("https://example.test/account/support/"+id,notification.TextBody);
+        Assert.Contains("Where is my progress?",notification.TextBody);
+        Assert.Contains("Which device?",notification.TextBody);
+        Assert.DoesNotContain("Tablet",notification.TextBody);
         Assert.DoesNotContain("Fixed",notification.TextBody);
+        Assert.DoesNotContain("Operator-only detail",notification.TextBody);
+        Assert.EndsWith("@inbound.test",notification.ReplyTo);
+        for (var i=0;i<100 && sender.Messages.Count(m=>m.To==parentEmail)<2;i++)
+            Assert.True(await worker.Deliver(conn,CancellationToken.None));
+        var final=sender.Messages.Where(m=>m.To==parentEmail).Last();
+        Assert.Contains("Where is my progress?",final.TextBody);
+        Assert.Contains("Which device?",final.TextBody);
+        Assert.Contains("Tablet",final.TextBody);
+        Assert.Contains("Fixed <script>alert('test')</script>",final.TextBody);
+        Assert.Contains("Resolved",final.TextBody);
+        Assert.DoesNotContain("Operator-only detail",final.TextBody);
+        Assert.DoesNotContain("Operator-only detail",final.HtmlBody);
+        Assert.Contains("&lt;script&gt;",final.HtmlBody);
+        Assert.DoesNotContain("<script>",final.HtmlBody);
+        Assert.True(final.TextBody.IndexOf("Where is my progress?",StringComparison.Ordinal)<final.TextBody.IndexOf("Which device?",StringComparison.Ordinal));
+        Assert.True(final.TextBody.IndexOf("Which device?",StringComparison.Ordinal)<final.TextBody.IndexOf("Tablet",StringComparison.Ordinal));
+        Assert.True(final.TextBody.IndexOf("Tablet",StringComparison.Ordinal)<final.TextBody.IndexOf("Fixed",StringComparison.Ordinal));
+        var staffNotification=Assert.Single(sender.Messages,m=>m.To=="support@mg.pipquiz.com" && m.TextBody.Contains("Tablet"));
+        Assert.Contains("Where is my progress?",staffNotification.TextBody);
+        Assert.Contains("Which device?",staffNotification.TextBody);
+        Assert.DoesNotContain("Fixed",staffNotification.TextBody);
+        Assert.DoesNotContain("Operator-only detail",staffNotification.TextBody);
         var remaining=Assert.Single((await parent.GetFromJsonAsync<JsonElement[]>(root+"?tab=active"))!);
         Assert.Equal(otherId,remaining.GetProperty("id").GetGuid());
         var archived=Assert.Single((await parent.GetFromJsonAsync<JsonElement[]>(root+"?tab=archive"))!);

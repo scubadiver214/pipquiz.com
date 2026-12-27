@@ -76,6 +76,12 @@ public sealed class PipQuizApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment(_environment);
         builder.UseSetting("ConnectionStrings:pipquiz", _connectionString);
+        // Tests opt in explicitly so development defaults do not change the contact contract.
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Support:Enabled"] = "false",
+            ["Support:WorkerEnabled"] = "false",
+        }));
 
         if (_environment == "Production" && _encryptKeys)
             builder.UseSetting("DataProtection:CertificatePem", TestCertificate.Value);

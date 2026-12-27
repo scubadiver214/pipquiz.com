@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using Dapper;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -11,7 +12,8 @@ internal sealed class SupportWorker(NpgsqlDataSource db,IEmailSender sender,IOpt
     IConfiguration config,ILogger<SupportWorker> log) : BackgroundService
 {
     private sealed record Job(Guid Id,Guid Thread,bool StaffRecipient,int Attempts,bool CopyOriginal,long? MessageSeq);
-    private sealed record Contact(string? Email, Guid? Owner, long Reference, string? Body);
+    private sealed record Contact(string? Email, Guid? Owner, long Reference, string Subject);
+    private sealed record HistoryEntry(bool Staff, string Kind, string Body, DateTime At);
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
         using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));
@@ -42,8 +44,8 @@ internal sealed class SupportWorker(NpgsqlDataSource db,IEmailSender sender,IOpt
         var state="sent";
         var contact=await c.QuerySingleOrDefaultAsync<Contact>("""
             SELECT coalesce(t.contact_email, CASE WHEN h.email_verified_at IS NOT NULL THEN h.email END) AS email,
-                t.owner,t.reference,m.body FROM support_threads t LEFT JOIN households h ON h.id=t.owner
-                LEFT JOIN support_history m ON m.thread=t.id AND m.seq=@MessageSeq WHERE t.id=@Thread
+                t.owner,t.reference,t.subject FROM support_threads t LEFT JOIN households h ON h.id=t.owner
+                WHERE t.id=@Thread
             """,job);
         if(contact?.Email==null || sender is LogEmailSender) state="failed";
         else
@@ -52,14 +54,32 @@ internal sealed class SupportWorker(NpgsqlDataSource db,IEmailSender sender,IOpt
             var url=options.Value.PublicBaseUrl.TrimEnd('/')+path+job.Thread;
             var domain=config["Support:InboundDomain"];
             var reply=!string.IsNullOrWhiteSpace(domain)?token+"@"+domain:null;
-            var text=job.CopyOriginal ? "Copy of your message:\n\n"+contact.Body :
-                !job.StaffRecipient && contact.Owner is null ? "PipQuiz Support replied:\n\n"+contact.Body :
-                !job.StaffRecipient ? "PipQuiz Support has replied to your message. Click the link below to read the reply:\n\n"+url :
-                "Open the conversation: "+url;
+            var history=await c.QueryAsync<HistoryEntry>("""
+                SELECT staff,kind,body,at FROM support_history
+                WHERE thread=@Thread AND kind IN ('message','event')
+                    AND seq<=coalesce(@MessageSeq,(SELECT max(seq) FROM support_history WHERE thread=@Thread))
+                ORDER BY seq
+                """,job);
+            var intro=job.CopyOriginal ? "Copy of your message" :
+                job.StaffRecipient ? "A customer has sent a support message." : "PipQuiz Support has replied to your message.";
+            var text=new StringBuilder(intro).Append("\n\nSubject: ").Append(contact.Subject)
+                .Append("\n\nConversation history\n");
+            foreach(var entry in history)
+            {
+                var author=entry.Staff ? "PipQuiz Support" : job.StaffRecipient ? "Customer" : "You";
+                text.Append("\n--- ").Append(author).Append(" · ")
+                    .Append(entry.At.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'"))
+                    .Append(entry.Kind=="event" ? " · Update" : "").Append(" ---\n")
+                    .Append(entry.Body).Append('\n');
+            }
+            if(job.StaffRecipient || contact.Owner is not null)
+                text.Append("\nView the conversation: ").Append(url).Append('\n');
+            text.Append("\nReply to this email to continue the conversation.\n");
+            var textBody=text.ToString();
             try
             {
                 await sender.SendAsync(new EmailMessage(job.StaffRecipient?ContactEndpoints.Inbox:contact.Email,
-                    $"PipQuiz Support · PQ-{contact.Reference}",text,"<p>"+System.Net.WebUtility.HtmlEncode(text).Replace("\n","<br>")+"</p>",reply),stop);
+                    $"PipQuiz Support · PQ-{contact.Reference}",textBody,"<p>"+System.Net.WebUtility.HtmlEncode(textBody).Replace("\n","<br>")+"</p>",reply),stop);
             }
             catch(HttpRequestException e) when(e.StatusCode!=null || e.HttpRequestError==HttpRequestError.NameResolutionError)
             {state=job.Attempts<4?"pending":"failed";}

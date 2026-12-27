@@ -143,6 +143,7 @@ internal static class SupportEndpoints
         long version=state.Version;
         var status=state.Status;
         Guid? author=actor;
+        Guid? mailJob=null;
         async Task Append(string kind,string value)
         {
             version++;
@@ -159,9 +160,11 @@ internal static class SupportEndpoints
             if(status=="resolved") await Append("event","Reopened");
             await Append("message",body);
             status=staff?"awaiting_parent":"awaiting_support";
-            await c.ExecuteAsync("INSERT INTO support_mail(id,thread,staff_recipient,message_seq) VALUES(@job,@id,@recipient,@version)",new {job=Guid.NewGuid(),id,recipient=!staff,version},tx);
+            mailJob=Guid.NewGuid();
         }
         if(action is "resolve" or "finish" && status!="resolved"){status="resolved";await Append("event","Resolved");}
+        if(mailJob is Guid job)
+            await c.ExecuteAsync("INSERT INTO support_mail(id,thread,staff_recipient,message_seq) VALUES(@job,@id,@recipient,@version)",new {job,id,recipient=!staff,version},tx);
         if(action=="reopen" && status=="resolved"){status="awaiting_support";await Append("event","Reopened");}
         if(action=="investigate"){
             if(status=="resolved") return Results.Conflict();

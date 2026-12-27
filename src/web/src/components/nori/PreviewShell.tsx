@@ -14,6 +14,7 @@ type Props = {
   role: "guest" | "parent" | "child";
   audience: Audience;
   showSupport?: boolean;
+  showAdmin?: boolean;
   showFocus: boolean; showPath?: boolean;
   play: boolean;
   cta: { href: string; label: string };
@@ -24,7 +25,7 @@ type Props = {
 };
 
 export default function PreviewShell({
-  role, audience, showSupport, showFocus, showPath, play, cta, player, services, footerLinks, children,
+  role, audience, showSupport, showAdmin, showFocus, showPath, play, cta, player, services, footerLinks, children,
 }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -61,7 +62,7 @@ export default function PreviewShell({
         ];
   const home = path === "/";
   return (
-    <div className={styles.frame} data-play={play} data-account={role !== "guest"}>
+    <div className={styles.frame} data-play={play} data-account={role !== "guest"} data-admin={showAdmin || undefined}>
       <a className={styles.skip} href="#main">Skip to content</a>
       {services}
       <header className={styles.header}>
@@ -87,13 +88,18 @@ export default function PreviewShell({
                     {label}
                   </Link>
                 ))}
-                {showSupport && <SupportLink />}
+                {showSupport && <SupportLink onNavigate={close} />}
                 <TourButton audience={audience} menu={{ close, buttonRef }} />
                 <Link className={`n-action ${styles.action}`} href={cta.href} onClick={close}>
                   {cta.label} <Icon name="arrowRight" size={14} />
                 </Link>
               </div>
             </nav>
+          )}
+          {showAdmin && (
+            <Link className={styles.admin} href="/admin/support" aria-current={path.startsWith("/admin/support") ? "page" : undefined} onClick={close}>
+              Admin
+            </Link>
           )}
           {role !== "guest" && (
             <Link className={styles.account} href="/account" aria-label="Account" title="Account"

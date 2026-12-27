@@ -30,6 +30,7 @@
 }
 .row {
   display: flex;
+  max-width: none;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 16px;
@@ -37,7 +38,10 @@
   padding-block: 14px;
   font-weight: 700;
 }
-.logo { width: clamp(118px, 13vw, 154px); }
+.logo {
+  width: clamp(118px, 13vw, 154px);
+  margin-left: max(0px, (100cqw - var(--n-width)) / 2 - var(--n-gutter));
+}
 .player { min-width: 0; flex: 1; line-height: 1.3; color: var(--n-accent); overflow-wrap: anywhere; }
 .player:empty { display: none; }
 .row nav, .back { margin-left: auto; }
@@ -76,7 +80,7 @@
 .links button:global(.MuiButton-root) { justify-content: center; }
 .links .action { background: var(--n-brand); color: white; }
 .links .action:hover { background: var(--n-strong); text-decoration: none; }
-@media (min-width: 1080px) {
+@media (min-width: 1800px) {
   .toggle { display: none; }
   .links, .links[data-open="true"] {
     display: flex;
@@ -154,7 +158,7 @@
   .row nav { padding-left: 52px; }
 }
 
-@media (max-width: 1079px) {
+@media (max-width: 1799px) {
   .toggle :global(.pq-icon) { display: none; }
   .toggle, .links a, .links button:global(.MuiButton-root) {
     min-width: 0;
@@ -164,15 +168,13 @@
   }
   .links[data-open="true"] { grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 1080px) {
-  .row nav { min-width: 0; }
-  .links { flex-wrap: wrap; }
+@media (min-width: 1800px) {
+  .row { flex-wrap: nowrap; }
+  .row nav { flex: 0 0 auto; }
+  .links { flex-wrap: nowrap; gap: 16px; }
 }
 
-/* Move only Account beyond the centered row, preserving its original flex space. */
-.account {
-  position: relative;
-  left: calc(max(0px, (100cqw - var(--n-width)) / 2) + var(--n-gutter) - 16px);
+.account, .admin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -185,9 +187,9 @@
   padding-inline: 12px;
   text-decoration: none;
 }
-.account:hover, .account[aria-current] { background: #ffffff20; }
+.account:hover, .account[aria-current], .admin:hover, .admin[aria-current] { background: #ffffff20; }
 
-@media (max-width: 1079px) {
+@media (max-width: 1799px) {
   .account { padding: 0; }
   .account span:last-child { display: none; }
 }
@@ -198,5 +200,19 @@
   .frame[data-account="true"][data-play="false"] > button[data-site-help] {
     right: calc(var(--n-gutter) + 44px + var(--menu-width) + 2 * var(--header-gap));
   }
+  .frame[data-admin="true"] .admin { width: 58px; padding: 0; }
+  .frame[data-admin="true"][data-play="false"] > button[data-site-help] {
+    right: calc(var(--n-gutter) + 44px + 58px + var(--menu-width) + 3 * var(--header-gap));
+  }
   .frame[data-account="true"] .logo { width: clamp(98px, 30vw, 118px); }
+}
+@media (max-width: 400px) {
+  .frame[data-admin="true"] { --menu-width: 44px; --header-gap: 4px; }
+  .frame[data-admin="true"] .logo { width: 72px; }
+  .frame[data-admin="true"] .row nav { padding-left: 46px; }
+  .frame[data-admin="true"] .toggle { font-size: .875rem; white-space: nowrap; }
+  .frame[data-admin="true"] .admin { width: 56px; font-size: .875rem; }
+  .frame[data-admin="true"][data-play="false"] > button[data-site-help] {
+    right: calc(var(--n-gutter) + 44px + 56px + var(--menu-width) + 3 * var(--header-gap));
+  }
 }

@@ -50,6 +50,7 @@ export default async function Shell({
       cta={cta}
       audience={audience}
       showSupport={!!session && !session.childMode && session.supportEnabled}
+      showAdmin={!!session && !session.childMode && !!session.canReviewSupport && session.email.toLowerCase() === "mattmozer@gmail.com"}
       showPath={!!session?.emailVerified && pathEnabled(session.id)}
       showFocus={focusEnabled && Boolean(session?.emailVerified) && !session?.childMode}
       play={hideTour}
