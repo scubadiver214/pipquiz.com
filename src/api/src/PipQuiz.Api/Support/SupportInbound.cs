@@ -73,7 +73,7 @@ internal static class SupportInbound
             WHERE r.route_hash=@hash AND ((r.staff_sender AND @staff_allowed) OR
                 (NOT r.staff_sender AND lower(@sender)=lower(coalesce(t.contact_email,h.email))))
             ON CONFLICT DO NOTHING
-            """,new {key=new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(nonce)).AsSpan(0,16)),message,sender,body,hash=Digest(recipient[0]),staff_allowed=SupportEndpoints.Allowed(config,sender)});
+            """,new {key=new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(nonce)).AsSpan(0,16)),message,sender,body,hash=Digest(recipient[0]),staff_allowed=await SupportEndpoints.AllowedAsync(db,config,sender)});
         return Results.Ok();
     }
 }

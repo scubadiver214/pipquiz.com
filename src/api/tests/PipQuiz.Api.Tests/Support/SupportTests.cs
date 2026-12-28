@@ -185,4 +185,66 @@ public sealed class SupportTests(PipQuizDbFixture db)
         Assert.Equal(archived.GetProperty("reference").GetInt64(),active.GetProperty("reference").GetInt64());
         Assert.Empty((await parent.GetFromJsonAsync<JsonElement[]>(root+"?tab=archive"))!);
     }
+
+    [Fact]
+    public async Task Staff_can_pin_an_open_thread_to_the_top_and_archive_clears_the_pin()
+    {
+        using var factory=new PipQuizApiFactory(db.ConnectionString,emailSettings:new Dictionary<string,string?>{["Support:Enabled"]="true"});
+        using var parent=factory.CreateClientWithIp("10.86.0.1");
+        using var staff=factory.CreateClientWithIp("10.86.0.2");
+        await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,parent,"10.86.0.3");
+        var (staffEmail,_)=await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,staff,"10.86.0.4");
+        factory.Services.GetRequiredService<IConfiguration>()["Support:StaffEmails"]=staffEmail;
+        async Task<Guid> Open(string subject,string body)
+        {
+            var created=await parent.PostAsJsonAsync("/api/support/conversations",new {key=Guid.NewGuid(),version=0,action="create",type="question",topic="Games",subject,body});
+            created.EnsureSuccessStatusCode();
+            return (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        }
+        var older=await Open("Older question","First");
+        await Task.Delay(20);
+        var newer=await Open("Newer question","Second");
+        var pin=await staff.PostAsJsonAsync("/api/admin/support/conversations/"+older,new {key=Guid.NewGuid(),version=1,action="pin"});
+        pin.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden,(await parent.PostAsJsonAsync("/api/support/conversations/"+older,new {key=Guid.NewGuid(),version=1,action="pin"})).StatusCode);
+        var inbox=await staff.GetFromJsonAsync<JsonElement[]>("/api/admin/support/conversations?tab=active");
+        var pinned=Assert.Single(inbox!,row=>row.GetProperty("id").GetGuid()==older);
+        Assert.True(pinned.GetProperty("pinned").GetBoolean());
+        Assert.Equal(older,inbox![0].GetProperty("id").GetGuid());
+        Assert.Contains(inbox,row=>row.GetProperty("id").GetGuid()==newer);
+        (await staff.PostAsJsonAsync("/api/admin/support/conversations/"+newer,new {key=Guid.NewGuid(),version=1,action="reply",body="Latest answer"})).EnsureSuccessStatusCode();
+        var newest=await staff.GetFromJsonAsync<JsonElement>("/api/admin/support/conversations/"+newer+"?newest=true");
+        Assert.Equal("Latest answer",newest.GetProperty("history")[0].GetProperty("body").GetString());
+        Assert.Equal("Second",newest.GetProperty("history")[1].GetProperty("body").GetString());
+        (await staff.PostAsJsonAsync("/api/admin/support/conversations/"+older,new {key=Guid.NewGuid(),version=1,action="resolve"})).EnsureSuccessStatusCode();
+        var archived=Assert.Single((await staff.GetFromJsonAsync<JsonElement[]>("/api/admin/support/conversations?tab=archive"))!,row=>row.GetProperty("id").GetGuid()==older);
+        Assert.False(archived.GetProperty("pinned").GetBoolean());
+        Assert.Equal(HttpStatusCode.Conflict,(await staff.PostAsJsonAsync("/api/admin/support/conversations/"+older,new {key=Guid.NewGuid(),version=2,action="pin"})).StatusCode);
+        var remaining=await staff.GetFromJsonAsync<JsonElement[]>("/api/admin/support/conversations?tab=active");
+        Assert.DoesNotContain(remaining!,row=>row.GetProperty("id").GetGuid()==older);
+        var open=Assert.Single(remaining!,row=>row.GetProperty("id").GetGuid()==newer);
+        Assert.Equal("Pat Parent",open.GetProperty("fromName").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(open.GetProperty("contactEmail").GetString()));
+        var detail=await staff.GetFromJsonAsync<JsonElement>("/api/admin/support/conversations/"+newer);
+        Assert.Equal("Pat Parent",detail.GetProperty("thread").GetProperty("fromName").GetString());
+        Assert.Equal(open.GetProperty("contactEmail").GetString(),detail.GetProperty("thread").GetProperty("contactEmail").GetString());
+    }
+
+    [Fact]
+    public async Task An_admin_emails_row_grants_support_and_hint_review_without_config()
+    {
+        using var factory=new PipQuizApiFactory(db.ConnectionString,emailSettings:new Dictionary<string,string?>{["Support:Enabled"]="true"});
+        using var staff=factory.CreateClientWithIp("10.87.0.1");
+        var (email,_)=await AuthTestHelpers.RegisterVerified(factory,db.ConnectionString,staff,"10.87.0.2");
+        var before=await staff.GetFromJsonAsync<JsonElement>("/api/auth/me");
+        Assert.False(before.TryGetProperty("canReviewSupport",out var support) && support.GetBoolean());
+        Assert.Equal(HttpStatusCode.Forbidden,(await staff.GetAsync("/api/admin/support/conversations?tab=active")).StatusCode);
+        await using var connection=new NpgsqlConnection(db.ConnectionString);
+        await connection.ExecuteAsync("INSERT INTO admin_emails(email) VALUES (lower(@email)) ON CONFLICT DO NOTHING",new {email});
+        var after=await staff.GetFromJsonAsync<JsonElement>("/api/auth/me");
+        Assert.True(after.GetProperty("canReviewHints").GetBoolean());
+        Assert.True(after.GetProperty("canReviewSupport").GetBoolean());
+        (await staff.GetAsync("/api/admin/support/conversations?tab=active")).EnsureSuccessStatusCode();
+        (await staff.GetAsync("/api/admin/hint-feedback?days=7")).EnsureSuccessStatusCode();
+    }
 }

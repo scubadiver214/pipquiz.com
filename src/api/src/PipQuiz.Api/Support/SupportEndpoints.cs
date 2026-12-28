@@ -10,8 +10,9 @@ namespace PipQuiz.Api.Support;
 internal static class SupportEndpoints
 {
     internal static bool Allowed(IConfiguration cfg, string email) =>
-        (cfg["Support:StaffEmails"] ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Contains(email, StringComparer.OrdinalIgnoreCase);
+        AdminAccess.Listed(cfg, "Support:StaffEmails", email);
+    internal static Task<bool> AllowedAsync(NpgsqlDataSource db, IConfiguration cfg, string email) =>
+        AdminAccess.IsAdmin(db, cfg, email, "Support:StaffEmails");
 
     internal sealed record Command(Guid Key, long Version, string Action, string? Body=null, string? Subject=null,
         string? Type=null, string? Topic=null, Guid? Assignee=null, Guid? Review=null, Guid? Delivery=null);
@@ -28,7 +29,7 @@ internal static class SupportEndpoints
             group.AddEndpointFilter(async (ctx,next) => {
                 var http = ctx.HttpContext;
                 http.Response.Headers.CacheControl = "private, no-store";
-                if (staff && !Allowed(app.Configuration,http.AuthenticatedHousehold()!.Email)) return Results.Forbid();
+                if (staff && !await AllowedAsync(ctx.HttpContext.RequestServices.GetRequiredService<NpgsqlDataSource>(), app.Configuration, http.AuthenticatedHousehold()!.Email)) return Results.Forbid();
                 http.Items["supportStaff"] = staff;
                 return await next(ctx);
             });
@@ -59,43 +60,65 @@ internal static class SupportEndpoints
             FROM support_threads t WHERE {Access}
             """,new {actor=h.HouseholdId(),staff=Staff(h)}));
     }
-    private static async Task<IResult> List(HttpContext h,NpgsqlDataSource db,string? tab,string? q,string? type,
-        bool? unread,DateOnly? from,DateOnly? to,DateTimeOffset? before,Guid? last)
+    private static async Task<IResult> List(HttpContext h,NpgsqlDataSource db,string? tab,string? q,string? type,string? status,
+        bool? unread,DateOnly? from,DateOnly? to,DateTimeOffset? before,Guid? last,bool? beforePinned)
     {
         if(tab is not (null or "archive" or "active") || q?.Length>160 || before.HasValue!=last.HasValue) return Results.BadRequest();
+        if(status is not (null or "" or "awaiting_support" or "in_progress" or "awaiting_parent" or "resolved")) return Results.BadRequest();
         var archive=tab=="archive";
+        var staff=Staff(h);
+        var pinSort=staff && !archive;
         var sort=archive?"t.resolved":"t.activity";
         await using var c=await db.OpenConnectionAsync();
         var rows=await c.QueryAsync($"""
-            SELECT t.id,t.reference,t.subject,t.type,t.topic,t.status,t.activity,t.resolved,{sort} AS cursor,{Unread} AS unread,
+            SELECT t.id,t.reference,t.subject,t.type,t.topic,t.status,t.activity,t.resolved,t.pinned,{sort} AS cursor,{Unread} AS unread,
+                coalesce(h.display_name,t.contact_name,'Visitor') AS "fromName",
+                CASE WHEN @staff THEN coalesce(h.email,t.contact_email) END AS "contactEmail",
                 (SELECT left(body,120) FROM support_history WHERE thread=t.id AND kind='message' ORDER BY seq DESC LIMIT 1) AS preview
-            FROM support_threads t WHERE {Access} AND (t.resolved IS NOT NULL)=@archive
-            AND (@type='' OR t.type=@type) AND (@q='' OR strpos(lower(t.subject),lower(@q))>0 OR 'PQ-'||t.reference=upper(@q))
+            FROM support_threads t LEFT JOIN households h ON h.id=t.owner
+            WHERE {Access} AND (t.resolved IS NOT NULL)=@archive
+            AND (@type='' OR t.type=@type) AND (@status='' OR t.status=@status)
+            AND (@q='' OR strpos(lower(t.subject),lower(@q))>0 OR 'PQ-'||t.reference=upper(@q)
+                OR (@staff AND (strpos(lower(coalesce(h.email,t.contact_email,'')),lower(@q))>0
+                    OR strpos(lower(coalesce(h.display_name,t.contact_name,'')),lower(@q))>0)))
             AND (NOT @unread OR {Unread}) AND (@from::date IS NULL OR {sort}>=@from::date)
             AND (@to::date IS NULL OR {sort}<@to::date+1)
-            AND (@before::timestamptz IS NULL OR ({sort},t.id)<(@before,@last::uuid))
-            ORDER BY {sort} DESC,t.id DESC LIMIT 50
-            """,new {actor=h.HouseholdId(),staff=Staff(h),archive,q=q??"",type=type??"",unread=unread??false,from,to,before,last});
+            AND (@before::timestamptz IS NULL OR (
+                CASE WHEN @pinSort THEN (t.pinned,{sort},t.id)<(coalesce(@beforePinned,false),@before,@last::uuid)
+                ELSE ({sort},t.id)<(@before,@last::uuid) END))
+            ORDER BY CASE WHEN @pinSort THEN t.pinned END DESC,{sort} DESC,t.id DESC LIMIT 50
+            """,new {actor=h.HouseholdId(),staff,archive,pinSort,q=q??"",type=type??"",status=status??"",unread=unread??false,from,to,before,last,beforePinned});
         return Results.Ok(rows);
     }
-    private static async Task<IResult> Detail(Guid id,HttpContext h,NpgsqlDataSource db,long? after)
+    private static async Task<IResult> Detail(Guid id,HttpContext h,NpgsqlDataSource db,long? after,long? beforeSeq,bool? newest)
     {
         await using var c=await db.OpenConnectionAsync();
-        var args=new {id,actor=h.HouseholdId(),staff=Staff(h),after=after??0};
+        var staff=Staff(h);
+        var newestFirst=staff && newest==true;
+        var args=new {id,actor=h.HouseholdId(),staff,after=after??0,beforeSeq=beforeSeq??0,newestFirst};
         var thread=await c.QuerySingleOrDefaultAsync($"""
-            SELECT t.id,t.reference,t.subject,t.topic,t.type,t.status,t.version,t.resolved,t.assignee,
-                CASE WHEN @staff THEN t.contact_email END AS "contactEmail",
+            SELECT t.id,t.reference,t.subject,t.topic,t.type,t.status,t.version,t.resolved,t.assignee,t.pinned,
+                CASE WHEN @staff THEN coalesce(h.email,t.contact_email) END AS "contactEmail",
+                CASE WHEN @staff THEN coalesce(h.display_name,t.contact_name,'Visitor') END AS "fromName",
                 coalesce((SELECT seq FROM support_reads WHERE thread=t.id AND reader=@actor AND staff_view=@staff),0) AS seen
-            FROM support_threads t WHERE t.id=@id AND {Access}
+            FROM support_threads t LEFT JOIN households h ON h.id=t.owner
+            WHERE t.id=@id AND {Access}
             """,args);
         if(thread is null) return Results.NotFound();
         var history=await c.QueryAsync("""
             SELECT history.seq,history.staff,history.kind,history.body,history.at,
-                CASE WHEN history.staff THEN 'PipQuiz Support' ELSE coalesce(h.display_name,'Parent') END AS name
-            FROM support_history history LEFT JOIN households h ON h.id=history.actor
-            WHERE history.thread=@id AND history.seq>@after ORDER BY history.seq LIMIT 100
+                CASE WHEN history.staff THEN 'PipQuiz Support' ELSE coalesce(owner.display_name,h.display_name,t.contact_name,'Parent') END AS name
+            FROM support_history history
+            JOIN support_threads t ON t.id=history.thread
+            LEFT JOIN households owner ON owner.id=t.owner
+            LEFT JOIN households h ON h.id=history.actor
+            WHERE history.thread=@id AND (
+                CASE WHEN @newestFirst THEN (@beforeSeq=0 OR history.seq<@beforeSeq)
+                ELSE history.seq>@after END)
+            ORDER BY CASE WHEN @newestFirst THEN history.seq END DESC, history.seq
+            LIMIT 100
             """,args);
-        if(!args.staff) return Results.Ok(new {thread,history});
+        if(!staff) return Results.Ok(new {thread,history});
         return Results.Ok(new {thread,history,
             notes=await c.QueryAsync("SELECT body,at,author FROM support_notes WHERE thread=@id ORDER BY id",args),
             mail=await c.QueryAsync("SELECT id,state,attempts,due FROM support_mail WHERE thread=@id ORDER BY due DESC LIMIT 50",args),
@@ -120,7 +143,7 @@ internal static class SupportEndpoints
         var action=input.Action;
         var body=input.Body?.Trim()??"";
         if(input.Key==Guid.Empty || (target is null)!=(action=="create") ||
-            action is not ("create" or "reply" or "resolve" or "reopen" or "finish" or "investigate" or "classify" or "assign" or "note" or "approve" or "dismiss" or "retry"))
+            action is not ("create" or "reply" or "resolve" or "reopen" or "finish" or "investigate" or "classify" or "assign" or "note" or "approve" or "dismiss" or "retry" or "pin" or "unpin"))
             return Results.BadRequest();
         if(!staff && action is not ("create" or "reply" or "resolve")) return Results.Forbid();
         if(action is "create" or "classify" && !Types.Contains(input.Type)) return Results.BadRequest();
@@ -184,9 +207,15 @@ internal static class SupportEndpoints
             await c.ExecuteAsync("INSERT INTO support_notes(thread,author,body) VALUES(@id,@actor,'Staff requested notification redelivery.')",new {id,actor},tx);
         }
         if(action=="note") await c.ExecuteAsync("INSERT INTO support_notes(thread,author,body) VALUES(@id,@actor,@body)",new {id,actor,body},tx);
+        if(action is "pin" or "unpin")
+        {
+            if(action=="pin" && status=="resolved") return Results.Conflict();
+            await c.ExecuteAsync("UPDATE support_threads SET pinned=@pinned WHERE id=@id",new {id,pinned=action=="pin"},tx);
+        }
         if(version!=state.Version) await c.ExecuteAsync("""
             UPDATE support_threads SET status=@status,version=@version,activity=now(),
-            resolved=CASE WHEN @status='resolved' THEN coalesce(resolved,now()) END WHERE id=@id
+            resolved=CASE WHEN @status='resolved' THEN coalesce(resolved,now()) END,
+            pinned=CASE WHEN @status='resolved' THEN false ELSE pinned END WHERE id=@id
             """,new {id,status,version},tx);
         await c.ExecuteAsync("INSERT INTO support_commands VALUES(@actor,@key,@payload,@id,@version)",new {actor,input.Key,payload,id,version},tx);
         await tx.CommitAsync();

@@ -12,8 +12,11 @@ internal static class FeedbackEndpoints
 
     public static bool CanReview(HttpContext http, IConfiguration config) =>
         !http.IsChild() && http.AuthenticatedHousehold() is { EmailVerifiedAt: not null } parent &&
-        (config["Admin:Emails"] ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Contains(parent.Email, StringComparer.OrdinalIgnoreCase);
+        AdminAccess.Listed(config, "Admin:Emails", parent.Email);
+
+    public static async Task<bool> CanReviewAsync(HttpContext http, IConfiguration config, NpgsqlDataSource db) =>
+        !http.IsChild() && http.AuthenticatedHousehold() is { EmailVerifiedAt: not null } parent &&
+        await AdminAccess.IsAdmin(db, config, parent.Email, "Admin:Emails");
 
     public static void MapHintFeedback(this WebApplication app)
     {
@@ -42,7 +45,7 @@ internal static class FeedbackEndpoints
             NpgsqlDataSource db, int? days, CancellationToken ct) =>
         {
             http.Response.Headers.CacheControl = "private, no-store";
-            if (!CanReview(http, config)) return Results.Forbid();
+            if (!await CanReviewAsync(http, config, db)) return Results.Forbid();
             if (days is not (null or 0 or 7 or 30 or 90)) return Results.BadRequest();
             await using var connection = await db.OpenConnectionAsync(ct);
             var rows = await connection.QueryAsync<Totals>(new CommandDefinition("""

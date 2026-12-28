@@ -4,6 +4,20 @@ Newest first. Reverse a choice by adding a new entry. Do not silently switch.
 
 If an older entry disagrees with the entry below, follow the entry below and [plan.md](plan.md).
 
+## 2026-12-27 — Admin grants live in admin_emails
+
+Hint review and the support queue treat a verified parent as admin when the email is in `admin_emails` or in `Admin:Emails` / `Support:StaffEmails`. Migration `202612271800` seeds `mattmozer@gmail.com` and `jesfdavis@gmail.com`. The Admin header link follows `canReviewSupport`.
+
+## 2026-12-27 — Staff queue identifies the parent by registered name and email
+
+`/admin/support` shows the household display name and account email for a registered parent. Guest contact threads keep the name and email from the form. The contact-form name no longer replaces the registered name.
+
+## 2026-12-27 — Staff support is a two-pane inbox
+
+`/admin/support` lists conversations on the left and the open thread on the right. Unread rows are marked. Newest conversations sit at the top. Newest messages in the staff thread sit at the top, with the reply box stuck above them. Staff can pin an unresolved thread so it stays at the top of the inbox, and Archive moves a resolved thread out of the inbox. The parent `/contact` inbox is unchanged.
+
+Rejected: keeping the shared stacked-filter form on the staff page, because the queue has to be readable without learning that form. Pin is stored on the thread so a reload keeps it.
+
 ## 2026-12-23 — Existing profiles get teaching sound on
 
 Hint me narration plays only when the child’s Sound, Pip Sound, and Pip Narration are all on. New profiles already start that way. Profiles created while those switches defaulted to off kept the muted values, so production Hint me showed “Pip narration is off for this player” even when Account said Sound on. Migration `202612240000` turns Sound, Pip Sound, and Pip Narration on for every existing profile. Parents can still turn any of them off in Account.

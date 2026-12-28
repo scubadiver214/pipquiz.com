@@ -424,11 +424,10 @@ public static class AuthEndpoints
         return Results.NoContent();
     }
 
-    private static IResult Me(HttpContext http, IConfiguration config)
+    private static async Task<IResult> Me(HttpContext http, IConfiguration config, NpgsqlDataSource db)
     {
-        // OnValidatePrincipal loaded the row and attached it to HttpContext.Items. No
-        // second database query here. If it is not present the request is not authorized
-        // and this handler should not have been reached.
+        // OnValidatePrincipal loaded the row and attached it to HttpContext.Items.
+        // If it is not present the request is not authorized and this handler should not have been reached.
         var household = http.AuthenticatedHousehold();
         if (household is null)
         {
@@ -441,15 +440,16 @@ public static class AuthEndpoints
         {
             return Results.Ok(new { household.Id, childMode = true, emailVerified = household.EmailVerifiedAt is not null });
         }
+        var verified = household.EmailVerifiedAt is not null;
         return Results.Ok(new MeResponse(
             household.Id,
             household.Email,
             household.DisplayName,
             household.Plan,
-            household.EmailVerifiedAt is not null,
-            PipQuiz.Api.HintFeedback.FeedbackEndpoints.CanReview(http, config),
-            household.EmailVerifiedAt is not null && config.GetValue<bool>("Support:Enabled"),
-            household.EmailVerifiedAt is not null && config.GetValue<bool>("Support:Enabled") && PipQuiz.Api.Support.SupportEndpoints.Allowed(config,household.Email)));
+            verified,
+            await PipQuiz.Api.HintFeedback.FeedbackEndpoints.CanReviewAsync(http, config, db),
+            verified && config.GetValue<bool>("Support:Enabled"),
+            verified && config.GetValue<bool>("Support:Enabled") && await PipQuiz.Api.Support.SupportEndpoints.AllowedAsync(db, config, household.Email)));
     }
 
     private static async Task<IResult> DeleteAccount(

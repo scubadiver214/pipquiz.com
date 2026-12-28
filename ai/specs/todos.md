@@ -2,6 +2,15 @@
 
 The numbered roadmap is ready for local review. See [phase checks](phases.md) and [release notes](../../src/RELEASE.md) for the remaining launch work.
 
+## Admin emails · 2026-12-27
+
+- [ ] Run migration `202612271800` on Railway, then have `jesfdavis@gmail.com` sign in with a verified parent account
+
+## Support queue · 2026-12-27
+
+- [x] Local staff inbox redesign, pin, archive, and newest-first thread
+- [ ] Apply migration `202612270000` on Railway with the next API deploy, then confirm live `/admin/support`
+
 ## Hint narration · 2026-12-23
 
 - [ ] Deploy migration `202612240000` on Railway, then confirm production Hint me plays and no longer says “Pip narration is off for this player.”

@@ -29,6 +29,20 @@ Phase 0 is the written plan. Later phases are the build. A phase is done only wh
 
 **Local review · 2026-12-12.** The user requested one review after all remaining slices. The numbered plan through 26 is implemented. The live hosting check remains open. See [RELEASE.md](../../src/RELEASE.md).
 
+## Admin emails · 2026-12-27
+
+- [x] Migration `202612271800` stores admin emails and seeds `jesfdavis@gmail.com`
+- [x] Local `admin_emails` contains that address
+- [ ] Railway migrations service applies `202612271800` on the next production migrate
+
+## Support queue redesign · 2026-12-27
+
+- [x] Staff `/admin/support` is a two-pane inbox: unread list, thread, reply, pin, archive
+- [x] Newest conversations and newest messages sit at the top
+- [x] Parent `/contact` inbox is unchanged
+
+Plan: [support-queue/plan.md](support-queue/plan.md). Local checks are in [support-queue/phases.md](support-queue/phases.md). Railway still needs migration `202612270000`.
+
 ## Hint narration defaults · 2026-12-23
 
 - [x] Existing player profiles that still have the old muted defaults play Hint me narration when the parent has not turned sound off.
